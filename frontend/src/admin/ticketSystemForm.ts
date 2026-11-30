@@ -218,7 +218,7 @@ function fieldError(field: TicketSystemField, scope: ValidationScope): string | 
   const value = scope.text(field.key)
   // The limit applies to what is sent: trimmed fields go out trimmed, the
   // others (the client secret, the legacy password) as typed.
-  const sentLength = TRIMMED.includes(field.key) ? value.length : scope.raw(field.key).length
+  const sentLength = TRIMMED.has(field.key) ? value.length : scope.raw(field.key).length
   if (field.max !== undefined && sentLength > field.max) {
     return m.admin_ts_err_max({ max: String(field.max) })
   }
@@ -348,7 +348,7 @@ export function comboLabel(combo: TicketSystemCombo): string {
 }
 
 /** Trimmed on save: identifiers, URLs and the key material. */
-const TRIMMED = ['name', 'url', 'ticketUrl', 'oauthConsumerKey', 'oauthConsumerSecret', 'oauth2ClientId']
+const TRIMMED = new Set(['name', 'url', 'ticketUrl', 'oauthConsumerKey', 'oauthConsumerSecret', 'oauth2ClientId'])
 
 /**
  * The save payload. Hidden fields keep their loaded values, so switching the
