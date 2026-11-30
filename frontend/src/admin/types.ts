@@ -8,9 +8,19 @@ import type { NamedOption } from '../api/queries'
 /** Named, shared dropdown sources an admin form field can reference. */
 export type OptionSource = 'customers' | 'projects' | 'users' | 'teams' | 'ticketSystems' | 'activities'
 
+/** Size class of a grid column: decides its minimum (truncation) width, see
+ *  MIN_REM in lib/adminColumnFit.ts. `text` columns are free text; the first
+ *  one takes the width left over once every column shows its full content. */
+export type ColumnSize = 'flag' | 'num' | 'date' | 'code' | 'list' | 'enum' | 'user' | 'rel' | 'rel-wide' | 'text'
+
 export interface ColumnDef {
   key: string
   label: () => string
+  /** Size class; defaults to `flag` for boolean, `num` for right-aligned, else `text`. */
+  size?: ColumnSize
+  /** Hiding priority for "fit columns to width": 1 (default) is never hidden,
+   *  higher numbers are hidden first while the grid does not fit. */
+  priority?: number
   /** Render a cell from the raw row object (e.g. id→name). For a `boolean`
    *  column this is the (invisible) sort key only — the cell shows a dot. */
   render?: (row: Record<string, unknown>, options: OptionLookup) => string

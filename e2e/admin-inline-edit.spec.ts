@@ -14,7 +14,8 @@ import {
 
 const ADD = /^(Hinzufügen|Add)$/i;
 const SAVE = /^(Speichern|Save)$/i;
-const EDIT = /^(Bearbeiten|Edit)$/i;
+// Row actions are named per row ("Bearbeiten: <name>", #1027).
+const EDIT = /^(Bearbeiten|Edit): /i;
 
 /** A throwaway Customers row to mutate, by name. */
 function adminRow(page: Page, name: string) {
@@ -255,7 +256,7 @@ test.describe('Admin inline cell editing', () => {
 
   test('revealing the disk (force-save) icon shifts neither the Edit icon nor the cell width', async ({ page }) => {
     const actionsCell = page.locator('td.admin-row-actions').first();
-    const editBtn = actionsCell.getByRole('button', { name: /^(Bearbeiten|Edit)$/i });
+    const editBtn = actionsCell.getByRole('button', { name: EDIT });
     const editX = (await editBtn.boundingBox())!.x;
     const cellWidth = (await actionsCell.boundingBox())!.width;
 

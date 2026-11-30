@@ -3471,6 +3471,247 @@ th[aria-sort='descending'] .th-sort-glyph {
   visibility: hidden;
 }
 
+/* ── Admin list grid: fitted columns, sticky header + actions (#1027) ────────
+   Applies to every AdminCrudShell grid. Column widths come from the sizing step
+   in lib/adminTableLayout.ts (min by size class, max by measured content, spare
+   space to the name column) and are written to the header cells of a
+   table-layout:fixed table. The scroller is bounded in height so the header row
+   sticks inside it, and the actions column sticks to its right edge. The
+   worklog grid is not touched. */
+
+/* Admin list pages use the full main width at every density (Compact already
+   did). Scoped to pages that carry an admin grid, not every admin page. */
+main:has(.admin-crud),
+.admin-page:has(.admin-crud) {
+  max-width: none;
+}
+
+/* The scroller scrolls both axes inside a bounded height (--admin-grid-top is
+   measured). It carries the frame: overflow:hidden on the table would capture
+   the sticky cells. position:relative contains the cells' .visually-hidden
+   (position:absolute) text, which would otherwise stretch the page to the full
+   table height. scrollbar-gutter keeps clientWidth stable when the vertical
+   scrollbar comes and goes, so the sizing cannot oscillate. */
+.admin-crud .table-scroll {
+  --admin-grid-max: calc(100dvh - var(--admin-grid-top, 16rem) - 4rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  max-block-size: max(18rem, var(--admin-grid-max));
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  position: relative;
+  scrollbar-gutter: stable;
+  /* Keyboard focus never lands under the sticky header or actions column. */
+  scroll-padding-block-start: var(--admin-thead-h, 3.5rem);
+  scroll-padding-inline-end: var(--admin-actions-w, 10rem);
+}
+
+.admin-crud .table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.admin-crud .admin-table {
+  border: 0;
+  border-collapse: separate;
+  border-radius: 0;
+  border-spacing: 0;
+  overflow: visible;
+  table-layout: fixed;
+}
+
+/* Header labels wrap instead of dictating the column width. */
+.admin-table thead th {
+  hyphens: auto;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  vertical-align: bottom;
+  white-space: normal;
+  z-index: 3;
+}
+
+.admin-table .th-sort {
+  align-items: flex-end;
+  column-gap: 0.25rem;
+  flex-wrap: wrap;
+  padding-inline: 0.4rem;
+  row-gap: 0;
+  text-align: start;
+}
+
+.admin-table th.boolean .th-sort { justify-content: center; text-align: center; }
+.admin-table th.numeric .th-sort { justify-content: flex-end; text-align: end; }
+.admin-table .th-sort > span:first-child { min-inline-size: 0; }
+.admin-table tbody td { --cell-pad-x: 0.4rem; }
+
+/* Columns hidden by "fit columns to width". */
+.admin-table [data-col-hidden] { display: none; }
+
+/* Measuring mode, on only for the instant of reading the content widths: auto
+   layout, nothing truncated, hidden columns shown, header labels at their
+   longest word (-word) or on one line (-full). */
+.admin-table.is-measuring { inline-size: max-content !important; min-inline-size: 0 !important; table-layout: auto !important; }
+.admin-table.is-measuring [data-col-hidden] { display: table-cell !important; }
+.admin-table.is-measuring td[data-col-key],
+.admin-table.is-measuring td[data-col-key] .tag-label { overflow: visible !important; text-overflow: clip !important; }
+.admin-table.is-measuring td[data-col-key] .inline-tags.is-readonly .tag { flex-shrink: 0 !important; max-inline-size: none !important; }
+.admin-table.is-measuring thead th { hyphens: manual !important; overflow-wrap: normal !important; }
+.admin-table.is-measuring-word thead th .th-sort { inline-size: min-content; }
+.admin-table.is-measuring-full thead th,
+.admin-table.is-measuring-full thead th * { white-space: nowrap !important; }
+.admin-table.is-measuring-full thead th .th-sort { flex-wrap: nowrap !important; }
+
+/* One line per cell, an ellipsis when cut (the full value: CellOverflowTip).
+   A cell with an open editor is exempt: chip editors wrap in flow. */
+.admin-table tbody td[data-col-key]:not([data-inline-editing]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-table tbody td[data-col-key]:not([data-inline-editing]) .inline-tags.is-readonly {
+  display: flex;
+  flex-wrap: nowrap;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.admin-table tbody td[data-col-key]:not([data-inline-editing]) .inline-tags.is-readonly .tag {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.admin-table tbody td[data-col-key]:not([data-inline-editing]) .tag-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sticky actions column, including the top-right header cell. It stays a real
+   table cell (display:flex on a <td> drops it out of the table model). */
+.admin-table .admin-actions-col,
+.admin-table tbody tr > td.admin-row-actions {
+  inset-inline-end: 0;
+  position: sticky;
+}
+
+.admin-table th.admin-actions-col {
+  text-align: end;
+  z-index: 4;
+}
+
+/* Opaque in every row state: the row's tint is layered over the surface. Same
+   specificity as the dirty-row rule above, and later, so this one wins. */
+.admin-table tbody tr > td.admin-row-actions {
+  background: linear-gradient(var(--admin-row-tint, transparent), var(--admin-row-tint, transparent)), var(--color-surface);
+  display: table-cell;
+  padding-block: 0;
+  padding-inline: 0.4rem;
+  text-align: end;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.admin-table td.admin-row-actions > button + button { margin-inline-start: 0.25rem; }
+.admin-table tbody tr:nth-child(even) { --admin-row-tint: light-dark(rgba(0, 0, 0, 0.025), rgba(255, 255, 255, 0.035)); }
+.admin-table tbody tr:hover,
+.admin-table tbody tr.is-selected,
+.admin-table tbody tr[aria-current='true'] { --admin-row-tint: var(--color-accent-soft); }
+.admin-table tbody tr.is-dirty { --admin-row-tint: var(--color-warning-bg); }
+
+/* A busy row dims its content, not the row box: a translucent sticky cell would
+   let the scrolled cells show through. */
+.admin-table tbody tr[aria-busy='true'] { opacity: 1; }
+.admin-table tbody tr[aria-busy='true'] > td > * { opacity: 0.6; }
+
+/* The edge: a divider and a soft shadow, only while content lies under it. */
+.table-scroll.has-overflow-end .admin-actions-col,
+.table-scroll.has-overflow-end td.admin-row-actions {
+  box-shadow: inset 1px 0 0 var(--color-border), -8px 0 8px -6px light-dark(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.7));
+}
+
+/* Focus rings stay visible inside the sticky cell and are not covered. */
+.admin-table td.admin-row-actions > button:focus-visible { outline-offset: -2px; }
+
+/* Full value of a truncated cell, on hover and keyboard focus (Esc hides it). */
+.cell-full-tip {
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  max-block-size: 40vh;
+  max-inline-size: min(36rem, 90vw);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0.45rem 0.65rem;
+  position: fixed;
+  white-space: normal;
+  z-index: 50;
+}
+
+/* "Fit columns to width" toolbar control and its hidden-columns disclosure. */
+.admin-fit {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}
+
+.admin-fit-toggle {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.admin-fit-status {
+  position: relative;
+}
+
+.admin-fit-caret {
+  display: inline-block;
+  margin-inline-start: 0.2rem;
+  text-decoration: none;
+}
+
+.admin-fit-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 18%);
+  color: var(--color-text);
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  max-inline-size: min(26rem, 90vw);
+  min-inline-size: 18rem;
+  padding: 0.75rem 0.9rem;
+  position: absolute;
+  z-index: 20;
+}
+
+.admin-fit-panel[hidden] {
+  display: none;
+}
+
+.admin-fit-panel p {
+  margin: 0 0 0.35rem;
+}
+
+.admin-fit-panel ul {
+  margin: 0 0 0.6rem;
+  padding-inline-start: 1.2rem;
+}
+
+.admin-fit-hint {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+/* ── end #1027 admin list grid ─────────────────────────────────────────────── */
+
 /* Access-key overlay: while Alt is held (body.show-access-keys, set by
    header.ts), each shortcut target shows a small corner badge with its key —
    1..N on the nav items, the letter on the toolbar actions. */

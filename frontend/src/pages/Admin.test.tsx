@@ -194,7 +194,7 @@ describe('Admin', () => {
     const { getByRole, unmount } = renderAdmin()
     await waitFor(() => expect(getByRole('gridcell', { name: 'ACME' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Delete' }))
+    fireEvent.click(getByRole('button', { name: 'Delete: ACME' }))
 
     await waitFor(() => expect(postJson).toHaveBeenCalledWith('/customer/delete', { id: 1 }))
     unmount()
@@ -206,7 +206,7 @@ describe('Admin', () => {
     const { getByRole, unmount } = renderAdmin()
     await waitFor(() => expect(getByRole('gridcell', { name: 'ACME' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Delete' }))
+    fireEvent.click(getByRole('button', { name: /^Delete: / }))
 
     expect(postJson).not.toHaveBeenCalled()
     unmount()
@@ -275,7 +275,7 @@ describe('Admin', () => {
     expect(getByRole('columnheader', { name: 'Subtickets synced' })).toBeInTheDocument()
 
     // The edit modal exposes the three new editable fields.
-    fireEvent.click(getByRole('button', { name: 'Edit' }))
+    fireEvent.click(getByRole('button', { name: /^Edit: / }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Invoice')).toBeInTheDocument()
     expect(within(dialog).getByText('Internal reference')).toBeInTheDocument()
@@ -290,7 +290,7 @@ describe('Admin', () => {
     const { getByRole, unmount } = renderAdmin('/admin/projects')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Site' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Sync subtickets' }))
+    fireEvent.click(getByRole('button', { name: /^Sync subtickets: / }))
 
     // The per-project route carries the id in the path; the body is empty.
     await waitFor(() => expect(postJson).toHaveBeenCalledWith('/projects/4/syncsubtickets', {}))
@@ -348,10 +348,10 @@ describe('Admin', () => {
     await waitFor(() => expect(getByRole('gridcell', { name: 'New Year' })).toBeInTheDocument())
 
     // editable:false → the per-row Edit button is hidden (delete still applies).
-    expect(queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(queryByRole('button', { name: /^Edit\b/ })).not.toBeInTheDocument()
 
     // Delete keys on the day, not the synthetic numeric id.
-    fireEvent.click(getByRole('button', { name: 'Delete' }))
+    fireEvent.click(getByRole('button', { name: /^Delete: / }))
     await waitFor(() => expect(postJson).toHaveBeenCalledWith('/holiday/delete', { day: '2026-01-01' }))
 
     unmount()
@@ -577,7 +577,7 @@ describe('Admin inline cell editing', () => {
 
     // Opening the modal must seed from the still-pending draft (the edited value),
     // not the stale list row.
-    fireEvent.click(getByRole('button', { name: 'Edit' }))
+    fireEvent.click(getByRole('button', { name: /^Edit: / }))
     const modalName = (await screen.findByRole('textbox')) as HTMLInputElement
     await waitFor(() => expect(modalName).toHaveValue('ACME-DIRTY'))
 
@@ -930,7 +930,7 @@ describe('Admin ticket-system sync configuration', () => {
     const { getByRole, unmount } = renderAdmin('/admin/ticketsystems')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Jira' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Edit' }))
+    fireEvent.click(getByRole('button', { name: /^Edit: / }))
     const dialog = await screen.findByRole('dialog')
 
     // The sync-default-activity select is populated from the activities source (Dev).
@@ -946,7 +946,7 @@ describe('Admin ticket-system sync configuration', () => {
     const { getByRole, unmount } = renderAdmin('/admin/ticketsystems')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Jira' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Edit' }))
+    fireEvent.click(getByRole('button', { name: /^Edit: / }))
     const dialog = await screen.findByRole('dialog')
 
     fireEvent.input(within(dialog).getByRole('combobox', { name: 'Sync default activity' }), { target: { value: '5' } })
@@ -977,7 +977,7 @@ describe('Admin ticket-system sync configuration', () => {
     const { getByRole, unmount } = renderAdmin('/admin/ticketsystems')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Jira' })).toBeInTheDocument())
 
-    fireEvent.click(getByRole('button', { name: 'Edit' }))
+    fireEvent.click(getByRole('button', { name: /^Edit: / }))
     const dialog = await screen.findByRole('dialog')
 
     // Pre-seeded from the row, then cleared via the "—" option (value 0).
