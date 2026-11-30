@@ -48,8 +48,11 @@ final class SaveTicketSystemAction extends BaseController
         assert($objectRepository instanceof TicketSystemRepository);
 
         $id = $ticketSystemSaveDto->id;
+        // The SolidJS admin form sends id 0 for a new record (like every other
+        // admin entity); the MCP tool and older clients omit it (null).
+        $isUpdate = null !== $id && 0 !== $id;
 
-        if (null !== $id) {
+        if ($isUpdate) {
             $ticketSystem = $objectRepository->find($id);
             if (null === $ticketSystem) {
                 $message = $this->translator->trans('No entry for id.');
@@ -81,7 +84,7 @@ final class SaveTicketSystemAction extends BaseController
         // after the DTO is mapped over. A brand-new system has nothing to
         // preserve (and its credential getters are not yet initialised), so this
         // only applies when editing.
-        $storedSecrets = null !== $id ? $this->captureStoredSecrets($ticketSystem) : null;
+        $storedSecrets = $isUpdate ? $this->captureStoredSecrets($ticketSystem) : null;
 
         $syncConfigurationError = $this->applySyncConfiguration($ticketSystem, $ticketSystemSaveDto);
         if ($syncConfigurationError instanceof Error) {
