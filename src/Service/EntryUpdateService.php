@@ -88,6 +88,10 @@ final readonly class EntryUpdateService
             project_id: $projectId ?? $entry->getProjectId(),
             customer_id: $customerId,
             activity_id: $activityId ?? $entry->getActivityId(),
+            // SaveEntryAction writes extTicket on every save, so it must carry
+            // the stored external key of a mirrored entry; a new ticket ends
+            // the mirror relation and drops it (#1033).
+            extTicket: null === $ticket ? (string) $entry->getInternalJiraTicketOriginalKey() : '',
         );
     }
 

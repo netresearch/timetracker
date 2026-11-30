@@ -11,10 +11,13 @@ namespace Tests\Mcp;
 
 use App\Entity\Activity;
 use App\Entity\Contract;
+use App\Entity\Entry;
 use App\Entity\TicketSystem;
 use App\Enum\DeploymentType;
+use App\Mcp\Tool\LogTimeTool;
 use App\Mcp\Tool\SaveContractTool;
 use App\Mcp\Tool\SaveTicketSystemTool;
+use App\Mcp\Tool\UpdateEntryTool;
 use Doctrine\ORM\EntityManagerInterface;
 use Mcp\Exception\ToolCallException;
 use Tests\AbstractWebTestCase;
@@ -38,21 +41,35 @@ final class SaveToolsPartialUpdateTest extends AbstractWebTestCase
     /**
      * The shape #1033 reports: a Jira Cloud system updated through MCP became a
      * Server system and lost its OAuth 2.0 client id and sync default activity —
-     * three fields the tool has no parameter for.
+     * three fields the tool has no parameter for. One case per field, so each
+     * one can fail on its own.
      */
-    public function testSaveTicketSystemUpdateKeepsTheFieldsTheToolDoesNotExpose(): void
+    public function testSaveTicketSystemUpdateKeepsTheCloudDeploymentType(): void
     {
-        $id = $this->storeCloudTicketSystem();
-        $this->useToken(['ticketsystems:write']);
+        $stored = $this->updateCloudTicketSystemByNameOnly();
 
-        self::getContainer()->get(SaveTicketSystemTool::class)->saveTicketSystem(name: 'Cloud Jira Renamed', type: 'JIRA', ticketSystemId: $id);
-
-        $stored = $this->reloadTicketSystem($id);
         self::assertSame('Cloud Jira Renamed', $stored->getName());
         self::assertSame(DeploymentType::CLOUD, $stored->getDeploymentType());
-        self::assertSame('client-123', $stored->getOauth2ClientId());
+    }
+
+    public function testSaveTicketSystemUpdateKeepsTheOauth2ClientId(): void
+    {
+        self::assertSame('client-123', $this->updateCloudTicketSystemByNameOnly()->getOauth2ClientId());
+    }
+
+    public function testSaveTicketSystemUpdateKeepsTheSyncDefaultActivity(): void
+    {
+        self::assertSame(1, $this->updateCloudTicketSystemByNameOnly()->getSyncDefaultActivity()?->getId());
+    }
+
+    public function testSaveTicketSystemUpdateKeepsTheStoredSecrets(): void
+    {
+        $stored = $this->updateCloudTicketSystemByNameOnly();
+
         self::assertSame('secret-456', $stored->getOauth2ClientSecret());
-        self::assertSame(1, $stored->getSyncDefaultActivity()?->getId());
+        self::assertSame('stored-password', $stored->getPassword());
+        self::assertSame('stored-private-key', $stored->getPrivateKey());
+        self::assertSame('stored-consumer-secret', $stored->getOauthConsumerSecret());
     }
 
     /**
@@ -99,7 +116,10 @@ final class SaveToolsPartialUpdateTest extends AbstractWebTestCase
         foreach (TicketSystem::SECRET_KEYS as $secretKey) {
             self::assertArrayNotHasKey($secretKey, $result['ticketsystem']);
         }
-        self::assertStringNotContainsString('secret-456', (string) json_encode($result));
+        $encoded = (string) json_encode($result);
+        foreach (['secret-456', 'stored-password', 'stored-public-key', 'stored-private-key', 'stored-consumer-key', 'stored-consumer-secret'] as $secret) {
+            self::assertStringNotContainsString($secret, $encoded);
+        }
     }
 
     public function testSaveTicketSystemCreateStillAppliesTheDefaults(): void
@@ -194,6 +214,78 @@ final class SaveToolsPartialUpdateTest extends AbstractWebTestCase
         }
     }
 
+    /**
+     * update_entry merges the stored entry into the save DTO but left out
+     * `extTicket`, the external ticket key of an entry mirrored into the
+     * internal Jira project. SaveEntryAction writes that field on every save, so
+     * a partial update cleared the link to the external ticket.
+     */
+    public function testUpdateEntryKeepsTheExternalTicketOfAMirroredEntry(): void
+    {
+        $entryId = $this->storeMirroredEntry();
+        $this->useToken(['entries:write']);
+
+        self::getContainer()->get(UpdateEntryTool::class)->updateEntry(entryId: $entryId, description: 'changed');
+
+        $entry = $this->reloadEntry($entryId);
+        self::assertSame('changed', $entry->getDescription());
+        self::assertSame('EXT-77', $entry->getInternalJiraTicketOriginalKey());
+    }
+
+    /**
+     * A new ticket ends the mirror relation: the stored external key belongs to
+     * the old ticket and must not survive the change.
+     */
+    public function testUpdateEntryDropsTheExternalTicketWhenTheTicketChanges(): void
+    {
+        $entryId = $this->storeMirroredEntry();
+        $this->useToken(['entries:write']);
+
+        self::getContainer()->get(UpdateEntryTool::class)->updateEntry(entryId: $entryId, ticket: 'SA-99');
+
+        $entry = $this->reloadEntry($entryId);
+        self::assertSame('SA-99', $entry->getTicket());
+        self::assertNull($entry->getInternalJiraTicketOriginalKey());
+    }
+
+    private function storeMirroredEntry(): int
+    {
+        $this->useToken(['entries:write']);
+        $created = self::getContainer()->get(LogTimeTool::class)->logTime(project: '1', activity: '1', ticket: 'SA-5', durationMinutes: 60, description: 'mirrored');
+        self::assertIsArray($created['result'] ?? null);
+        $entryId = $created['result']['id'] ?? null;
+        self::assertIsInt($entryId);
+
+        $manager = $this->entityManager();
+        $entry = $manager->getRepository(Entry::class)->find($entryId);
+        self::assertInstanceOf(Entry::class, $entry);
+        $entry->setInternalJiraTicketOriginalKey('EXT-77');
+        $manager->flush();
+        $manager->clear();
+
+        return $entryId;
+    }
+
+    private function reloadEntry(int $id): Entry
+    {
+        $manager = $this->entityManager();
+        $manager->clear();
+        $entry = $manager->getRepository(Entry::class)->find($id);
+        self::assertInstanceOf(Entry::class, $entry);
+
+        return $entry;
+    }
+
+    private function updateCloudTicketSystemByNameOnly(): TicketSystem
+    {
+        $id = $this->storeCloudTicketSystem();
+        $this->useToken(['ticketsystems:write']);
+
+        self::getContainer()->get(SaveTicketSystemTool::class)->saveTicketSystem(name: 'Cloud Jira Renamed', type: 'JIRA', ticketSystemId: $id);
+
+        return $this->reloadTicketSystem($id);
+    }
+
     private function storeCloudTicketSystem(): int
     {
         $manager = $this->entityManager();
@@ -207,9 +299,11 @@ final class SaveToolsPartialUpdateTest extends AbstractWebTestCase
             ->setUrl('https://acme.atlassian.net')
             ->setTicketUrl('https://acme.atlassian.net/browse/%s')
             ->setLogin('svc-timetracker')
-            ->setPassword('')
-            ->setPublicKey('')
-            ->setPrivateKey('')
+            ->setPassword('stored-password')
+            ->setPublicKey('stored-public-key')
+            ->setPrivateKey('stored-private-key')
+            ->setOauthConsumerKey('stored-consumer-key')
+            ->setOauthConsumerSecret('stored-consumer-secret')
             ->setDeploymentType(DeploymentType::CLOUD)
             ->setOauth2ClientId('client-123')
             ->setOauth2ClientSecret('secret-456')
