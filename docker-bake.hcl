@@ -22,7 +22,9 @@
 # image. NOTE: no bot updates this file - Dependabot's docker ecosystem reads
 # Dockerfiles and its docker-compose ecosystem reads compose.yml, and Renovate,
 # which runs on this repository, has no manager for HCL and no customManager is
-# configured for it. All five digests are therefore bumped by hand. Keep
+# configured for it. All five digests are therefore bumped by hand, here and in
+# the build args compose.yml repeats for app-dev and app-tools (LocalImageTest
+# fails when the two copies differ). Keep
 # BUN_IMAGE on the bun version `bun-version` in .github/workflows/ci.yml names:
 # Renovate re-locks frontend/bun.lock with a current bun, and bun 1.3 cannot
 # read the lockfileVersion 2 that bun 1.4 writes; tests/Docker/BunVersionTest.php
