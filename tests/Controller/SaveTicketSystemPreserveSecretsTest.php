@@ -216,6 +216,131 @@ final class SaveTicketSystemPreserveSecretsTest extends AbstractWebTestCase
         $this->assertStatusCode(422);
     }
 
+    public function testClearSecretsRemovesListedBlankSecretsAndKeepsTheOthers(): void
+    {
+        $this->logInSession('unittest');
+        $this->seedSecrets();
+
+        $this->postJson([
+            'id' => 1,
+            'name' => 'testSystem',
+            'type' => 'JIRA',
+            'password' => '',
+            'oauthConsumerKey' => '',
+            'oauthConsumerSecret' => '',
+            'oauth2ClientSecret' => '',
+            'clearSecrets' => ['password', 'oauthConsumerSecret'],
+        ]);
+        $this->assertStatusCode(200);
+
+        $ticketSystem = $this->refetchTicketSystem();
+
+        // Listed and blank: removed.
+        self::assertSame('', $ticketSystem->getPassword());
+        self::assertNull($ticketSystem->getOauthConsumerSecret());
+        // Blank but not listed: kept, as before.
+        self::assertSame(self::SECRETS['oauthConsumerKey'], $ticketSystem->getOauthConsumerKey());
+        self::assertSame(self::SECRETS['oauth2ClientSecret'], $ticketSystem->getOauth2ClientSecret());
+        self::assertSame(self::SECRETS['publicKey'], $ticketSystem->getPublicKey());
+        self::assertSame(self::SECRETS['privateKey'], $ticketSystem->getPrivateKey());
+    }
+
+    public function testClearSecretsClearsEveryClearableSecret(): void
+    {
+        $this->logInSession('unittest');
+        $this->seedSecrets();
+
+        $this->postJson([
+            'id' => 1,
+            'name' => 'testSystem',
+            'type' => 'JIRA',
+            'clearSecrets' => ['password', 'publicKey', 'privateKey', 'oauthConsumerKey', 'oauthConsumerSecret', 'oauth2ClientSecret'],
+        ]);
+        $this->assertStatusCode(200);
+
+        $ticketSystem = $this->refetchTicketSystem();
+
+        self::assertSame('', $ticketSystem->getPassword());
+        self::assertSame('', $ticketSystem->getPublicKey());
+        self::assertSame('', $ticketSystem->getPrivateKey());
+        self::assertNull($ticketSystem->getOauthConsumerKey());
+        self::assertNull($ticketSystem->getOauthConsumerSecret());
+        self::assertNull($ticketSystem->getOauth2ClientSecret());
+    }
+
+    public function testClearSecretsWithASubmittedValueStoresTheValue(): void
+    {
+        $this->logInSession('unittest');
+        $this->seedSecrets();
+
+        $this->postJson([
+            'id' => 1,
+            'name' => 'testSystem',
+            'type' => 'JIRA',
+            'oauth2ClientSecret' => 'replacement-secret',
+            'clearSecrets' => ['oauth2ClientSecret'],
+        ]);
+        $this->assertStatusCode(200);
+
+        self::assertSame('replacement-secret', $this->refetchTicketSystem()->getOauth2ClientSecret());
+    }
+
+    public function testClearSecretsRejectsANonSecretField(): void
+    {
+        $this->logInSession('unittest');
+        $this->seedSecrets();
+
+        $this->postJson([
+            'id' => 1,
+            'name' => 'testSystem',
+            'type' => 'JIRA',
+            'clearSecrets' => ['name'],
+        ]);
+        $this->assertStatusCode(422);
+
+        self::assertSame('testSystem', $this->refetchTicketSystem()->getName());
+        self::assertSame(self::SECRETS['password'], $this->refetchTicketSystem()->getPassword());
+    }
+
+    public function testClearSecretsOnANewSystemIsIgnored(): void
+    {
+        $this->logInSession('unittest');
+
+        $this->postJson([
+            'name' => 'Clear On Create',
+            'type' => 'JIRA',
+            'oauthConsumerKey' => 'new-consumer-key',
+            'clearSecrets' => ['oauthConsumerKey'],
+        ]);
+        $this->assertStatusCode(200);
+
+        $container = $this->client->getContainer();
+        /** @var \Doctrine\Bundle\DoctrineBundle\Registry $doctrine */
+        $doctrine = $container->get('doctrine');
+        $em = $doctrine->getManager();
+        $em->clear();
+        $created = $em->getRepository(TicketSystem::class)->findOneBy(['name' => 'Clear On Create']);
+        self::assertInstanceOf(TicketSystem::class, $created);
+        self::assertSame('new-consumer-key', $created->getOauthConsumerKey());
+    }
+
+    /**
+     * POST a JSON body, as the SolidJS admin form does.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function postJson(array $payload): void
+    {
+        $this->client->request(
+            Request::METHOD_POST,
+            '/ticketsystem/save',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            (string) json_encode($payload),
+        );
+    }
+
     private function seedSyncConfiguration(): void
     {
         $container = $this->client->getContainer();

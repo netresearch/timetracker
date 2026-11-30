@@ -25,7 +25,9 @@ use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function array_flip;
 use function assert;
+use function in_array;
 
 final class SaveTicketSystemAction extends BaseController
 {
@@ -96,6 +98,7 @@ final class SaveTicketSystemAction extends BaseController
 
             if (null !== $storedSecrets) {
                 $this->restoreBlankSecrets($ticketSystem, $ticketSystemSaveDto, $storedSecrets);
+                $this->clearRequestedSecrets($ticketSystem, $ticketSystemSaveDto);
             }
 
             $em = $this->doctrineRegistry->getManager();
@@ -147,6 +150,40 @@ final class SaveTicketSystemAction extends BaseController
             'oauthConsumerSecret' => $ticketSystem->getOauthConsumerSecret(),
             'oauth2ClientSecret' => $ticketSystem->getOauth2ClientSecret(),
         ];
+    }
+
+    /**
+     * Remove the stored credentials the admin asked to clear (`clearSecrets`).
+     * Only a field submitted blank is cleared: a blank field alone still means
+     * "keep", and a submitted value replaces the stored one anyway.
+     */
+    private function clearRequestedSecrets(TicketSystem $ticketSystem, TicketSystemSaveDto $dto): void
+    {
+        $clear = array_flip($dto->clearSecrets);
+
+        if (isset($clear['password']) && '' === $dto->password) {
+            $ticketSystem->setPassword('');
+        }
+
+        if (isset($clear['publicKey']) && '' === $dto->publicKey) {
+            $ticketSystem->setPublicKey('');
+        }
+
+        if (isset($clear['privateKey']) && '' === $dto->privateKey) {
+            $ticketSystem->setPrivateKey('');
+        }
+
+        if (isset($clear['oauthConsumerKey']) && in_array($dto->oauthConsumerKey, [null, ''], true)) {
+            $ticketSystem->setOauthConsumerKey(null);
+        }
+
+        if (isset($clear['oauthConsumerSecret']) && in_array($dto->oauthConsumerSecret, [null, ''], true)) {
+            $ticketSystem->setOauthConsumerSecret(null);
+        }
+
+        if (isset($clear['oauth2ClientSecret']) && in_array($dto->oauth2ClientSecret, [null, ''], true)) {
+            $ticketSystem->setOauth2ClientSecret(null);
+        }
     }
 
     /**
