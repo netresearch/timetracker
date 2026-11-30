@@ -17,9 +17,12 @@
 #
 # Every image is pinned by digest, so the same source rebuilds to the same
 # image. NOTE: no bot updates this file - Dependabot's docker ecosystem reads
-# Dockerfiles and its docker-compose ecosystem reads compose.yml, and neither
-# parses HCL (Renovate, which has a customManager for it, is not installed on
-# this repository). All five digests are therefore bumped by hand. The base
+# Dockerfiles and its docker-compose ecosystem reads compose.yml, and Renovate,
+# which runs on this repository, has no manager for HCL and no customManager is
+# configured for it. All five digests are therefore bumped by hand. Keep
+# BUN_IMAGE on the bun version `bun-version` in .github/workflows/ci.yml names:
+# Renovate re-locks frontend/bun.lock with a current bun, and bun 1.3 cannot
+# read the lockfileVersion 2 that bun 1.4 writes. The base
 # stage runs `apt-get upgrade -y`, so OS-level CVEs are still picked up at
 # build time while a digest sits still.
 
@@ -38,7 +41,7 @@ variable "SYMFONY_CLI_IMAGE" {
 }
 
 variable "BUN_IMAGE" {
-  default = "oven/bun:1.3.14@sha256:e10577f0db68676a7024391c6e5cb4b879ebd17188ab750cf10024a6d700e5c4"
+  default = "oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18"
 }
 
 variable "COMPOSER_IMAGE" {
