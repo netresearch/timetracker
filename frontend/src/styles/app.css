@@ -4433,12 +4433,13 @@ main:has(.admin-crud),
   padding: 0.5rem 0.7rem;
 }
 
+/* row-gap only: the column gap separates a label from its control. */
 :root[data-density='compact'] .field {
-  gap: 0.2rem;
+  row-gap: 0.2rem;
 }
 
 :root[data-density='ultra-compact'] .field {
-  gap: 0.1rem;
+  row-gap: 0.1rem;
 }
 
 :root[data-density='compact'] .field textarea {
