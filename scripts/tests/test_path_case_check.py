@@ -17,7 +17,8 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "path-case-check.py"
 _spec = importlib.util.spec_from_file_location("path_case_check", SCRIPT)
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 checker = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(checker)
 
