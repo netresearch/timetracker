@@ -174,6 +174,10 @@ describe('ticket system form: validation', () => {
     expect(validateTicketSystem({ ...base, name: 'n'.repeat(31) }, base)).toEqual({})
     expect(validateTicketSystem({ ...base, url: `https://${'u'.repeat(250)}` }, base).url).toBeDefined()
     expect(validateTicketSystem({ ...base, oauth2ClientSecret: 's'.repeat(256) }, base).oauth2ClientSecret).toBeDefined()
+    // Secrets are sent as typed, so the limit counts surrounding spaces too.
+    expect(validateTicketSystem({ ...base, oauth2ClientSecret: `${'s'.repeat(255)} ` }, base).oauth2ClientSecret).toBeDefined()
+    // Trimmed fields are measured as sent.
+    expect(validateTicketSystem({ ...base, name: `${'n'.repeat(31)} ` }, base)).toEqual({})
     // A legacy column typed with "Show all fields" is hidden by the matrix, but still checked.
     expect(validateTicketSystem({ ...base, login: 'l'.repeat(64) }, base).login).toBeDefined()
     expect(validateTicketSystem({ ...base, login: 'l'.repeat(63) }, base)).toEqual({})

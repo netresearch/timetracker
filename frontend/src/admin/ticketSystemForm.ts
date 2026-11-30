@@ -169,6 +169,8 @@ interface ValidationScope {
   combo: TicketSystemCombo
   context: TicketSystemContext
   text: (key: string) => string
+  /** The value as typed (not trimmed). */
+  raw: (key: string) => string
   /** Unchanged since the dialog opened, in the stored combination: not re-checked. */
   grandfathered: (key: string) => boolean
 }
@@ -214,7 +216,10 @@ const GENERAL_CHECKED = new Set(['name', 'type', 'url', 'ticketUrl'])
 /** Checks one field beyond the general ones (name, type, URL, ticket URL). */
 function fieldError(field: TicketSystemField, scope: ValidationScope): string | undefined {
   const value = scope.text(field.key)
-  if (field.max !== undefined && value.length > field.max) {
+  // The limit applies to what is sent: trimmed fields go out trimmed, the
+  // others (the client secret, the legacy password) as typed.
+  const sentLength = TRIMMED.includes(field.key) ? value.length : scope.raw(field.key).length
+  if (field.max !== undefined && sentLength > field.max) {
     return m.admin_ts_err_max({ max: String(field.max) })
   }
 
@@ -251,6 +256,7 @@ export function validateTicketSystem(values: FormValues, initial: FormValues): R
     combo,
     context,
     text: (key) => str(values[key]).trim(),
+    raw: (key) => str(values[key]),
     grandfathered: (key) => context.editing && combo === storedCombo && str(values[key]) === str(initial[key]),
   }
 
