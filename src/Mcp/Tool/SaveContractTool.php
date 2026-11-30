@@ -11,9 +11,11 @@ namespace App\Mcp\Tool;
 
 use App\Controller\Admin\SaveContractAction;
 use App\Dto\ContractSaveDto;
+use App\Entity\Contract;
 use App\Mcp\AdminEntityResolver;
 use App\Mcp\DecodesActionResponse;
 use App\Mcp\ScopeGuard;
+use App\Repository\ContractRepository;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
@@ -22,10 +24,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 use function count;
+use function is_numeric;
+use function sprintf;
 
 /**
  * MCP admin tool: create or update an employment contract (ADR-022 Phase 4).
  * Both gates: ROLE_ADMIN and contracts:write.
+ *
+ * An update changes only what the caller passes (#1033): the end date and every
+ * weekday left out keep their stored values instead of the create defaults.
  */
 final readonly class SaveContractTool
 {
@@ -35,6 +42,7 @@ final readonly class SaveContractTool
         private ScopeGuard $scopeGuard,
         private SaveContractAction $saveContractAction,
         private AdminEntityResolver $resolver,
+        private ContractRepository $contractRepository,
         private ValidatorInterface $validator,
     ) {
     }
@@ -42,10 +50,12 @@ final readonly class SaveContractTool
     /**
      * Create a contract (omit `contractId`) or update one (pass `contractId`)
      * for a user, with the daily target hours per weekday. `end` empty means an
-     * open-ended contract. Requires an administrator account and the
+     * open-ended contract. On an update, the end date and every weekday left out
+     * keep their stored values; on create they default to open-ended and 8 hours
+     * Monday to Friday. Requires an administrator account and the
      * contracts:write scope.
      *
-     * @throws ToolCallException on a validation failure or unknown user
+     * @throws ToolCallException on a validation failure, unknown user or unknown contractId
      *
      * @return array<array-key, mixed> the saved contract id
      */
@@ -55,26 +65,36 @@ final readonly class SaveContractTool
         string $user,
         #[Schema(description: 'Start date YYYY-MM-DD.')]
         string $start,
-        #[Schema(description: 'End date YYYY-MM-DD; empty for open-ended.')]
-        string $end = '',
-        #[Schema(description: 'Target hours on Monday.')]
-        float $mondayHours = 8.0,
-        #[Schema(description: 'Target hours on Tuesday.')]
-        float $tuesdayHours = 8.0,
-        #[Schema(description: 'Target hours on Wednesday.')]
-        float $wednesdayHours = 8.0,
-        #[Schema(description: 'Target hours on Thursday.')]
-        float $thursdayHours = 8.0,
-        #[Schema(description: 'Target hours on Friday.')]
-        float $fridayHours = 8.0,
-        #[Schema(description: 'Target hours on Saturday.')]
-        float $saturdayHours = 0.0,
-        #[Schema(description: 'Target hours on Sunday.')]
-        float $sundayHours = 0.0,
+        #[Schema(description: 'End date YYYY-MM-DD; empty for open-ended. On an update, omit to keep the stored end date.')]
+        ?string $end = null,
+        #[Schema(description: 'Target hours on Monday. On an update, omit to keep the stored value; on create, omitted means 8.')]
+        ?float $mondayHours = null,
+        #[Schema(description: 'Target hours on Tuesday. On an update, omit to keep the stored value; on create, omitted means 8.')]
+        ?float $tuesdayHours = null,
+        #[Schema(description: 'Target hours on Wednesday. On an update, omit to keep the stored value; on create, omitted means 8.')]
+        ?float $wednesdayHours = null,
+        #[Schema(description: 'Target hours on Thursday. On an update, omit to keep the stored value; on create, omitted means 8.')]
+        ?float $thursdayHours = null,
+        #[Schema(description: 'Target hours on Friday. On an update, omit to keep the stored value; on create, omitted means 8.')]
+        ?float $fridayHours = null,
+        #[Schema(description: 'Target hours on Saturday. On an update, omit to keep the stored value; on create, omitted means 0.')]
+        ?float $saturdayHours = null,
+        #[Schema(description: 'Target hours on Sunday. On an update, omit to keep the stored value; on create, omitted means 0.')]
+        ?float $sundayHours = null,
         #[Schema(description: 'Existing contract id to update; omit to create.', minimum: 1)]
         ?int $contractId = null,
     ): array {
         $this->scopeGuard->requireAdminScope('contracts:write');
+
+        $stored = null;
+        if (null !== $contractId) {
+            $stored = $this->contractRepository->find($contractId);
+            if (!$stored instanceof Contract) {
+                throw new ToolCallException(sprintf('No contract with id %d — use list_contracts to see valid ids.', $contractId));
+            }
+        }
+
+        $end ??= $stored?->getEnd()?->format('Y-m-d') ?? '';
 
         // ContractSaveDto weekday convention: hours_0 = Sunday … hours_6 = Saturday.
         $dto = new ContractSaveDto(
@@ -82,13 +102,13 @@ final readonly class SaveContractTool
             user_id: (int) $this->resolver->user($user)->getId(),
             start: $start,
             end: '' !== $end ? $end : null,
-            hours_0: $sundayHours,
-            hours_1: $mondayHours,
-            hours_2: $tuesdayHours,
-            hours_3: $wednesdayHours,
-            hours_4: $thursdayHours,
-            hours_5: $fridayHours,
-            hours_6: $saturdayHours,
+            hours_0: $sundayHours ?? $this->storedHours($stored?->getHours0(), 0.0),
+            hours_1: $mondayHours ?? $this->storedHours($stored?->getHours1(), 8.0),
+            hours_2: $tuesdayHours ?? $this->storedHours($stored?->getHours2(), 8.0),
+            hours_3: $wednesdayHours ?? $this->storedHours($stored?->getHours3(), 8.0),
+            hours_4: $thursdayHours ?? $this->storedHours($stored?->getHours4(), 8.0),
+            hours_5: $fridayHours ?? $this->storedHours($stored?->getHours5(), 8.0),
+            hours_6: $saturdayHours ?? $this->storedHours($stored?->getHours6(), 0.0),
         );
         $this->assertValid($dto);
 
@@ -99,6 +119,15 @@ final readonly class SaveContractTool
         }
 
         return ['contract' => $body];
+    }
+
+    /**
+     * The stored weekday hours of the contract being updated, or the create
+     * default when there is none.
+     */
+    private function storedHours(mixed $stored, float $default): float
+    {
+        return is_numeric($stored) ? (float) $stored : $default;
     }
 
     private function assertValid(object $dto): void
