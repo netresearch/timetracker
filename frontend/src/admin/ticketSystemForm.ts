@@ -161,78 +161,110 @@ export function isRequiredNow(field: TicketSystemField, combo: TicketSystemCombo
 }
 
 const URL_PATTERN = /^https?:\/\/[^\s/]+/
-const PKCS1_PATTERN = /^-----BEGIN RSA PRIVATE KEY-----/
-const PKCS8_PATTERN = /^-----BEGIN PRIVATE KEY-----/
+const PKCS1_HEADER = '-----BEGIN RSA PRIVATE KEY-----'
+const PKCS8_HEADER = '-----BEGIN PRIVATE KEY-----'
+
+/** What a validation rule needs to know about the form being checked. */
+interface ValidationScope {
+  combo: TicketSystemCombo
+  context: TicketSystemContext
+  text: (key: string) => string
+  /** Unchanged since the dialog opened, in the stored combination: not re-checked. */
+  grandfathered: (key: string) => boolean
+}
+
+function urlError(scope: ValidationScope): string | undefined {
+  const url = scope.text('url')
+  if (scope.grandfathered('url')) {
+    return undefined
+  }
+
+  if (scope.combo === 'OTRS' || scope.combo === 'FRESHDESK') {
+    return url !== '' && !URL_PATTERN.test(url) ? m.admin_ts_err_url_optional() : undefined
+  }
+
+  if (url === '') {
+    return scope.combo === 'JIRA/CLOUD' ? m.admin_ts_err_url_cloud() : m.admin_ts_err_url_server()
+  }
+
+  return URL_PATTERN.test(url) ? undefined : m.admin_ts_err_url_format()
+}
+
+function ticketUrlError(scope: ValidationScope): string | undefined {
+  const ticketUrl = scope.text('ticketUrl')
+  if (ticketUrl === '' || scope.grandfathered('ticketUrl')) {
+    return undefined
+  }
+
+  return ticketUrl.split('%s').length - 1 === 1 ? undefined : m.admin_ts_err_ticket_url()
+}
+
+function pemError(value: string): string | undefined {
+  if (value.startsWith(PKCS1_HEADER)) {
+    return m.admin_ts_err_pem_pkcs1()
+  }
+
+  // A key file path on the server is accepted by JiraOAuthApiService as well.
+  return value.startsWith(PKCS8_HEADER) || value.startsWith('/') ? undefined : m.admin_ts_err_pem_format()
+}
+
+/** Checks one field beyond the general ones (name, type, URL, ticket URL). */
+function fieldError(field: TicketSystemField, scope: ValidationScope): string | undefined {
+  const value = scope.text(field.key)
+  if (field.max !== undefined && value.length > field.max) {
+    return m.admin_ts_err_max({ max: String(field.max) })
+  }
+
+  if (visibilityOf(field, scope.combo, scope.context) === 'hidden' || GENERAL_CHECKED.includes(field.key)) {
+    return undefined
+  }
+
+  if (value === '') {
+    const required = isRequiredNow(field, scope.combo, scope.context) && !(field.secret !== true && scope.grandfathered(field.key))
+    if (!required) {
+      return undefined
+    }
+
+    return field.key === 'oauthConsumerSecret' ? m.admin_ts_err_pem_required() : m.admin_ts_err_required({ label: ticketSystemFieldLabel(field.key) })
+  }
+
+  return field.key === 'oauthConsumerSecret' ? pemError(value) : undefined
+}
+
+/** Checked by their own rules before the per-field loop. */
+const GENERAL_CHECKED = ['name', 'type', 'url', 'ticketUrl']
 
 /**
  * Client-side checks before save; field key → message. Column limits apply to
  * every field (a hidden one only holds what was loaded or typed with "Show all
- * fields"); the other checks skip hidden fields. When editing, a non-secret value that is unchanged from the stored
- * record and still belongs to the stored combination is not checked either, so
- * an existing record that predates these rules stays saveable.
+ * fields"); the other checks skip hidden fields. When editing, a non-secret
+ * value that is unchanged from the stored record and still belongs to the
+ * stored combination is not checked either, so an existing record that
+ * predates these rules stays saveable.
  */
 export function validateTicketSystem(values: FormValues, initial: FormValues): Record<string, string> {
-  const errors: Record<string, string> = {}
   const context = contextOf(values)
   const combo = comboOf(values)
-  const storedCombo = context.editing ? comboOf({ type: context.storedType || 'JIRA', deploymentType: context.storedDeploymentType }) : null
-  const text = (key: string): string => str(values[key]).trim()
-  const grandfathered = (key: string): boolean => context.editing && combo === storedCombo && str(values[key]) === str(initial[key])
-
-  if (text('name').length < 3) {
-    errors.name = m.admin_ts_err_name()
+  const storedCombo = context.editing ? comboOf({ type: context.storedType, deploymentType: context.storedDeploymentType }) : null
+  const scope: ValidationScope = {
+    combo,
+    context,
+    text: (key) => str(values[key]).trim(),
+    grandfathered: (key) => context.editing && combo === storedCombo && str(values[key]) === str(initial[key]),
   }
 
-  const url = text('url')
-  if (!grandfathered('url')) {
-    if (combo === 'JIRA/SERVER' || combo === 'JIRA/CLOUD') {
-      if (url === '') {
-        errors.url = combo === 'JIRA/CLOUD' ? m.admin_ts_err_url_cloud() : m.admin_ts_err_url_server()
-      } else if (!URL_PATTERN.test(url)) {
-        errors.url = m.admin_ts_err_url_format()
-      }
-    } else if (url !== '' && !URL_PATTERN.test(url)) {
-      errors.url = m.admin_ts_err_url_optional()
-    }
+  const errors: Record<string, string | undefined> = {
+    name: scope.text('name').length < 3 ? m.admin_ts_err_name() : undefined,
+    url: urlError(scope),
+    ticketUrl: ticketUrlError(scope),
   }
-
-  const ticketUrl = text('ticketUrl')
-  if (ticketUrl !== '' && ticketUrl.split('%s').length - 1 !== 1 && !grandfathered('ticketUrl')) {
-    errors.ticketUrl = m.admin_ts_err_ticket_url()
-  }
-
   for (const field of TICKET_SYSTEM_FIELDS) {
-    if (field.key in errors || field.control === 'readonly') {
-      continue
-    }
-
-    const value = text(field.key)
-    if (field.max !== undefined && value.length > field.max) {
-      errors[field.key] = m.admin_ts_err_max({ max: String(field.max) })
-      continue
-    }
-
-    if (visibilityOf(field, combo, context) === 'hidden' || ['name', 'type', 'url', 'ticketUrl'].includes(field.key)) {
-      continue
-    }
-
-    if (value === '') {
-      if (isRequiredNow(field, combo, context) && !(field.secret !== true && grandfathered(field.key))) {
-        errors[field.key] = field.key === 'oauthConsumerSecret' ? m.admin_ts_err_pem_required() : m.admin_ts_err_required({ label: ticketSystemFieldLabel(field.key) })
-      }
-      continue
-    }
-
-    if (field.key === 'oauthConsumerSecret') {
-      if (PKCS1_PATTERN.test(value)) {
-        errors[field.key] = m.admin_ts_err_pem_pkcs1()
-      } else if (!PKCS8_PATTERN.test(value) && !value.startsWith('/')) {
-        errors[field.key] = m.admin_ts_err_pem_format()
-      }
+    if (errors[field.key] === undefined && field.control !== 'readonly') {
+      errors[field.key] = fieldError(field, scope)
     }
   }
 
-  return errors
+  return Object.fromEntries(Object.entries(errors).filter((entry): entry is [string, string] => entry[1] !== undefined))
 }
 
 const LABELS: Record<string, () => string> = {
