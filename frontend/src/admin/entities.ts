@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { TicketSystemFormBody } from '../components/TicketSystemForm'
 import { num, str } from '../lib/coerce'
 import { formatUserDate } from '../lib/dateFormat'
 import { m } from '../paraglide/messages.js'
+import { ticketSystemPayload, validateTicketSystem } from './ticketSystemForm'
 import type { EntityDescriptor, OptionLookup, OptionSource } from './types'
 
 type Row = Record<string, unknown>
@@ -351,11 +353,11 @@ export function adminEntities(): EntityDescriptor[] {
         { name: 'url', label: () => m.admin_f_url(), type: 'text' },
         { name: 'ticketUrl', label: () => m.admin_f_ticket_url(), type: 'text' },
         { name: 'login', label: () => m.admin_f_login(), type: 'text' },
-        { name: 'password', label: () => m.admin_f_password(), type: 'text' },
+        { name: 'password', label: () => m.admin_f_password(), type: 'password' },
         { name: 'publicKey', label: () => m.admin_f_public_key(), type: 'textarea' },
         { name: 'privateKey', label: () => m.admin_f_private_key(), type: 'textarea' },
         { name: 'oauthConsumerKey', label: () => m.admin_f_oauth_key(), type: 'text' },
-        { name: 'oauthConsumerSecret', label: () => m.admin_f_oauth_secret(), type: 'textarea' },
+        { name: 'oauthConsumerSecret', label: () => m.admin_f_ts_private_key_pem(), type: 'textarea' },
         {
           name: 'deploymentType', label: () => m.admin_f_deployment_type(), type: 'select', stringValue: true,
           staticOptions: [
@@ -363,7 +365,7 @@ export function adminEntities(): EntityDescriptor[] {
           ],
         },
         { name: 'oauth2ClientId', label: () => m.admin_f_oauth2_client_id(), type: 'text' },
-        { name: 'oauth2ClientSecret', label: () => m.admin_f_oauth2_client_secret(), type: 'text' },
+        { name: 'oauth2ClientSecret', label: () => m.admin_f_oauth2_client_secret(), type: 'password' },
         // Worklog sync (ADR-023): the fallback activity for imported entries.
         // Nullable ("—" clears it).
         { name: 'sync_default_activity', label: () => m.worklogsync_ticket_system_sync_activity(), type: 'select', source: 'activities' },
@@ -373,7 +375,10 @@ export function adminEntities(): EntityDescriptor[] {
       // form opens them blank; the backend keeps the stored value when a field
       // is submitted blank (see SaveTicketSystemAction preserve-on-blank).
       toForm: (row) => row === null
-        ? { id: 0, name: '', type: 'JIRA', bookTime: false, url: '', ticketUrl: '', login: '', password: '', publicKey: '', privateKey: '', oauthConsumerKey: '', oauthConsumerSecret: '', deploymentType: 'SERVER', oauth2ClientId: '', oauth2ClientSecret: '', sync_default_activity: 0 }
+        ? {
+            id: 0, name: '', type: 'JIRA', bookTime: false, url: '', ticketUrl: '', login: '', password: '', publicKey: '', privateKey: '', oauthConsumerKey: '', oauthConsumerSecret: '', deploymentType: 'SERVER', oauth2ClientId: '', oauth2ClientSecret: '', sync_default_activity: 0,
+            storedType: '', storedDeploymentType: '', cloudId: '', clearSecrets: [],
+          }
         : {
             id: num(row.id), name: str(row.name), type: str(pick(row, 'type')) || 'JIRA',
             bookTime: bool(pick(row, 'bookTime', 'book_time')),
@@ -384,20 +389,19 @@ export function adminEntities(): EntityDescriptor[] {
             oauth2ClientId: str(pick(row, 'oauth2ClientId', 'oauth2_client_id')), oauth2ClientSecret: '',
             // Base::toArray emits the relation id under both camel/snake keys.
             sync_default_activity: num(pick(row, 'syncDefaultActivity', 'sync_default_activity')),
+            // Dialog context, never sent (ticketSystemPayload drops it): the
+            // stored type decides which secrets already exist.
+            storedType: str(pick(row, 'type')),
+            storedDeploymentType: str(pick(row, 'deploymentType', 'deployment_type')),
+            cloudId: str(pick(row, 'cloudId', 'cloud_id')),
+            clearSecrets: [],
           },
-      // The sync-default-activity select carries a snake_case form name; map it
-      // to the DTO's camelCase id (TicketSystemSaveDto). 0 ("—") clears the
-      // relation → null.
-      toPayload: (v) => {
-        // Map the select field onto the DTO's camelCase name and drop the
-        // snake_case form key so the payload isn't sent with a duplicate field.
-        const { sync_default_activity: syncActivity, ...rest } = v
-
-        return {
-          ...rest,
-          syncDefaultActivityId: num(syncActivity) > 0 ? num(syncActivity) : null,
-        }
-      },
+      // Maps the sync activity to the DTO's syncDefaultActivityId, drops the
+      // dialog context keys and sends clearSecrets only when an edit asks for it.
+      toPayload: (v) => ticketSystemPayload(v),
+      formBody: TicketSystemFormBody,
+      validate: validateTicketSystem,
+      wideForm: true,
     },
     {
       key: 'personio',

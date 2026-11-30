@@ -17,6 +17,23 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Map(target: TicketSystem::class)]
 final readonly class TicketSystemSaveDto
 {
+    /**
+     * Stored credentials an admin may remove explicitly. A blank field keeps
+     * the stored value (the list never ships secrets, so the edit form opens
+     * them blank); clearing therefore needs its own, explicit request.
+     */
+    public const array CLEARABLE_SECRETS = [
+        'password',
+        'publicKey',
+        'privateKey',
+        'oauthConsumerKey',
+        'oauthConsumerSecret',
+        'oauth2ClientSecret',
+    ];
+
+    /**
+     * @param list<string> $clearSecrets names from CLEARABLE_SECRETS whose stored value is removed when the field is submitted blank
+     */
     public function __construct(
         #[Map(if: false)]
         public ?int $id = null,
@@ -39,6 +56,9 @@ final readonly class TicketSystemSaveDto
         public ?string $oauth2ClientSecret = null,
         #[Map(if: false)]
         public ?int $syncDefaultActivityId = null,
+        #[Map(if: false)]
+        #[Assert\All([new Assert\Choice(choices: self::CLEARABLE_SECRETS)])]
+        public array $clearSecrets = [],
     ) {
     }
 }

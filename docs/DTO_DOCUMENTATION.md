@@ -461,14 +461,23 @@ public string $publicKey = ''            // Public key for auth
 public string $privateKey = ''           // Private key for auth
 public string $ticketUrl = ''            // Ticket URL template
 public ?string $oauthConsumerKey = null  // OAuth consumer key
-public ?string $oauthConsumerSecret = null  // OAuth consumer secret
+public ?string $oauthConsumerSecret = null  // RSA private key (PKCS#8 PEM) for Jira Server; labelled "Private key (PEM)" in the UI
 public string $deploymentType = 'SERVER' // Deployment type (default 'SERVER')
 public ?string $oauth2ClientId = null    // OAuth2 client ID
 public ?string $oauth2ClientSecret = null  // OAuth2 client secret
+public ?int $syncDefaultActivityId = null  // Worklog sync default activity (not mapped)
+public array $clearSecrets = []          // Secrets to remove when submitted blank (not mapped)
 ```
+
+A blank secret (`password`, `publicKey`, `privateKey`, `oauthConsumerKey`,
+`oauthConsumerSecret`, `oauth2ClientSecret`) keeps the stored value on
+update. To remove one, list it in `clearSecrets` and submit it blank; a
+submitted value replaces the stored one either way. `clearSecrets` is
+ignored when creating a system.
 
 **Validation Constraints**:
 - `name`: NotBlank, Length min 3, UniqueTicketSystemName (custom)
+- `clearSecrets`: every entry one of `TicketSystemSaveDto::CLEARABLE_SECRETS` (422 otherwise)
 
 **Usage Context**:
 - **Controller**: `SaveTicketSystemAction` (via `#[MapRequestPayload]`)

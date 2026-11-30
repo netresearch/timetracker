@@ -3789,6 +3789,278 @@ main:has(.admin-crud),
   padding: 0;
 }
 
+/* ---- Ticket-system dialog (#1025) ----------------------------------------
+   A wider dialog whose fields are label | control | help rows: stacked on a
+   narrow container, label beside the control from 30em, help text in a third
+   column from 54em. Scoped to .ts-form, so the other dialogs keep the shared
+   .stack-form layout. The --ts-ctl-h control height follows the density. */
+.modal.modal-wide {
+  max-width: 72em;
+}
+
+.ts-form {
+  --ts-label: 17em;
+  --ts-ctl-h: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.ts-formbar {
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+
+.ts-toggle {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 0.5rem;
+  min-height: var(--ts-ctl-h);
+}
+
+.ts-toggle input,
+.ts-clear input {
+  accent-color: var(--color-accent);
+  height: 22px;
+  margin: 0;
+  width: 22px;
+}
+
+.ts-legend {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.ts-form .req {
+  color: var(--color-danger-text);
+  margin-inline-start: 0.15rem;
+}
+
+.ts-note {
+  background: var(--color-warning-bg);
+  border-radius: 10px;
+  color: var(--color-warning-text);
+  font-size: 0.9rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+}
+
+.ts-group {
+  /* The rows inside lose the fieldset's padding + border; shrink the label
+     column by as much so the controls line up with the rows outside. */
+  --ts-label: calc(17em - 1.05rem);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  margin: 0;
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.ts-group > legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: 0 0.4rem;
+}
+
+/* .stack-form prefix: outranks the shared .stack-form .field grid and its
+   textarea exception. */
+.stack-form .ts-form .ts-field {
+  align-items: start;
+  display: grid;
+  gap: 0.3rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack-form .ts-form .ts-field > * {
+  grid-column: auto;
+}
+
+.ts-labelcell {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.35rem;
+  min-height: var(--ts-ctl-h);
+}
+
+.ts-labelcell > .field-label {
+  font-weight: 600;
+}
+
+.ts-field.is-check .ts-labelcell > .field-label {
+  font-weight: 400;
+}
+
+/* The ⓘ is a real target here, as tall as the controls beside it. */
+.ts-form .ts-info {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.95rem;
+  justify-content: center;
+  margin: 0;
+  min-height: var(--ts-ctl-h);
+  min-width: var(--ts-ctl-h);
+}
+
+.ts-unused {
+  background: var(--color-warning-bg);
+  border-radius: 6px;
+  color: var(--color-warning-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.ts-field.is-unused {
+  border-inline-start: 3px dashed var(--color-warning-text);
+  padding-inline-start: 0.5rem;
+}
+
+.ts-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ts-field.is-check .ts-ctl {
+  justify-content: center;
+  min-height: var(--ts-ctl-h);
+}
+
+.ts-ctl > input:not([type='checkbox']),
+.ts-ctl > select,
+.ts-ctl > textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.ts-ctl > input[type='checkbox'] {
+  accent-color: var(--color-accent);
+  height: 24px;
+  margin: 0;
+  width: 24px;
+}
+
+.ts-ctl > input[readonly] {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+/* As specific as the shared .field input rules (and later), so an invalid
+   control shows the danger border, focused or not. */
+.stack-form .ts-form .ts-ctl > :is(input, select, textarea)[aria-invalid='true']:not([type='checkbox']) {
+  border-color: var(--color-danger);
+}
+
+.stack-form .ts-form .ts-ctl > :is(input, select, textarea)[aria-invalid='true']:not([type='checkbox']):focus-visible {
+  border-color: var(--color-danger);
+  outline-color: var(--color-danger);
+}
+
+.ts-form .field-error {
+  color: var(--color-danger-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ts-clear {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 0.85rem;
+  gap: 0.4rem;
+  min-height: var(--ts-ctl-h);
+}
+
+.ts-form .ts-discard {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  min-height: var(--ts-ctl-h);
+  padding-inline: 0;
+}
+
+.stack-form .ts-form .ts-field > .field-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ts-form .field-hint code {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 30em) {
+  .stack-form .ts-form .ts-field {
+    grid-template-columns: var(--ts-label) minmax(0, 1fr);
+  }
+
+  .ts-labelcell {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .stack-form .ts-form .ts-field > .field-hint {
+    grid-column: 2;
+  }
+}
+
+@container (min-width: 54em) {
+  .stack-form .ts-form .ts-field {
+    grid-template-columns: var(--ts-label) minmax(14em, 26em) minmax(0, 1fr);
+  }
+
+  .stack-form .ts-form .ts-field > .field-hint {
+    align-self: center;
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .stack-form .ts-form .ts-field.is-textarea > .field-hint {
+    align-self: start;
+    padding-top: 0.4rem;
+  }
+
+  /* A key textarea without its help text takes the help column too. */
+  .stack-form .ts-form .ts-field.is-textarea:has(> .field-hint[hidden]) > .ts-ctl {
+    grid-column: 2 / 4;
+  }
+}
+
+:root[data-density='compact'] .ts-form {
+  --ts-ctl-h: 30px;
+}
+
+:root[data-density='ultra-compact'] .ts-form {
+  --ts-ctl-h: 26px;
+}
+
+:root[data-density='compact'] .ts-group {
+  padding: 0.4rem 0.7rem 0.6rem;
+}
+
+:root[data-density='ultra-compact'] .ts-group {
+  padding: 0.2rem 0.5rem 0.4rem;
+}
+
+:root[data-density] .stack-form .ts-form .ts-field {
+  row-gap: 0.15rem;
+}
+
+:root[data-density] .ts-form .field-hint {
+  font-size: 0.8rem;
+}
+/* ---- end ticket-system dialog (#1025) ---- */
+
 /* ---- Session-expired re-login overlay (SessionExpiredOverlay) ----
    Sits ABOVE the server-rendered header (z-index:10000) so it covers the whole
    page. The backdrop desaturates the page behind it — "grayed out but still
@@ -4142,14 +4414,67 @@ main:has(.admin-crud),
   display: none;
 }
 
-/* Density is a table/nav affordance — settings + dialogs keep comfortable
-   controls and their help text at every density. */
-:root[data-density] :is(.settings-page,.modal) .field input:not([type='checkbox']):not([type='radio']),
-:root[data-density] :is(.settings-page,.modal) .field select,
-:root[data-density] :is(.settings-page,.modal) .searchable-select-trigger,
-:root[data-density] :is(.settings-page,.modal) :is(.link-button,.action-button,.primary-button,.days-combo){ min-height:44px; }
-:root[data-density] :is(.settings-page,.modal) .primary-button{ padding:0 1.2rem; }
-:root[data-density='ultra-compact'] :is(.settings-page,.modal) :is(.field-hint,.settings-section-hint,.field-help){ display:revert; }
+/* Forms follow the density as well (#1025; this replaces the settings/dialog
+   opt-out of 32f1c8b4). Their controls already take the 30px / 26px heights
+   above; here the form spacing tightens with them. Help texts stay visible at
+   every density. */
+:root[data-density='compact'] .stack-form {
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+:root[data-density='ultra-compact'] .stack-form {
+  gap: 0.35rem;
+  padding: 0.6rem;
+}
+
+/* A dialog's form sits on the dialog's own padding, as at Comfort. */
+:root[data-density] .modal .stack-form {
+  padding: 0;
+}
+
+:root[data-density='compact'] .modal {
+  padding: 0.9rem;
+}
+
+:root[data-density='ultra-compact'] .modal {
+  padding: 0.5rem 0.7rem;
+}
+
+/* row-gap only: the column gap separates a label from its control. */
+:root[data-density='compact'] .field {
+  row-gap: 0.2rem;
+}
+
+:root[data-density='ultra-compact'] .field {
+  row-gap: 0.1rem;
+}
+
+:root[data-density='compact'] .field textarea {
+  min-height: 4rem;
+}
+
+/* The combobox and the date pill carry their own 44px box; inside forms they
+   follow the density with the native controls beside them. */
+:root[data-density='compact'] :is(.stack-form, .settings-page) :is(.searchable-select, .date-field-wrap, .date-field-trigger) {
+  min-height: 30px;
+}
+
+:root[data-density='compact'] :is(.stack-form, .settings-page) .date-field-trigger {
+  min-width: 30px;
+}
+
+:root[data-density='ultra-compact'] :is(.stack-form, .settings-page) :is(.searchable-select, .date-field-wrap, .date-field-trigger) {
+  min-height: 26px;
+}
+
+:root[data-density='ultra-compact'] :is(.stack-form, .settings-page) .date-field-trigger {
+  min-width: 26px;
+}
+
+:root[data-density='ultra-compact'] .field textarea {
+  min-height: 3.2rem;
+}
 
 /* Sidebar chrome (collapse / resize / reopen) is hidden by default — it only
    applies in the left-sidebar layout (shown in the media query below). */

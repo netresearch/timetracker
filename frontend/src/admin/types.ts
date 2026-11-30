@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import type { JSX } from 'solid-js'
+
 import type { NamedOption } from '../api/queries'
 
 /** Named, shared dropdown sources an admin form field can reference. */
@@ -63,7 +65,19 @@ export interface FieldDef {
   enhancedDate?: boolean
 }
 
-export type FormValues = Record<string, string | number | boolean | number[]>
+export type FormValues = Record<string, string | number | boolean | number[] | string[]>
+
+/** What the shell hands an entity's own dialog body (see `formBody`). */
+export interface EntityFormBodyProps {
+  values: FormValues
+  /** The values the dialog opened with: the stored record, or the add defaults. */
+  initial: FormValues
+  setField: (name: string, value: FormValues[string]) => void
+  options: OptionLookup
+  /** Client-side errors from `validate`, field name → message. */
+  errors: Record<string, string>
+  clearError: (name: string) => void
+}
 
 export interface EntityDescriptor {
   key: string
@@ -83,6 +97,16 @@ export interface EntityDescriptor {
   toForm: (row: Record<string, unknown> | null) => FormValues
   /** Build the JSON save payload from the submitted form values. */
   toPayload: (values: FormValues) => Record<string, unknown>
+  /**
+   * Optional dialog body replacing the generic field list, for a form whose
+   * fields depend on each other (ticket systems: type × deployment type).
+   * `fields` still drive the inline grid editing.
+   */
+  formBody?: (props: EntityFormBodyProps) => JSX.Element
+  /** Optional client-side checks run before the dialog saves; field name → message. */
+  validate?: (values: FormValues, initial: FormValues) => Record<string, string>
+  /** Wider dialog, for a form laid out as label | control | help rows. */
+  wideForm?: boolean
   /**
    * When false, existing rows cannot be edited — no inline cell editing and no
    * per-row Edit button (e.g. immutable, create-and-delete-only entities).
