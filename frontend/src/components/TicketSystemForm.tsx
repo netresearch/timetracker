@@ -69,9 +69,11 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
 
   const combo = () => comboOf(props.values)
   const context = () => contextOf(props.values)
-  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll())
   const clearList = (): string[] => (Array.isArray(props.values.clearSecrets) ? props.values.clearSecrets.map(String) : [])
-
+  // A field whose stored value is about to be cleared stays visible (with its
+  // clear option) after "Show all fields" is turned off, so the pending clear
+  // can still be seen and cancelled.
+  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll()) || clearList().includes(field.key)
   // Tell screen-reader users when a type or deployment switch changes the form.
   createEffect(on(combo, (current) => {
     const count = TICKET_SYSTEM_FIELDS.filter(shown).length
@@ -240,7 +242,7 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
           <Show when={error()}>
             <p class="field-error" id={errorId}>{error()}</p>
           </Show>
-          <Show when={field.secret === true && showAll() && context().editing}>
+          <Show when={field.secret === true && context().editing && (showAll() || clearing())}>
             <label class="ts-clear">
               <input type="checkbox" checked={clearing()} onChange={(event) => toggleClear(key, event.currentTarget.checked)} />
               {m.admin_ts_clear_stored()}

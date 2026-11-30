@@ -184,6 +184,29 @@ describe('ticket system dialog', () => {
     expect(payload).toMatchObject({ id: 6, oauthConsumerSecret: '', oauthConsumerKey: '', clearSecrets: ['oauthConsumerSecret'], login: 'old-login' })
   })
 
+  it('keeps a pending clear visible after "Show all fields" is turned off', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Edit')
+    const showAll = within(dialog).getByRole('checkbox', { name: 'Show all fields' })
+
+    fireEvent.click(showAll)
+    const publicKey = within(dialog).getByRole('textbox', { name: /^Public key/ })
+    fireEvent.click(within(publicKey.closest('.ts-field') as HTMLElement).getByRole('checkbox', { name: 'Clear stored value' }))
+    fireEvent.click(showAll)
+
+    // The legacy row stays, with its clear option still checked; the others go.
+    const kept = within(dialog).getByRole('textbox', { name: /^Public key/ })
+    expect(within(kept.closest('.ts-field') as HTMLElement).getByRole('checkbox', { name: 'Clear stored value' })).toBeChecked()
+    expect(within(dialog).queryByRole('textbox', { name: /^Login/ })).toBeNull()
+
+    // Cancelling it removes the row and the request.
+    fireEvent.click(within(kept.closest('.ts-field') as HTMLElement).getByRole('checkbox', { name: 'Clear stored value' }))
+    expect(within(dialog).queryByRole('textbox', { name: /^Public key/ })).toBeNull()
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(postJson).toHaveBeenCalled())
+    expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).not.toHaveProperty('clearSecrets')
+  })
+
   it('has no clear option for a new system', async () => {
     mockEndpoints()
     const dialog = await openDialog('Add')
