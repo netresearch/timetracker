@@ -157,12 +157,21 @@ admin UI (*Administration → Ticket systems*, requires `ROLE_ADMIN`):
 | Field | Meaning |
 |-------|---------|
 | Name | Unique display name |
-| Type | `JIRA`, `OTRS` or `FRESHDESK` ([src/Enum/TicketSystemType.php](../src/Enum/TicketSystemType.php)); only Jira has a worklog integration |
-| Book time | Whether worklogs are pushed to the ticket system |
-| URL / Ticket URL | Base URL and per-ticket link pattern |
-| Login / Password | Legacy basic credentials |
-| Public/private key + OAuth consumer key/secret | OAuth 1.0a — for deployment type `SERVER` (Jira Server/Data Center) |
-| OAuth2 client id/secret | OAuth 2.0 (3LO) — for deployment type `CLOUD` (Jira Cloud); the Atlassian `cloudId` is resolved automatically at first auth |
+| Type | `JIRA`, `OTRS` or `FRESHDESK` ([src/Enum/TicketSystemType.php](../src/Enum/TicketSystemType.php)); only Jira has an integration, OTRS and Freshdesk are used for ticket links only |
+| Deployment type | Jira only: `SERVER` (Server / Data Center, OAuth 1.0a) or `CLOUD` (OAuth 2.0); decides which credentials below are used |
+| URL | Jira: base URL (Server) or site URL (Cloud), required. OTRS/Freshdesk: informational only |
+| Ticket URL | Per-ticket link pattern; `%s` becomes the ticket key or number |
+| Time booking | Jira only: whether worklogs are pushed to Jira |
+| OAuth consumer key + Private key (PEM) | `SERVER`: the consumer key of the incoming application link and the RSA private key in PKCS#8 PEM. The key is stored in the `oauth_consumer_secret` column, which the Server stack reads as the private key |
+| OAuth 2.0 client ID / client secret | `CLOUD`: the 3LO app's credentials; the dialog also shows the callback URL to register and, once resolved at the first authorization, the Atlassian `cloudId` |
+| Sync default activity | Jira only: activity for worklogs the scheduled sync imports; empty turns the unattended import off |
+
+The dialog shows only the fields the chosen type and deployment type use.
+*Show all fields* also reveals the `login`, `password`, `public_key` and
+`private_key` columns, which no live code path reads, marked as not used.
+Secrets are write-only: a blank field keeps the stored value, and with *Show
+all fields* each secret of a stored system offers *Clear stored value*
+(`clearSecrets` in the save payload).
 
 Deployment type is `SERVER` or `CLOUD`
 ([src/Enum/DeploymentType.php](../src/Enum/DeploymentType.php)). Secret fields
@@ -183,7 +192,8 @@ plaintext tokens with `bin/console tt:encrypt-jira-tokens`
    system id travels inside the encrypted `state` parameter).
 4. In *Administration → Ticket systems*, set type `JIRA`, deployment type
    `CLOUD`, the site URL (`https://<site>.atlassian.net`), and the app's
-   **Client ID** / **Client Secret**.
+   **Client ID** / **Client Secret**. The dialog shows the callback URL to
+   register in step 3.
 5. Each user authorizes once via *Settings → Synchronization → Connect Jira*
    (or the notice shown when a save could not reach Jira); the Atlassian
    `cloudId` is resolved and stored automatically, access tokens refresh
