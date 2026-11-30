@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "path-case-check.py"
@@ -62,7 +63,11 @@ class ExitStatusTest(unittest.TestCase):
 
     def run_in_repo(self, files: list[str]) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as repo:
-            env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+            # Drop every inherited GIT_* variable: run from a hook or `git rebase
+            # --exec`, GIT_DIR or GIT_INDEX_FILE would point the fixture's
+            # update-index calls at the caller's repository instead of this one.
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update({"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
             subprocess.run(["git", "init", "-q", repo], check=True, env=env)
             for name in files:
                 path = Path(repo, name)
@@ -97,6 +102,14 @@ class ExitStatusTest(unittest.TestCase):
         result = self.run_in_repo(["src/HTTP/Client.php"])
         self.assertEqual(1, result.returncode)
         self.assertIn("::error::Directory src/HTTP", result.stdout)
+
+    def test_inherited_git_index_file_is_not_written(self) -> None:
+        with tempfile.TemporaryDirectory() as outside:
+            foreign_index = Path(outside, "index")
+            with mock.patch.dict(os.environ, {"GIT_INDEX_FILE": str(foreign_index)}):
+                result = self.run_in_repo(["src/Dto/A.php"])
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse(foreign_index.exists())
 
     def test_empty_repository_exits_2(self) -> None:
         result = self.run_in_repo([])
