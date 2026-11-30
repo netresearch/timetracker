@@ -277,7 +277,8 @@ the documentation.
 
 Please report vulnerabilities privately as described in
 [SECURITY.md](SECURITY.md) — do not open public issues for security problems.
-Only the 5.x line receives security updates.
+Which versions receive security fixes is listed in
+[SECURITY.md](SECURITY.md#supported-versions).
 
 ## License
 
