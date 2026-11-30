@@ -506,7 +506,8 @@ export function createInlineGridEdit<R extends object>(config: InlineGridEditCon
   // One flat sequence of (cell, field) pairs in a row's reading order, so a field
   // inside a composite cell takes its turn like any other.
   const editTargets = (rowId: number): { colKey: string; field: string }[] => {
-    const inLayoutOrder = Array.from(tableEl?.querySelectorAll<HTMLElement>(`td[data-row-id="${rowId}"][data-col-key]`) ?? [])
+    // A hidden column (the admin grids' "fit columns to width") takes no turn.
+    const inLayoutOrder = Array.from(tableEl?.querySelectorAll<HTMLElement>(`td[data-row-id="${rowId}"][data-col-key]:not([data-col-hidden])`) ?? [])
       .flatMap((td) => {
         const colKey = td.dataset.colKey
 

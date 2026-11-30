@@ -34,6 +34,13 @@ function isNonDataRow(row: HTMLTableRowElement | undefined): boolean {
   return row?.classList.contains('row-error') === true || row?.classList.contains('grid-divider') === true
 }
 
+// A cell of a column the owner has hidden (the admin grids' "fit columns to
+// width", #1027): display:none, so it can neither take focus nor hold the tab
+// stop. Movement steps over it in the direction of travel.
+function isHiddenCell(cell: Element | undefined): boolean {
+  return cell?.hasAttribute('data-col-hidden') === true
+}
+
 /** How a cell edit was triggered: Enter/F2 open an empty editor; 'type' opens
  *  one seeded with the printable character the user pressed. */
 export type ActivateKey = 'Enter' | 'F2' | 'type'
@@ -81,6 +88,10 @@ export interface GridNavOptions {
    *  whole table. Return false (e.g. already at the first/last page) to fall
    *  back to the normal within-page PageUp/Down. */
   onPageEdge?: (direction: 'prev' | 'next') => boolean
+  /** Reactive token for which columns are hidden (cells marked
+   *  `data-col-hidden`). Reading it re-syncs the grid when it changes, so the
+   *  roving tab stop never stays on a hidden cell. */
+  hiddenColumns?: Accessor<unknown>
 }
 
 interface GridController {
@@ -142,15 +153,25 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     return [row.rowIndex, cell.cellIndex] // standard DOM indices: O(1), no allocation
   }
 
-  function cellAt(r: number, c: number): Cell | undefined {
+  // The cell at (r, c), clamped to the grid. A hidden cell is stepped over in
+  // the direction of travel (`dir`), else towards the other side.
+  function cellAt(r: number, c: number, dir: -1 | 1 = 1): Cell | undefined {
     const all = table.rows
     const row = all[Math.max(0, Math.min(all.length - 1, r))]
     if (!row) {
       return undefined
     }
     const cells = row.cells
+    const start = Math.max(0, Math.min(cells.length - 1, c))
+    for (const step of [dir, -dir]) {
+      for (let index = start; index >= 0 && index < cells.length; index += step) {
+        if (!isHiddenCell(cells[index])) {
+          return cells[index]
+        }
+      }
+    }
 
-    return cells[Math.max(0, Math.min(cells.length - 1, c))]
+    return cells[start]
   }
 
   function setActive(cell: Cell, focus = true): void {
@@ -186,8 +207,8 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     }
   }
 
-  function focusAt(r: number, c: number): void {
-    const cell = cellAt(r, c)
+  function focusAt(r: number, c: number, dir: -1 | 1 = 1): void {
+    const cell = cellAt(r, c, dir)
     if (cell) {
       setActive(cell)
     }
@@ -231,7 +252,7 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     if (target === undefined) {
       return
     }
-    const cell = target.cells[Math.max(0, Math.min(target.cells.length - 1, column))]
+    const cell = cellAt(target.rowIndex, column)
     if (cell) {
       setActive(cell)
     }
@@ -263,7 +284,7 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     if (direction === 'up' || direction === 'down') {
       focusAt(verticalStep(r, direction === 'up' ? -1 : 1), c)
     } else {
-      focusAt(r, c + (direction === 'left' ? -1 : 1))
+      focusAt(r, c + (direction === 'left' ? -1 : 1), direction === 'left' ? -1 : 1)
     }
   }
 
@@ -325,7 +346,11 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     // keep the tab stop there so the grid still has exactly one, but leave focus
     // out, and therefore the next keystroke too.
     const lostFocus = activeCellEl !== null && !table.contains(activeCellEl) && document.activeElement === document.body
-    const target = byIdentity ?? cellAt(active[0], active[1])
+    const located = byIdentity ?? cellAt(active[0], active[1])
+    // The cursor's column was hidden: keep the row, take the nearest shown cell.
+    const target = located !== undefined && isHiddenCell(located) && located.parentElement instanceof HTMLTableRowElement
+      ? cellAt(located.parentElement.rowIndex, located.cellIndex)
+      : located
     if (!target) {
       return
     }
@@ -443,7 +468,7 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
 
         return true
       case 'ArrowLeft':
-        focusAt(r, c - 1)
+        focusAt(r, c - 1, -1)
 
         return true
       case 'ArrowDown':
@@ -471,7 +496,7 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
 
         return true
       case 'End':
-        focusAt(event.ctrlKey ? table.rows.length - 1 : r, Number.MAX_SAFE_INTEGER) // live row count, no per-keystroke allocation
+        focusAt(event.ctrlKey ? table.rows.length - 1 : r, Number.MAX_SAFE_INTEGER, -1) // live row count, no per-keystroke allocation
 
         return true
       case 'Enter':
@@ -636,6 +661,7 @@ export function gridNav(table: HTMLTableElement, value: Accessor<GridNavOptions>
   // Initial sync + reactive re-sync whenever the row data changes.
   createEffect(() => {
     options.items?.()
+    options.hiddenColumns?.()
     controller.sync()
   })
   onCleanup(controller.dispose)
