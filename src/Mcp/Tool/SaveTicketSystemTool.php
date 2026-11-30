@@ -11,6 +11,9 @@ namespace App\Mcp\Tool;
 
 use App\Controller\Admin\SaveTicketSystemAction;
 use App\Dto\TicketSystemSaveDto;
+use App\Entity\TicketSystem;
+use App\Enum\DeploymentType;
+use App\Mcp\AdminEntityResolver;
 use App\Mcp\DecodesActionResponse;
 use App\Mcp\ScopeGuard;
 use Mcp\Capability\Attribute\McpTool;
@@ -26,6 +29,12 @@ use function count;
  * MCP admin tool: create or update a ticket system (ADR-022 Phase 4). Both
  * gates: ROLE_ADMIN and ticketsystems:write. Credentials are write-only (never
  * returned; the response uses the entity's safe array).
+ *
+ * An update changes only what the caller passes (#1033): every optional
+ * parameter left out, and every field the tool has no parameter for (deployment
+ * type, OAuth 2.0 client id, sync default activity), keeps its stored value.
+ * Stored secrets are never read into the DTO: SaveTicketSystemAction already
+ * treats a blank credential on an update as "keep".
  */
 final readonly class SaveTicketSystemTool
 {
@@ -34,17 +43,19 @@ final readonly class SaveTicketSystemTool
     public function __construct(
         private ScopeGuard $scopeGuard,
         private SaveTicketSystemAction $saveTicketSystemAction,
+        private AdminEntityResolver $resolver,
         private ValidatorInterface $validator,
     ) {
     }
 
     /**
      * Create a ticket system (omit `ticketSystemId`) or update one (pass it).
-     * `login`/`password` are optional integration credentials (stored, never
-     * read back). Requires an administrator account and the ticketsystems:write
-     * scope.
+     * On an update every optional parameter left out keeps its stored value, as
+     * do the settings this tool has no parameter for. `login`/`password` are
+     * optional integration credentials (stored, never read back). Requires an
+     * administrator account and the ticketsystems:write scope.
      *
-     * @throws ToolCallException on a validation failure
+     * @throws ToolCallException on a validation failure or an unknown ticketSystemId
      *
      * @return array<array-key, mixed> the saved ticket system (no credentials)
      */
@@ -54,30 +65,35 @@ final readonly class SaveTicketSystemTool
         string $name,
         #[Schema(description: 'Type, e.g. "JIRA" or "OTRS".')]
         string $type,
-        #[Schema(description: 'Base URL, e.g. "https://jira.example.com".')]
-        string $url = '',
-        #[Schema(description: 'Whether worklogs are booked to this system.')]
-        bool $bookTime = false,
-        #[Schema(description: 'Integration login (optional; write-only).')]
-        string $login = '',
-        #[Schema(description: 'Integration password (optional; write-only).')]
+        #[Schema(description: 'Base URL, e.g. "https://jira.example.com". On an update, omit to keep the stored value.')]
+        ?string $url = null,
+        #[Schema(description: 'Whether worklogs are booked to this system. On an update, omit to keep the stored value; on create, omitted means false.')]
+        ?bool $bookTime = null,
+        #[Schema(description: 'Integration login (optional). On an update, omit to keep the stored value.')]
+        ?string $login = null,
+        #[Schema(description: 'Integration password (optional; write-only). Empty or omitted keeps the stored password on an update.')]
         string $password = '',
-        #[Schema(description: 'Ticket URL template (optional).')]
-        string $ticketUrl = '',
+        #[Schema(description: 'Ticket URL template (optional). On an update, omit to keep the stored value.')]
+        ?string $ticketUrl = null,
         #[Schema(description: 'Existing ticket-system id to update; omit to create.', minimum: 1)]
         ?int $ticketSystemId = null,
     ): array {
         $this->scopeGuard->requireAdminScope('ticketsystems:write');
 
+        $stored = null !== $ticketSystemId ? $this->resolver->ticketSystem((string) $ticketSystemId) : null;
+
         $dto = new TicketSystemSaveDto(
             id: $ticketSystemId,
             name: $name,
             type: $type,
-            bookTime: $bookTime,
-            url: $url,
-            login: $login,
+            bookTime: $bookTime ?? $stored?->getBookTime() ?? false,
+            url: $url ?? $stored?->getUrl() ?? '',
+            login: $login ?? $stored?->getLogin() ?? '',
             password: $password,
-            ticketUrl: $ticketUrl,
+            ticketUrl: $ticketUrl ?? $stored?->getTicketUrl() ?? '',
+            deploymentType: $stored instanceof TicketSystem ? $stored->getDeploymentTypeRaw() : DeploymentType::SERVER->value,
+            oauth2ClientId: $stored?->getOauth2ClientId(),
+            syncDefaultActivityId: $stored?->getSyncDefaultActivity()?->getId(),
         );
         $this->assertValid($dto);
 

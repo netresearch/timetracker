@@ -78,16 +78,23 @@ final readonly class EntryUpdateService
             ? null // let SaveEntryAction derive the customer from the new project
             : $entry->getCustomerId();
 
+        $newTicket = null !== $ticket ? strtoupper(trim($ticket)) : $entry->getTicket();
+
         return new EntrySaveDto(
             id: $entryId,
             date: $date ?? $entry->getDay()->format('Y-m-d'),
             start: $startTime,
             end: $endTime,
-            ticket: null !== $ticket ? strtoupper(trim($ticket)) : $entry->getTicket(),
+            ticket: $newTicket,
             description: $description ?? $entry->getDescription(),
             project_id: $projectId ?? $entry->getProjectId(),
             customer_id: $customerId,
             activity_id: $activityId ?? $entry->getActivityId(),
+            // SaveEntryAction writes extTicket on every save, so it must carry
+            // the stored external key of a mirrored entry; a different ticket
+            // ends the mirror relation and drops it (#1033). A caller that
+            // repeats the current ticket has not changed it.
+            extTicket: $newTicket === $entry->getTicket() ? (string) $entry->getInternalJiraTicketOriginalKey() : '',
         );
     }
 
