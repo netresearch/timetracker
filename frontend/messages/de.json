@@ -530,7 +530,7 @@
   "admin_ts_hint_cloud_id": "Wird automatisch ermittelt, sobald der erste Nutzer autorisiert. Nicht änderbar.",
   "admin_ts_hint_sync_activity": "Tätigkeit für Worklogs, die die geplante Synchronisation aus Jira importiert. Leer (—) schaltet den unbeaufsichtigten Import ab.",
   "admin_ts_hint_login": "Wird von keinem aktiven Codepfad gelesen. Hier leeren, falls ein veralteter Wert gespeichert ist.",
-  "admin_ts_hint_password": "Wird nie gelesen. Gespeicherte Werte können nicht angezeigt werden.",
+  "admin_ts_hint_legacy_secret": "Wird nie gelesen. Gespeicherte Werte können nicht angezeigt werden.",
   "admin_ts_hint_public_key": "Wird nie gelesen. Der Public Key gehört in den Anwendungslink in Jira.",
   "admin_ts_hint_legacy_private_key": "Wird vom aktiven Server-Pfad nicht gelesen; der nimmt den Schlüssel aus „Private Key (PEM)“ oben.",
   "admin_ts_err_name": "Bitte einen gültigen Ticketsystem-Namen mit mindestens 3 Zeichen angeben.",

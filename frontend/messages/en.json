@@ -530,7 +530,7 @@
   "admin_ts_hint_cloud_id": "Resolved automatically when the first user authorizes. Not editable.",
   "admin_ts_hint_sync_activity": "Activity given to worklogs that the scheduled sync imports from Jira. Empty (—) turns the unattended import off.",
   "admin_ts_hint_login": "Not read by any live code path. Clear it here if a stale value is stored.",
-  "admin_ts_hint_password": "Never read. Stored values cannot be shown.",
+  "admin_ts_hint_legacy_secret": "Never read. Stored values cannot be shown.",
   "admin_ts_hint_public_key": "Never read. The public key belongs into Jira’s application link.",
   "admin_ts_hint_legacy_private_key": "Not read by the live Server path, which takes the key from “Private key (PEM)” above.",
   "admin_ts_err_name": "Please provide a valid ticket system name with at least 3 letters.",

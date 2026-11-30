@@ -287,7 +287,7 @@ const HINTS: Record<string, (combo: TicketSystemCombo) => string> = {
   cloudId: () => m.admin_ts_hint_cloud_id(),
   sync_default_activity: () => m.admin_ts_hint_sync_activity(),
   login: () => m.admin_ts_hint_login(),
-  password: () => m.admin_ts_hint_password(),
+  password: () => m.admin_ts_hint_legacy_secret(),
   publicKey: () => m.admin_ts_hint_public_key(),
   privateKey: () => m.admin_ts_hint_legacy_private_key(),
 }

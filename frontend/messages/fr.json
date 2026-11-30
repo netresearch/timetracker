@@ -530,7 +530,7 @@
   "admin_ts_hint_cloud_id": "Résolu automatiquement lorsque le premier utilisateur donne son autorisation. Non modifiable.",
   "admin_ts_hint_sync_activity": "Activité attribuée aux worklogs que la synchronisation planifiée importe depuis Jira. Vide (—) désactive l’import automatique.",
   "admin_ts_hint_login": "Lu par aucun code actif. Effacez-le ici si une valeur obsolète est enregistrée.",
-  "admin_ts_hint_password": "Jamais lu. Les valeurs enregistrées ne peuvent pas être affichées.",
+  "admin_ts_hint_legacy_secret": "Jamais lu. Les valeurs enregistrées ne peuvent pas être affichées.",
   "admin_ts_hint_public_key": "Jamais lu. La clé publique va dans le lien d’application de Jira.",
   "admin_ts_hint_legacy_private_key": "Non lu par le chemin Server actif, qui prend la clé dans « Clé privée (PEM) » ci-dessus.",
   "admin_ts_err_name": "Veuillez indiquer un nom de système de tickets valide d’au moins 3 lettres.",

@@ -530,7 +530,7 @@
   "admin_ts_hint_cloud_id": "Se resuelve automáticamente cuando el primer usuario autoriza. No editable.",
   "admin_ts_hint_sync_activity": "Actividad asignada a los registros de trabajo que la sincronización programada importa de Jira. Vacío (—) desactiva la importación desatendida.",
   "admin_ts_hint_login": "Ningún código activo lo lee. Bórrelo aquí si hay un valor obsoleto guardado.",
-  "admin_ts_hint_password": "Nunca se lee. Los valores guardados no se pueden mostrar.",
+  "admin_ts_hint_legacy_secret": "Nunca se lee. Los valores guardados no se pueden mostrar.",
   "admin_ts_hint_public_key": "Nunca se lee. La clave pública va en el enlace de aplicación de Jira.",
   "admin_ts_hint_legacy_private_key": "La ruta activa de Server no lo lee; toma la clave de «Clave privada (PEM)» de arriba.",
   "admin_ts_err_name": "Indique un nombre de sistema de tickets válido de al menos 3 letras.",
