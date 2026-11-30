@@ -105,6 +105,7 @@
             <file>tests/Entity/PresetDatabaseTest.php</file>
             <file>tests/Entity/ProjectDatabaseTest.php</file>
             <file>tests/Entity/TeamDatabaseTest.php</file>
+            <file>tests/Entity/TicketSystemDatabaseTest.php</file>
             <file>tests/Entity/UserDatabaseTest.php</file>
             <file>tests/Security/RememberMeRedirectTest.php</file>
             <file>tests/Security/RememberMeFlowTest.php</file>

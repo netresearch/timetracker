@@ -82,7 +82,7 @@ class TicketSystem extends Base
     #[ORM\Column(name: 'oauth_consumer_key', type: 'string', length: 255, nullable: true)]
     protected ?string $oauthConsumerKey = null;
 
-    #[ORM\Column(name: 'oauth_consumer_secret', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'oauth_consumer_secret', type: 'string', length: 4000, nullable: true)]
     protected ?string $oauthConsumerSecret = null;
 
     /**
