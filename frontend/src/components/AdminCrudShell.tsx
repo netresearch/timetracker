@@ -6,6 +6,7 @@
 import { useQueryClient, useQuery } from '@tanstack/solid-query'
 import { createComputed, createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js'
 import { createStore, reconcile } from 'solid-js/store'
+import { Dynamic } from 'solid-js/web'
 
 import { apiErrorMessage, getJson, postJson, postMultipart } from '../api/client'
 import { coerceActive, optionSourceKey } from '../api/queries'
@@ -88,6 +89,9 @@ export function AdminCrudShell(props: {
   // FieldControl on each keystroke.
   const [values, setValues] = createStore<FormValues>({})
   const [error, setError] = createSignal('')
+  // Client-side field errors from descriptor.validate (field name → message).
+  const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({})
+  let formEl: HTMLFormElement | undefined
   const [saving, setSaving] = createSignal(false)
   // Transient success confirmation (save/delete) shown in the toolbar.
   const [notice, setNotice] = createSignal('')
@@ -445,6 +449,7 @@ export function AdminCrudShell(props: {
 
   function openForm(row: Row | null) {
     setError('')
+    setFieldErrors({})
     // If the row has a pending inline draft, the modal takes it over: seed from
     // the draft (not the now-stale list row) and drop the inline draft + open
     // editor so the inline and modal paths can't both save the same row.
@@ -476,8 +481,18 @@ export function AdminCrudShell(props: {
 
   async function submit(event: SubmitEvent) {
     event.preventDefault()
-    setSaving(true)
     setError('')
+    const errors = props.descriptor.validate?.({ ...values }, editing() ?? {}) ?? {}
+    setFieldErrors(errors)
+    const count = Object.keys(errors).length
+    if (count > 0) {
+      setError(count === 1 ? m.admin_form_errors_one() : m.admin_form_errors_many({ count: String(count) }))
+      formEl?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+
+      return
+    }
+
+    setSaving(true)
     try {
       await postJson(props.descriptor.saveEndpoint, props.descriptor.toPayload({ ...values }))
       await refreshAfterMutation()
@@ -911,11 +926,28 @@ export function AdminCrudShell(props: {
       {/* The shared PageDialog (Ark UI) gives the edit form a real focus trap,
           focus-on-open, focus-return to the triggering button, scroll lock and
           Escape/outside dismissal. No header → chrome-less; aria-label names it. */}
-      <PageDialog open={editing() !== null} onClose={() => setEditing(null)} ariaLabel={props.descriptor.title()}>
-        <form class="stack-form" onSubmit={(event) => void submit(event)}>
-          <For each={props.descriptor.fields}>
-            {(field) => <FieldControl field={field} values={values} setField={setField} options={props.options} editing={editing() !== null && Number(values.id ?? 0) > 0} />}
-          </For>
+      <PageDialog open={editing() !== null} onClose={() => setEditing(null)} ariaLabel={props.descriptor.title()} class={props.descriptor.wideForm === true ? 'modal-wide' : undefined}>
+        <form ref={(el) => { formEl = el }} class="stack-form" novalidate={props.descriptor.validate !== undefined} onSubmit={(event) => void submit(event)}>
+          <Show
+            when={props.descriptor.formBody}
+            fallback={
+              <For each={props.descriptor.fields}>
+                {(field) => <FieldControl field={field} values={values} setField={setField} options={props.options} editing={editing() !== null && Number(values.id ?? 0) > 0} />}
+              </For>
+            }
+          >
+            {(body) => (
+              <Dynamic
+                component={body()}
+                values={values}
+                initial={editing() ?? {}}
+                setField={setField}
+                options={props.options}
+                errors={fieldErrors()}
+                clearError={(name: string) => setFieldErrors((errors) => Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name)))}
+              />
+            )}
+          </Show>
           <div class="form-actions">
             <button type="submit" class="primary-button" disabled={saving()}>
               {saving() ? m.app_saving() : m.app_save()}

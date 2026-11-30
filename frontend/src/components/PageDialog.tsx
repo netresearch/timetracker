@@ -20,6 +20,8 @@ export function PageDialog(props: {
   onClose: () => void
   title?: string
   ariaLabel?: string
+  /** Extra class on the dialog box, e.g. `modal-wide`. */
+  class?: string
   children: JSX.Element
 }): JSX.Element {
   const titleId = createUniqueId()
@@ -37,7 +39,7 @@ export function PageDialog(props: {
           {/* With a visible title, name the dialog by reference (WCAG 1.3.1/4.1.2);
               fall back to aria-label only for a chrome-less dialog. */}
           <Dialog.Content
-            class="modal"
+            class={props.class === undefined ? 'modal' : `modal ${props.class}`}
             aria-label={props.title === undefined ? props.ariaLabel : undefined}
             aria-labelledby={props.title !== undefined ? titleId : undefined}
           >
