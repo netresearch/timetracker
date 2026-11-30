@@ -3955,8 +3955,15 @@ main:has(.admin-crud),
   color: var(--color-text-muted);
 }
 
-.ts-ctl > [aria-invalid='true'] {
+/* As specific as the shared .field input rules (and later), so an invalid
+   control shows the danger border, focused or not. */
+.stack-form .ts-form .ts-ctl > :is(input, select, textarea)[aria-invalid='true']:not([type='checkbox']) {
   border-color: var(--color-danger);
+}
+
+.stack-form .ts-form .ts-ctl > :is(input, select, textarea)[aria-invalid='true']:not([type='checkbox']):focus-visible {
+  border-color: var(--color-danger);
+  outline-color: var(--color-danger);
 }
 
 .ts-form .field-error {
