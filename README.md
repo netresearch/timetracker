@@ -242,6 +242,14 @@ make e2e           # Playwright end-to-end suite (starts its own stack)
 cd frontend && bun run test   # frontend unit tests (Vitest)
 ```
 
+The PHPUnit targets run in the `app-dev` container. Its image, `ghcr.io/netresearch/timetracker:dev`, is not published: Docker Compose builds it from the `Dockerfile` the first time a target needs it (a short `manifest unknown` line before the build is the failed pull attempt and is harmless). `make bake-dev` rebuilds it after a `Dockerfile` or dependency change. Before the first `make test`, install the dependencies and start the test database and the dev LDAP server, which `make test` does not start:
+
+```bash
+make install                          # composer + frontend dependencies
+make reset-test-db                    # create and seed db_unittest
+docker compose up -d --wait ldap-dev  # LDAP integration tests
+```
+
 CI runs the full matrix on every PR: lint/static analysis, unit, integration,
 frontend, and ten sharded e2e jobs. See [docs/testing.md](docs/testing.md).
 

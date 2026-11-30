@@ -2,7 +2,10 @@
 #
 # Single source of truth for all build configuration.
 # Similar to package.json for JavaScript - versions and build config here.
-# compose.yml is for runtime only (volumes, environment, ports).
+# compose.yml is for runtime only (volumes, environment, ports), except that it
+# repeats the build of the never-published app-dev and app-tools images so that
+# compose builds them when they are missing; tests/Docker/LocalImageTest.php
+# keeps those build arguments equal to the defaults below.
 #
 # Usage:
 #   docker bake              # Build production image
@@ -147,6 +150,7 @@ target "app" {
 target "app-dev" {
   inherits = ["_common"]
   target   = "dev"
+  # Never published (#1020): compose.yml builds it when it is missing.
   tags = [
     "${REGISTRY}/${IMAGE_NAME}:dev",
   ]
@@ -156,6 +160,7 @@ target "app-dev" {
 target "app-tools" {
   inherits = ["_common"]
   target   = "tools"
+  # Never published, see app-dev.
   tags = [
     "${REGISTRY}/${IMAGE_NAME}:tools",
   ]

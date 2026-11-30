@@ -39,7 +39,8 @@ Node 26, `composer:2.10`, pinned Xdebug) and published to GHCR by
 | `profiling`, `profiling-<sha>` | every push | Prod-like image with the admin-gated Symfony profiler (see below) |
 
 The `dev` and `tools` images are for local development only and are built
-locally (`make bake-dev`, `make bake-tools`).
+locally (`make bake-dev`, `make bake-tools`); Docker Compose also builds them
+the first time a service needs one that is missing.
 
 The production image:
 
