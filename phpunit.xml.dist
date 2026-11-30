@@ -32,8 +32,6 @@
             <directory>tests/Config</directory>
             <directory>tests/Docker</directory>
             <directory>tests/Dto</directory>
-            <directory>tests/DTO/Jira</directory>
-            <directory>tests/DTO/Personio</directory>
             <directory>tests/DependencyInjection</directory>
             <directory>tests/Event</directory>
             <directory>tests/EventSubscriber</directory>

@@ -31,9 +31,9 @@ use const JSON_THROW_ON_ERROR;
  * @internal
  */
 #[CoversClass(TempoClient::class)]
-#[CoversClass(\App\DTO\Tempo\TempoAccount::class)]
-#[CoversClass(\App\DTO\Tempo\TempoAccountLink::class)]
-#[CoversClass(\App\DTO\Tempo\TempoCustomerRef::class)]
+#[CoversClass(\App\Dto\Tempo\TempoAccount::class)]
+#[CoversClass(\App\Dto\Tempo\TempoAccountLink::class)]
+#[CoversClass(\App\Dto\Tempo\TempoCustomerRef::class)]
 final class TempoClientTest extends TestCase
 {
     use TokenEncryptionTestTrait;

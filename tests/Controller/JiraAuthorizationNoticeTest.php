@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Controller;
 
-use App\DTO\Jira\JiraAuthorizationRequest;
+use App\Dto\Jira\JiraAuthorizationRequest;
 use App\Entity\TicketSystem;
 use App\Event\EntryEvent;
 use App\Exception\Integration\Jira\JiraApiException;

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Controller;
 
-use App\DTO\Jira\JiraAuthorizationRequest;
+use App\Dto\Jira\JiraAuthorizationRequest;
 use App\Service\Integration\Jira\JiraOAuthApiFactory;
 use App\Service\Integration\Jira\JiraOAuthApiService;
 use Doctrine\DBAL\Connection;

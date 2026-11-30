@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace App\Service\Integration\Jira;
 
-use App\DTO\Jira\JiraIssue;
-use App\DTO\Jira\JiraIssueFields;
-use App\DTO\Jira\JiraTransition;
+use App\Dto\Jira\JiraIssue;
+use App\Dto\Jira\JiraIssueFields;
+use App\Dto\Jira\JiraTransition;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Entry;

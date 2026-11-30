@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Tests\Service\Personio;
 
-use App\DTO\Personio\AbsencePeriod;
-use App\DTO\Personio\AbsenceType;
+use App\Dto\Personio\AbsencePeriod;
+use App\Dto\Personio\AbsenceType;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Entry;

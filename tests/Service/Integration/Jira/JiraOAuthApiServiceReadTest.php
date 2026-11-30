@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Integration\Jira;
 
-use App\DTO\Jira\JiraWorkLog;
+use App\Dto\Jira\JiraWorkLog;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Exception\Integration\Jira\JiraApiInvalidResourceException;

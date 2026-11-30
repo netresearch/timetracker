@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace App\Service\Integration\Jira;
 
-use App\DTO\Jira\JiraProject;
-use App\DTO\Jira\JiraWorkLog;
-use App\DTO\Jira\JiraWorkLogPayloadDto;
+use App\Dto\Jira\JiraProject;
+use App\Dto\Jira\JiraWorkLog;
+use App\Dto\Jira\JiraWorkLogPayloadDto;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Entry;
