@@ -113,6 +113,50 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
     }
   }
 
+  // One planner column per header cell, in visual order.
+  function buildPlan(measured: Map<string, { max: number; full: number }>): PlanColumn[] {
+    const rem = remPx()
+    const byKey = new Map(options.columns().map((col) => [col.key, col]))
+    const plan: PlanColumn[] = headerCells().map(({ key }) => {
+      const size = measured.get(key) ?? { max: 0, full: 0 }
+      const col = byKey.get(key)
+      const sizeClass = col ? columnSize(col) : null
+
+      return {
+        key,
+        min: minWidthPx(sizeClass, size.max, rem),
+        hideMin: sizeClass === null ? size.max : Math.round(MIN_REM[sizeClass] * rem),
+        max: size.max,
+        full: size.full,
+        priority: col ? columnPriority(col) : 1,
+        // Every free-text column may take the rest; the first visible one does.
+        flex: sizeClass === 'text',
+      }
+    })
+    // No free-text column (e.g. contracts): the first data column takes the rest.
+    if (!plan.some((col) => col.flex)) {
+      const first = plan.find((col) => col.key !== SELECT_COL && col.key !== ACTIONS_COL)
+      if (first) {
+        first.flex = true
+      }
+    }
+
+    return plan
+  }
+
+  // Measured offsets for the bounded height and the sticky scroll padding.
+  function writeOffsets(sc: HTMLElement, tbl: HTMLTableElement): void {
+    if (tbl.tHead) {
+      sc.style.setProperty('--admin-thead-h', `${Math.ceil(tbl.tHead.getBoundingClientRect().height + 4)}px`)
+    }
+    const actions = headerCells().at(-1)?.th
+    if (actions) {
+      sc.style.setProperty('--admin-actions-w', `${Math.ceil(actions.getBoundingClientRect().width + 8)}px`)
+    }
+    updateTop()
+    updateOverflowEnd()
+  }
+
   function relayout(cause: LayoutCause): void {
     // jsdom (no layout) and a hidden scroller report 0: nothing to size.
     if (running || !scroller || !table || scroller.clientWidth === 0) {
@@ -138,32 +182,7 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
       if (measured === null) {
         return
       }
-      const rem = remPx()
-      const byKey = new Map(options.columns().map((col) => [col.key, col]))
-      const plan: PlanColumn[] = headerCells().map(({ key }) => {
-        const size = measured.get(key) ?? { max: 0, full: 0 }
-        const col = byKey.get(key)
-        const sizeClass = col ? columnSize(col) : null
-
-        return {
-          key,
-          min: minWidthPx(sizeClass, size.max, rem),
-          hideMin: sizeClass === null ? size.max : Math.round(MIN_REM[sizeClass] * rem),
-          max: size.max,
-          full: size.full,
-          priority: col ? columnPriority(col) : 1,
-          // Every free-text column may take the rest; the first visible one does.
-          flex: sizeClass === 'text',
-        }
-      })
-      // No free-text column (e.g. contracts): the first data column takes the rest.
-      if (!plan.some((col) => col.flex)) {
-        const first = plan.find((col) => col.key !== SELECT_COL && col.key !== ACTIONS_COL)
-        if (first) {
-          first.flex = true
-        }
-      }
-      const result = planColumns(plan, scroller.clientWidth, options.fit())
+      const result = planColumns(buildPlan(measured), scroller.clientWidth, options.fit())
       for (const { key, th } of headerCells()) {
         const width = result.widths[key]
         th.style.inlineSize = width === undefined ? '' : `${width}px`
@@ -175,17 +194,7 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
       }
       previous = result.hidden
       lastWidth = scroller.clientWidth
-      // Measured offsets for the bounded height and the sticky scroll padding.
-      const thead = table.tHead
-      if (thead) {
-        scroller.style.setProperty('--admin-thead-h', `${Math.ceil(thead.getBoundingClientRect().height + 4)}px`)
-      }
-      const actions = headerCells().at(-1)?.th
-      if (actions) {
-        scroller.style.setProperty('--admin-actions-w', `${Math.ceil(actions.getBoundingClientRect().width + 8)}px`)
-      }
-      updateTop()
-      updateOverflowEnd()
+      writeOffsets(scroller, table)
     } finally {
       running = false
     }

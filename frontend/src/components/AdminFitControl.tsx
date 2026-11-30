@@ -50,7 +50,10 @@ export function AdminFitControl(props: Readonly<{
   })
 
   onMount(() => {
-    const onDocumentClick = (event: MouseEvent): void => {
+    // A click outside the control, or keyboard focus leaving it (Tab into the
+    // grid), closes the panel, so it cannot cover the cell that now has focus
+    // (WCAG 2.4.11).
+    const closeIfOutside = (event: Event): void => {
       if (open() && box !== undefined && event.target instanceof Node && !box.contains(event.target)) {
         close(false)
       }
@@ -64,20 +67,13 @@ export function AdminFitControl(props: Readonly<{
         close(true)
       }
     }
-    // Keyboard focus leaving the control (Tab into the grid) closes the panel,
-    // so it cannot cover the cell that now has focus (WCAG 2.4.11).
-    const onDocumentFocus = (event: FocusEvent): void => {
-      if (open() && box !== undefined && event.target instanceof Node && !box.contains(event.target)) {
-        close(false)
-      }
-    }
-    document.addEventListener('click', onDocumentClick)
+    document.addEventListener('click', closeIfOutside)
     document.addEventListener('keydown', onDocumentKey, true)
-    document.addEventListener('focusin', onDocumentFocus)
+    document.addEventListener('focusin', closeIfOutside)
     onCleanup(() => {
-      document.removeEventListener('click', onDocumentClick)
+      document.removeEventListener('click', closeIfOutside)
       document.removeEventListener('keydown', onDocumentKey, true)
-      document.removeEventListener('focusin', onDocumentFocus)
+      document.removeEventListener('focusin', closeIfOutside)
     })
   })
 
