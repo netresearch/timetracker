@@ -10,8 +10,7 @@
   },
   "packageRules": [
     {
-      "description": "Lock-file maintenance carries no release timestamp, so with stabilityDays from the org preset renovate/stability-days would stay pending and the PR would never automerge. The org preset exempts pep621 the same way.",
-      "matchManagers": ["composer", "bun"],
+      "description": "Lock-file maintenance carries no release timestamp, so with stabilityDays from the org preset renovate/stability-days would stay pending and the PR would never automerge. The org preset exempts pep621 the same way. The rule matches every manager, because lock-file maintenance also covers the npm manager (root package.json and package-lock.json): while the rule named only composer and bun, #1018 kept renovate/stability-days pending on every head.",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null
     },
