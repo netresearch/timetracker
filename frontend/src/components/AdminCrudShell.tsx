@@ -404,9 +404,16 @@ export function AdminCrudShell(props: {
   const layout = createAdminTableLayout({
     columns: () => props.descriptor.columns,
     fit: fitColumns,
-    onAnnounce: (keys) => setFitAnnouncement(keys.length === 0
-      ? m.admin_fit_all_visible()
-      : m.admin_fit_hidden_announce({ count: String(keys.length), columns: keys.map(columnLabel).join(', ') })),
+    onAnnounce: (keys) => {
+      const text = keys.length === 0
+        ? m.admin_fit_all_visible()
+        : m.admin_fit_hidden_announce({ count: String(keys.length), columns: keys.map(columnLabel).join(', ') })
+      // Clear first and write in the next frame: the same text twice in a row
+      // (off → on → off) would otherwise leave the DOM untouched, and a screen
+      // reader announces nothing the second time.
+      setFitAnnouncement('')
+      requestAnimationFrame(() => setFitAnnouncement(text))
+    },
   })
   const hiddenCols = createMemo(() => new Set(layout.hidden()))
   const isColHidden = (key: string): boolean => hiddenCols().has(key)

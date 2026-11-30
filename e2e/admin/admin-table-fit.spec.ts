@@ -70,7 +70,8 @@ test.beforeAll(async ({ browser }) => {
           // A new prefix must be ^[A-Z]+$ (ValidProjectJiraPrefixValidator); long, to need truncation.
           jiraId: 'ALPHABRAVOCHARLIEDELTAECHOFOXTROTGOLFHOTEL',
           active: true,
-          global: index % 3 === 0,
+          // Not global: a global project would show up in other workers' worklogs.
+          global: false,
           billing: index % 3,
           project_lead: 2,
           technical_lead: 3,
