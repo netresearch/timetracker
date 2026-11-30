@@ -117,6 +117,25 @@ test.describe('Ticket system dialog', () => {
     }
   });
 
+  test('keeps a Server key typed before a switch to Cloud on screen until it is discarded', async ({ page }) => {
+    const dialog = await openAddDialog(page);
+    const key = dialog.getByRole('textbox', { name: /OAuth Consumer-Key|OAuth consumer key/ });
+
+    await key.fill('typed-for-server');
+    await dialog.getByRole('combobox', { name: /Deployment/ }).selectOption('CLOUD');
+
+    // It would be saved, so it stays, marked as unused, with a way back.
+    await expect(key).toBeVisible();
+    await expect(key).toHaveAccessibleDescription(/nicht genutzt|Not used/);
+    await dialog.getByRole('button', { name: /OAuth Consumer-Key verwerfen|Discard the change to OAuth consumer key/ }).click();
+
+    await expect(key).toHaveCount(0);
+    const type = dialog.getByRole('combobox', { name: /^(Typ|Type)/ });
+    await expect(type).toBeFocused();
+    await page.waitForLoadState('networkidle');
+    await expect(type).toBeFocused();
+  });
+
   test('blocks the save of an incomplete Jira system and names the missing fields', async ({ page }) => {
     const dialog = await openAddDialog(page);
     let saves = 0;
