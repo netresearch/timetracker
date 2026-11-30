@@ -248,6 +248,22 @@ final class SaveToolsPartialUpdateTest extends AbstractWebTestCase
         self::assertNull($entry->getInternalJiraTicketOriginalKey());
     }
 
+    /**
+     * MCP clients often send every field back, the unchanged ticket included.
+     * Repeating the current ticket is not a change and keeps the external key.
+     */
+    public function testUpdateEntryKeepsTheExternalTicketWhenTheSameTicketIsPassed(): void
+    {
+        $entryId = $this->storeMirroredEntry();
+        $this->useToken(['entries:write']);
+
+        self::getContainer()->get(UpdateEntryTool::class)->updateEntry(entryId: $entryId, ticket: ' sa-5 ', description: 'changed');
+
+        $entry = $this->reloadEntry($entryId);
+        self::assertSame('SA-5', $entry->getTicket());
+        self::assertSame('EXT-77', $entry->getInternalJiraTicketOriginalKey());
+    }
+
     private function storeMirroredEntry(): int
     {
         $this->useToken(['entries:write']);
