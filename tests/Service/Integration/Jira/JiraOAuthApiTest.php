@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Integration\Jira;
+namespace Tests\Service\Integration\Jira;
 
 use App\Exception\Integration\Jira\JiraApiException;
 use App\Exception\Integration\Jira\JiraApiInvalidResourceException;
@@ -22,17 +22,6 @@ use ReflectionClass;
 use Tests\Traits\TokenEncryptionTestTrait;
 
 use function assert;
-
-/**
- * Test proxy exposing protected API for assertions.
- */
-interface JiraOAuthApiTestProxy
-{
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function callGetResponse(string $method, string $url, array $data = []): object;
-}
 
 /**
  * @internal

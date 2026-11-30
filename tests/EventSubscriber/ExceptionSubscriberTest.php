@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\EventSubscriber;
+namespace Tests\EventSubscriber;
 
 use App\EventSubscriber\ExceptionSubscriber;
 use App\Exception\Integration\Jira\JiraApiException;
