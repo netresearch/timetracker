@@ -543,7 +543,7 @@
   "admin_ts_err_pem_required": "Pegue la clave privada RSA (PEM).",
   "admin_ts_err_max": "Como máximo {max} caracteres (límite de la columna de la base de datos).",
   "admin_ts_err_pem_pkcs1": "Esta es una clave PKCS#1 («BEGIN RSA PRIVATE KEY»). Conviértala: openssl pkcs8 -topk8 -nocrypt -in old.pem -out jira.pem",
-  "admin_ts_err_pem_format": "La clave debe empezar por -----BEGIN PRIVATE KEY----- (PEM PKCS#8).",
+  "admin_ts_err_pem_format": "La clave debe empezar por -----BEGIN PRIVATE KEY----- (PEM PKCS#8) o ser la ruta absoluta del archivo de clave en el servidor.",
   "admin_form_errors_one": "1 campo requiere atención.",
   "admin_form_errors_many": "{count} campos requieren atención.",
   "admin_f_secret_hint": "Los secretos son de solo escritura — déjelo en blanco para conservar el valor guardado.",

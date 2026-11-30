@@ -543,7 +543,7 @@
   "admin_ts_err_pem_required": "Вставьте закрытый ключ RSA (PEM).",
   "admin_ts_err_max": "Не более {max} символов (ограничение столбца базы данных).",
   "admin_ts_err_pem_pkcs1": "Это ключ PKCS#1 («BEGIN RSA PRIVATE KEY»). Преобразуйте его: openssl pkcs8 -topk8 -nocrypt -in old.pem -out jira.pem",
-  "admin_ts_err_pem_format": "Ключ должен начинаться с -----BEGIN PRIVATE KEY----- (PEM PKCS#8).",
+  "admin_ts_err_pem_format": "Ключ должен начинаться с -----BEGIN PRIVATE KEY----- (PEM PKCS#8) или быть абсолютным путём к файлу ключа на сервере.",
   "admin_form_errors_one": "Требует внимания 1 поле.",
   "admin_form_errors_many": "Требуют внимания полей: {count}.",
   "admin_f_secret_hint": "Секреты доступны только для записи — оставьте поле пустым, чтобы сохранить текущее значение.",

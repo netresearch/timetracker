@@ -206,7 +206,9 @@ function pemError(value: string): string | undefined {
     return m.admin_ts_err_pem_pkcs1()
   }
 
-  // A key file path on the server is accepted by JiraOAuthApiService as well.
+  // JiraOAuthApiService also accepts a key file path. Only an absolute one is
+  // offered here: a relative path would resolve against PHP-FPM's working
+  // directory.
   return value.startsWith(PKCS8_HEADER) || value.startsWith('/') ? undefined : m.admin_ts_err_pem_format()
 }
 
