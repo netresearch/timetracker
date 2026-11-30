@@ -10,6 +10,12 @@
         "enabled": true,
         "actions": [
             {
+                "action": "python3 scripts/path-case-check.py",
+                "options": {
+                    "label": "Paths: no case-only collisions, no capitalised namespace directories"
+                }
+            },
+            {
                 "action": "composer validate --no-check-publish",
                 "options": {
                     "label": "Composer: Validate config"
