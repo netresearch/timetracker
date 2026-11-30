@@ -13,7 +13,7 @@
 import { createSignal, onCleanup, type Accessor } from 'solid-js'
 
 import type { ColumnDef } from '../admin/types'
-import { columnPriority, columnSize, minWidthPx, planColumns, shouldAnnounce, type LayoutCause, type PlanColumn } from './adminColumnFit'
+import { columnPriority, columnSize, MIN_REM, minWidthPx, planColumns, shouldAnnounce, type LayoutCause, type PlanColumn } from './adminColumnFit'
 
 /** Key of the leading selection column and the trailing actions column. */
 export const SELECT_COL = '__select'
@@ -124,27 +124,24 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
       }
       const rem = remPx()
       const byKey = new Map(options.columns().map((col) => [col.key, col]))
-      let flexTaken = false
       const plan: PlanColumn[] = headerCells().map(({ key }) => {
         const size = measured.get(key) ?? { max: 0, full: 0 }
         const col = byKey.get(key)
         const sizeClass = col ? columnSize(col) : null
-        const flex = sizeClass === 'text' && !flexTaken
-        if (flex) {
-          flexTaken = true
-        }
 
         return {
           key,
           min: minWidthPx(sizeClass, size.max, rem),
+          hideMin: sizeClass === null ? size.max : Math.round(MIN_REM[sizeClass] * rem),
           max: size.max,
           full: size.full,
           priority: col ? columnPriority(col) : 1,
-          flex,
+          // Every free-text column may take the rest; the first visible one does.
+          flex: sizeClass === 'text',
         }
       })
       // No free-text column (e.g. contracts): the first data column takes the rest.
-      if (!flexTaken) {
+      if (!plan.some((col) => col.flex)) {
         const first = plan.find((col) => col.key !== SELECT_COL && col.key !== ACTIONS_COL)
         if (first) {
           first.flex = true
@@ -232,11 +229,28 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
     hidden,
     overflowEnd,
     setScroller: (el) => {
+      // A remounted grid (after a load error) hands in a new element: let go
+      // of the old one.
+      if (scroller !== undefined && scroller !== el) {
+        resizeObserver?.unobserve(scroller)
+        if (scroller.parentElement) {
+          resizeObserver?.unobserve(scroller.parentElement)
+        }
+      }
       scroller = el
       resizeObserver?.observe(el)
+      // The shell around the grid grows when the toolbar wraps (bulk bar,
+      // notices): the grid then moves down without resizing, and its height
+      // budget (--admin-grid-top) must follow.
+      if (el.parentElement) {
+        resizeObserver?.observe(el.parentElement)
+      }
       schedule('data')
     },
     setTable: (el) => {
+      if (table !== undefined && table !== el) {
+        rowObserver?.disconnect()
+      }
       table = el
       // Rows (childList) and cell text (characterData) — attribute writes, which
       // this layout itself makes, are deliberately not observed.

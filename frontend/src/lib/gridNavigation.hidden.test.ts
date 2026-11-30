@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { createRoot, createSignal } from 'solid-js'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { enableGridNavigation, type GridMoveHandle } from './gridNavigation'
+import { enableGridNavigation, gridNav, type GridMoveHandle } from './gridNavigation'
 
 // Columns hidden by the admin grids' "fit columns to width" (#1027) carry
 // data-col-hidden and are display:none: the cursor must step over them.
@@ -75,6 +76,34 @@ describe('gridNav and hidden columns', () => {
     grid.handle().move('right')
 
     expect(document.activeElement).toBe(grid.table.rows[1]!.cells[2])
+  })
+
+  it('moves focus to the neighbouring cell when the focused cell\'s column is hidden after mount', () => {
+    const grid = build([['A', false], ['B', false], ['C', false]])
+    grid.cleanup() // drive the reactive directive instead of the one-shot form
+    const [hiddenKey, setHiddenKey] = createSignal('')
+    let dispose = (): void => undefined
+    createRoot((disposeRoot) => {
+      dispose = disposeRoot
+      gridNav(grid.table, () => ({ hiddenColumns: hiddenKey }))
+    })
+    cleanup = dispose
+    const middle = grid.table.rows[1]!.cells[1]!
+    middle.focus()
+    key(middle, 'ArrowLeft')
+    key(document.activeElement!, 'ArrowRight')
+    expect(document.activeElement).toBe(middle)
+
+    // "Fit columns to width" hides the column: display:none drops the focus.
+    for (const row of Array.from(grid.table.rows)) {
+      row.cells[1]!.setAttribute('data-col-hidden', '')
+    }
+    middle.blur()
+    setHiddenKey('B')
+
+    // The next shown cell in reading direction takes the cursor.
+    expect(document.activeElement).toBe(grid.table.rows[1]!.cells[2])
+    expect(grid.table.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
   })
 
   it('never leaves the roving tab stop on a hidden cell', () => {

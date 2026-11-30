@@ -3635,7 +3635,6 @@ main:has(.admin-crud),
 
 /* Focus rings stay visible inside the sticky cell and are not covered. */
 .admin-table td.admin-row-actions > button:focus-visible { outline-offset: -2px; }
-.admin-table td[data-inline-editing] { z-index: 1; }
 
 /* Full value of a truncated cell, on hover and keyboard focus (Esc hides it). */
 .cell-full-tip {

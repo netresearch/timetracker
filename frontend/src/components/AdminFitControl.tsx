@@ -38,10 +38,14 @@ export function AdminFitControl(props: Readonly<{
     }
   }
 
-  // Nothing hidden any more → the status (and its panel) goes away.
+  // Nothing hidden any more → the status (and its panel) goes away. Focus that
+  // was inside the panel would fall to <body>: hand it to the checkbox.
   createEffect(() => {
-    if (props.hiddenLabels.length === 0) {
+    if (props.hiddenLabels.length === 0 && open()) {
       setOpen(false)
+      if (document.activeElement === document.body || document.activeElement === null) {
+        checkbox?.focus()
+      }
     }
   })
 
@@ -51,22 +55,25 @@ export function AdminFitControl(props: Readonly<{
         close(false)
       }
     }
+    // Escape inside the control closes the panel. Capture phase, so it is handled
+    // before page-level shortcuts see the key.
+    const onDocumentKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && open() && box !== undefined && event.target instanceof Node && box.contains(event.target)) {
+        event.preventDefault()
+        event.stopPropagation()
+        close(true)
+      }
+    }
     document.addEventListener('click', onDocumentClick)
-    onCleanup(() => document.removeEventListener('click', onDocumentClick))
+    document.addEventListener('keydown', onDocumentKey, true)
+    onCleanup(() => {
+      document.removeEventListener('click', onDocumentClick)
+      document.removeEventListener('keydown', onDocumentKey, true)
+    })
   })
 
   return (
-    <div
-      class="admin-fit"
-      ref={(el) => { box = el }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open()) {
-          event.preventDefault()
-          event.stopPropagation()
-          close(true)
-        }
-      }}
-    >
+    <div class="admin-fit" ref={(el) => { box = el }}>
       <label class="field-check admin-fit-toggle">
         <input
           ref={(el) => { checkbox = el }}

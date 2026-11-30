@@ -100,6 +100,25 @@ describe('planColumns', () => {
     expect(plan.tableWidth).toBe(1000)
   })
 
+  it('decides what to hide from the uncapped class minimum, so narrower page content does not change the hidden set', () => {
+    // A flag column whose dots are narrower than its 68 px class minimum.
+    const narrow = (key: string, min: number, priority: number): PlanColumn => ({ key, min, hideMin: 68, max: min, full: min, priority, flex: false })
+    const base: PlanColumn[] = [col('name', 240, 1, true), narrow('a', 30, 2), narrow('b', 30, 3)]
+
+    // Capped minima (300) would fit into 320 and hide nothing; the class minima (376) do not.
+    expect(planColumns(base, 320, true).hidden).toEqual(['b'])
+  })
+
+  it('gives the rest to the first VISIBLE flex column', () => {
+    const exact = (key: string, width: number, priority: number, flex: boolean): PlanColumn => ({ key, min: width, max: width, full: width, priority, flex })
+    // 250 px of minima in 200 px: the first text column (priority 5) goes.
+    const plan = planColumns([exact('hidden-text', 100, 5, true), exact('name', 100, 1, true), exact('x', 50, 1, false)], 200, true)
+
+    expect(plan.hidden).toEqual(['hidden-text'])
+    expect(plan.widths.name).toBe(150)
+    expect(plan.tableWidth).toBe(200)
+  })
+
   it('hides nothing when everything fits', () => {
     expect(planColumns(columns, 2500, true).hidden).toEqual([])
   })

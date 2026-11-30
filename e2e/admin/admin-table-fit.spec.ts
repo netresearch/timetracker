@@ -260,5 +260,55 @@ test('"fit columns to width" works by keyboard and persists per browser', async 
   expect(await page.evaluate((key) => localStorage.getItem(key), FIT_KEY)).toBe('off');
 });
 
+test('a truncated cell shows its full value on hover and keyboard focus; Escape hides it', async ({ page }) => {
+  await page.setViewportSize(WIDTHS[1]!);
+  await adminLogin(page);
+  const { table } = await openProjects(page);
+  const cell = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_03` }).locator('td[data-col-key="name"]');
+  const tip = page.locator('.cell-full-tip');
+  const full = new RegExp(`^${PREFIX}_${stamp}_03 Relaunch des Kundenportals mit Schnittstelle zum Warenwirtschaftssystem$`);
+
+  // Floor: the name really is cut off.
+  expect(await cell.evaluate((td) => td.scrollWidth > td.clientWidth)).toBe(true);
+
+  await cell.hover();
+  await expect(tip).toHaveText(full);
+  // The pointer can move onto the tip without it closing (WCAG 1.4.13).
+  const box = (await tip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+
+  // Keyboard: a cell that takes focus shows it too.
+  await page.mouse.move(0, 0);
+  await cell.focus();
+  await expect(tip).toHaveText(full);
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+});
+
+test('Tab in an inline editor steps over a hidden column', async ({ page }) => {
+  await page.setViewportSize(WIDTHS[0]!);
+  await adminLogin(page);
+  await page.evaluate((key) => localStorage.removeItem(key), FIT_KEY);
+  const { table } = await openProjects(page);
+  const row = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_07` });
+
+  // Floor: at 1280 px "Global" is hidden, and it sits between "Aktiv" and "Projekt-Leitung".
+  await expect(table.locator('thead th[data-col-key="global"]')).toHaveAttribute('data-col-hidden', '');
+  await expect(table.locator('thead th[data-col-key="project_lead"]')).not.toHaveAttribute('data-col-hidden', '');
+
+  const active = row.locator('td[data-col-key="active"]');
+  await active.focus();
+  await page.keyboard.press('Enter');
+  await expect(row.locator('td[data-inline-editing]')).toHaveAttribute('data-col-key', 'active');
+  await page.keyboard.press('Tab');
+  await expect(row.locator('td[data-inline-editing]')).toHaveAttribute('data-col-key', 'project_lead');
+  await page.waitForLoadState('networkidle');
+  await expect(row.locator('td[data-inline-editing]')).toHaveAttribute('data-col-key', 'project_lead');
+  await page.keyboard.press('Escape');
+});
+
 // "Ausgeblendete Spalten (6): Global, …" — the count, then the hidden labels.
 const HIDDEN_STATUS_ANNOUNCEMENT = /^(Ausgeblendete Spalten|Hidden columns) \(\d+\): .+/i;

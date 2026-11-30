@@ -93,6 +93,16 @@ describe('AdminFitControl', () => {
     expect(queryByRole('button', { name: /Hidden columns/ })).toBeNull()
   })
 
+  it('hands focus to the checkbox when the open panel goes away because nothing is hidden any more', () => {
+    const { getByRole, setHidden } = setup({ hidden: ['Billing'] })
+    fireEvent.click(getByRole('button', { name: 'Hidden columns: 1' }))
+    expect(document.activeElement).toBe(getByRole('button', { name: 'Show all columns' }))
+
+    setHidden([]) // e.g. the window got wider
+
+    expect(document.activeElement).toBe(getByRole('checkbox', { name: 'Fit columns to width' }))
+  })
+
   it('keeps a polite live region mounted for announcements', () => {
     const { getByRole } = setup({ announcement: 'All columns visible' })
     const region = getByRole('status')

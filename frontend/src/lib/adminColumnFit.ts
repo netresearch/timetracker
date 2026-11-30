@@ -54,12 +54,18 @@ export interface PlanColumn {
   key: string
   /** Truncation width in px (already capped at `max`). */
   min: number
+  /** Width this column claims when deciding what to hide: its size-class
+   *  minimum NOT capped at the page's content, so the hidden set depends on
+   *  the window and the columns only — paging, filtering or saving a row
+   *  never shows or hides a column. Defaults to `min`. */
+  hideMin?: number
   /** Content width in px with the header wrapped at its longest word. */
   max: number
   /** Content width in px with the header on one line (≥ max). */
   full: number
   priority: number
-  /** Takes whatever is left once every other column is at `full`. */
+  /** May take whatever is left once every other column is at `full`; the
+   *  first VISIBLE flex column does. */
   flex: boolean
 }
 
@@ -152,7 +158,7 @@ export function planColumns(columns: readonly PlanColumn[], avail: number, fit: 
   if (fit) {
     const levels = [...new Set(columns.map((col) => col.priority).filter((priority) => priority > 1))].sort((a, b) => b - a)
     for (const level of levels) {
-      const visibleMins = columns.filter((col) => !hiddenSet.has(col.key)).map((col) => col.min)
+      const visibleMins = columns.filter((col) => !hiddenSet.has(col.key)).map((col) => col.hideMin ?? col.min)
       if (sum(visibleMins) <= avail) {
         break
       }

@@ -42,9 +42,11 @@ export function CellOverflowTip(props: Readonly<{
     const rect = cell.getBoundingClientRect()
     const width = tip?.offsetWidth ?? 0
     const height = tip?.offsetHeight ?? 0
-    let top = rect.bottom + 4
+    // Overlap the cell's edge by a pixel: a gap would lie over the next row, and
+    // a pointer crossing it would re-target the tip before reaching it (1.4.13).
+    let top = rect.bottom - 1
     if (top + height > window.innerHeight - 8) {
-      top = Math.max(8, rect.top - height - 4)
+      top = Math.max(8, rect.top - height + 1)
     }
     setPosition({ left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), top })
   }

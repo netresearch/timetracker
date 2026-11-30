@@ -345,7 +345,12 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     // row replaced by its persisted id), the coordinate belongs to somebody else:
     // keep the tab stop there so the grid still has exactly one, but leave focus
     // out, and therefore the next keystroke too.
-    const lostFocus = activeCellEl !== null && !table.contains(activeCellEl) && document.activeElement === document.body
+    // A cursor cell whose column was hidden (display:none) lost its focus too,
+    // whether the browser moved activeElement to <body> or left it on the cell.
+    const lostFocus = activeCellEl !== null && (
+      (!table.contains(activeCellEl) && document.activeElement === document.body)
+      || (isHiddenCell(activeCellEl) && (document.activeElement === document.body || document.activeElement === activeCellEl))
+    )
     const located = byIdentity ?? cellAt(active[0], active[1])
     // The cursor's column was hidden: keep the row, take the nearest shown cell.
     const target = located !== undefined && isHiddenCell(located) && located.parentElement instanceof HTMLTableRowElement
