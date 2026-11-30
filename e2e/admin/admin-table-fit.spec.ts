@@ -288,6 +288,32 @@ test('a truncated cell shows its full value on hover and keyboard focus; Escape 
   await expect(tip).toHaveCount(0);
 });
 
+test('the tooltip does not block the row below it', async ({ page }) => {
+  await page.setViewportSize(WIDTHS[1]!);
+  await adminLogin(page);
+  const { table } = await openProjects(page);
+  const upper = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_03` }).locator('td[data-col-key="name"]');
+  const lowerRow = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_04` });
+  const lower = lowerRow.locator('td[data-col-key="name"]');
+  const tip = page.locator('.cell-full-tip');
+
+  await upper.hover();
+  await expect(tip).toBeVisible();
+  // Floor: the tip really lies over the cell below; pick a point inside both.
+  const tipBox = (await tip.boundingBox())!;
+  const lowerBox = (await lower.boundingBox())!;
+  const x = lowerBox.x + Math.min(lowerBox.width, tipBox.width) / 2;
+  const y = Math.max(lowerBox.y, tipBox.y) + 4;
+  expect(y).toBeLessThan(Math.min(lowerBox.y + lowerBox.height, tipBox.y + tipBox.height));
+  expect(x).toBeGreaterThan(tipBox.x);
+
+  await page.mouse.move(x, y, { steps: 3 });
+  await expect(tip).toBeVisible(); // still hoverable
+  await page.mouse.dblclick(x, y);
+  await expect(lowerRow.locator('td[data-inline-editing]')).toHaveAttribute('data-col-key', 'name');
+  await page.keyboard.press('Escape');
+});
+
 test('Tab in an inline editor steps over a hidden column', async ({ page }) => {
   await page.setViewportSize(WIDTHS[0]!);
   await adminLogin(page);

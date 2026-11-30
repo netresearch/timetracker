@@ -30,6 +30,9 @@ export function CellOverflowTip(props: Readonly<{
 }>) {
   const [text, setText] = createSignal('')
   const [position, setPosition] = createSignal({ left: 0, top: 0 })
+  // The tip lies over the next row. It lets clicks through to that row unless
+  // its own content has to be scrolled (a very long value), when it needs the pointer.
+  const [interactive, setInteractive] = createSignal(false)
   let tip: HTMLDivElement | undefined
   let current: HTMLElement | null = null
 
@@ -49,6 +52,26 @@ export function CellOverflowTip(props: Readonly<{
       top = Math.max(8, rect.top - height + 1)
     }
     setPosition({ left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), top })
+    setInteractive(tip !== undefined && tip.scrollHeight > tip.clientHeight + 1)
+  }
+
+  // Whether the pointer is over the tip. Decided from coordinates, not from the
+  // event target: the tip normally lets the pointer through to the row beneath.
+  function pointerOnTip(event: MouseEvent): boolean {
+    if (tip === undefined || current === null) {
+      return false
+    }
+    const box = tip.getBoundingClientRect()
+
+    return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+  }
+
+  // A focused cell scrolled out of the grid's visible area takes its tip along.
+  function cellVisible(cell: HTMLElement): boolean {
+    const area = cell.closest('.table-scroll')?.getBoundingClientRect()
+    const rect = cell.getBoundingClientRect()
+
+    return area === undefined || (rect.bottom > area.top && rect.top < area.bottom && rect.right > area.left && rect.left < area.right)
   }
 
   function show(cell: HTMLElement): void {
@@ -72,13 +95,15 @@ export function CellOverflowTip(props: Readonly<{
     target instanceof Element ? target.closest<HTMLElement>(props.cellSelector) : null
 
   onMount(() => {
-    const onOver = (event: MouseEvent): void => {
-      if (tip !== undefined && event.target instanceof Node && tip.contains(event.target)) {
+    const onMove = (event: MouseEvent): void => {
+      if (pointerOnTip(event)) {
         return // the pointer moved onto the tip: keep it (1.4.13 hoverable)
       }
       const cell = cellOf(event.target)
       if (cell !== null) {
-        show(cell)
+        if (cell !== current) {
+          show(cell)
+        }
       } else if (current !== null && !(document.activeElement instanceof Element && current.contains(document.activeElement))) {
         hide()
       }
@@ -97,16 +122,21 @@ export function CellOverflowTip(props: Readonly<{
       }
     }
     const onScroll = (): void => {
-      if (current !== null) {
+      if (current === null) {
+        return
+      }
+      if (cellVisible(current)) {
         place(current)
+      } else {
+        hide()
       }
     }
-    document.addEventListener('mouseover', onOver)
+    document.addEventListener('mousemove', onMove)
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('scroll', onScroll, true)
     onCleanup(() => {
-      document.removeEventListener('mouseover', onOver)
+      document.removeEventListener('mousemove', onMove)
       document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('scroll', onScroll, true)
@@ -120,7 +150,7 @@ export function CellOverflowTip(props: Readonly<{
           ref={(el) => { tip = el }}
           class="cell-full-tip"
           aria-hidden="true"
-          style={{ left: `${position().left}px`, top: `${position().top}px` }}
+          style={{ left: `${position().left}px`, top: `${position().top}px`, 'pointer-events': interactive() ? 'auto' : 'none' }}
         >
           {text()}
         </div>
