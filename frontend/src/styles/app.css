@@ -4399,14 +4399,66 @@ main:has(.admin-crud),
   display: none;
 }
 
-/* Density is a table/nav affordance — settings + dialogs keep comfortable
-   controls and their help text at every density. */
-:root[data-density] :is(.settings-page,.modal) .field input:not([type='checkbox']):not([type='radio']),
-:root[data-density] :is(.settings-page,.modal) .field select,
-:root[data-density] :is(.settings-page,.modal) .searchable-select-trigger,
-:root[data-density] :is(.settings-page,.modal) :is(.link-button,.action-button,.primary-button,.days-combo){ min-height:44px; }
-:root[data-density] :is(.settings-page,.modal) .primary-button{ padding:0 1.2rem; }
-:root[data-density='ultra-compact'] :is(.settings-page,.modal) :is(.field-hint,.settings-section-hint,.field-help){ display:revert; }
+/* Forms follow the density as well (#1025; this replaces the settings/dialog
+   opt-out of 32f1c8b4). Their controls already take the 30px / 26px heights
+   above; here the form spacing tightens with them. Help texts stay visible at
+   every density. */
+:root[data-density='compact'] .stack-form {
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+:root[data-density='ultra-compact'] .stack-form {
+  gap: 0.35rem;
+  padding: 0.6rem;
+}
+
+/* A dialog's form sits on the dialog's own padding, as at Comfort. */
+:root[data-density] .modal .stack-form {
+  padding: 0;
+}
+
+:root[data-density='compact'] .modal {
+  padding: 0.9rem;
+}
+
+:root[data-density='ultra-compact'] .modal {
+  padding: 0.5rem 0.7rem;
+}
+
+:root[data-density='compact'] .field {
+  gap: 0.2rem;
+}
+
+:root[data-density='ultra-compact'] .field {
+  gap: 0.1rem;
+}
+
+:root[data-density='compact'] .field textarea {
+  min-height: 4rem;
+}
+
+/* The combobox and the date pill carry their own 44px box; inside forms they
+   follow the density with the native controls beside them. */
+:root[data-density='compact'] :is(.stack-form, .settings-page) :is(.searchable-select, .date-field-wrap, .date-field-trigger) {
+  min-height: 30px;
+}
+
+:root[data-density='compact'] :is(.stack-form, .settings-page) .date-field-trigger {
+  min-width: 30px;
+}
+
+:root[data-density='ultra-compact'] :is(.stack-form, .settings-page) :is(.searchable-select, .date-field-wrap, .date-field-trigger) {
+  min-height: 26px;
+}
+
+:root[data-density='ultra-compact'] :is(.stack-form, .settings-page) .date-field-trigger {
+  min-width: 26px;
+}
+
+:root[data-density='ultra-compact'] .field textarea {
+  min-height: 3.2rem;
+}
 
 /* Sidebar chrome (collapse / resize / reopen) is hidden by default — it only
    applies in the left-sidebar layout (shown in the media query below). */
