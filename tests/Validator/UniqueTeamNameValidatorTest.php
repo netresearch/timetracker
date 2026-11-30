@@ -22,7 +22,6 @@ use stdClass;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
-use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
 
 /**
  * Unit tests for UniqueTeamNameValidator.
@@ -130,7 +129,7 @@ final class UniqueTeamNameValidatorTest extends TestCase
         // Context object is not a TeamSaveDto (simulating raw validation without DTO)
         $this->context->method('getObject')->willReturn(new stdClass());
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ParameterizedViolationBuilder::class);
         $violationBuilder->method('setParameter')->willReturnSelf();
         $violationBuilder->expects(self::once())->method('addViolation');
 
@@ -155,7 +154,7 @@ final class UniqueTeamNameValidatorTest extends TestCase
 
     private function expectSingleViolation(): void
     {
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ParameterizedViolationBuilder::class);
         $violationBuilder->method('setParameter')->willReturnSelf();
         $violationBuilder->expects(self::once())->method('addViolation');
 

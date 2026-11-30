@@ -22,7 +22,7 @@ use ReflectionProperty;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
-use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
+use Tests\Validator\ParameterizedViolationBuilder;
 
 /**
  * Unit tests for UniqueTeamNameValidator.
@@ -103,7 +103,7 @@ final class UniqueTeamNameValidatorTest extends TestCase
 
         $this->context->method('getObject')->willReturn(null);
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ParameterizedViolationBuilder::class);
         $violationBuilder->method('setParameter')->willReturn($violationBuilder);
         $violationBuilder->expects(self::once())->method('addViolation');
 
@@ -183,7 +183,7 @@ final class UniqueTeamNameValidatorTest extends TestCase
 
     private function expectSingleViolation(): void
     {
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ParameterizedViolationBuilder::class);
         $violationBuilder->method('setParameter')->willReturn($violationBuilder);
         $violationBuilder->expects(self::once())->method('addViolation');
 
