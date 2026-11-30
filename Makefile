@@ -4,7 +4,7 @@
 COMPOSE_PROFILES ?= dev
 export COMPOSE_PROFILES
 
-.PHONY: help up down restart build bake bake-dev bake-tools bake-e2e bake-all logs sh install composer-install composer-update npm-install npm-build npm-dev npm-watch test test-unit test-integration test-controller test-api-functional test-api test-quick e2e e2e-up e2e-down e2e-run e2e-install coverage stan phpat cs-check cs-fix check-all fix-all db-migrate cache-clear swagger twig-lint prepare-test-sql reset-test-db tools-up tools-down validate-stack analyze-coverage rector rector-fix audit
+.PHONY: help up down restart build bake bake-dev bake-tools bake-e2e bake-all logs sh install composer-install composer-update npm-install npm-build npm-dev npm-watch test test-unit test-integration test-controller test-api-functional test-api test-quick e2e e2e-up e2e-down e2e-run e2e-install coverage stan phpat cs-check cs-fix check-all fix-all db-migrate cache-clear swagger twig-lint prepare-test-sql reset-test-db tools-up tools-down validate-stack rector rector-fix audit
 
 help:
 	@echo "Netresearch TimeTracker — common commands"
@@ -48,7 +48,6 @@ help:
 	@echo "  make audit            # composer audit for security vulnerabilities"
 	@echo "  make fix-all          # cs-fix + rector (modern stack, fast - no DB)"
 	@echo "  make validate-stack   # validate entire modern toolchain"
-	@echo "  make analyze-coverage # analyze test coverage report"
 
 up: bake-dev
 	docker compose up -d
@@ -308,8 +307,3 @@ validate-stack:
 	@echo "✅ Architecture tests passed"
 	@echo ""
 	@echo "🎉 All validation checks passed!"
-
-# Coverage analysis target (replacing analyze-coverage.php location)
-analyze-coverage:
-	@echo "📊 Analyzing test coverage..."
-	@docker compose run --rm -e APP_ENV=test app-dev php tests/tools/analyze-coverage.php

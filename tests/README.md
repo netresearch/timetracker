@@ -18,16 +18,6 @@ docker compose run --rm -e APP_ENV=test app bin/phpunit --filter=StatusControlle
 docker compose run --rm -e APP_ENV=test app bin/phpunit --filter=testSaveAndDeleteWorkLog tests/Controller/CrudControllerTest.php
 ```
 
-## Identifying Untested Code
-
-We use the `analyze-coverage.php` script to identify untested controller methods.
-
-```bash
-docker compose run --rm -e APP_ENV=test app-dev php tests/tools/analyze-coverage.php
-```
-
-This will output all controller actions that don't have corresponding test methods.
-
 ## Controller Test Priorities
 
 Based on analysis, focus on testing the following controller actions:
