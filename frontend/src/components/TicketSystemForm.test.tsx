@@ -31,6 +31,17 @@ vi.mock('../api/client', () => {
   }
 })
 
+const PEM = '-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----'
+
+/** Switches a new Jira system to Cloud and fills in what Cloud needs. */
+function switchToCloudAndComplete(dialog: HTMLElement): void {
+  fireEvent.input(within(dialog).getByRole('combobox', { name: /Deployment type/ }), { target: { value: 'CLOUD' } })
+  fireEvent.input(within(dialog).getByRole('textbox', { name: /^Name/ }), { target: { value: 'Cloud' } })
+  fireEvent.input(within(dialog).getByRole('textbox', { name: /^URL/ }), { target: { value: 'https://example.atlassian.net' } })
+  fireEvent.input(within(dialog).getByRole('textbox', { name: /^OAuth 2\.0 client ID/ }), { target: { value: 'id' } })
+  fireEvent.input(within(dialog).getByLabelText(/^OAuth 2\.0 client secret/), { target: { value: 's' } })
+}
+
 const SERVER_ROW = { id: 6, name: 'Server Jira', type: 'JIRA', deploymentType: 'SERVER', bookTime: true, url: 'https://jira.example.com', login: 'old-login' }
 
 function mockEndpoints(rows: Record<string, unknown>[] = [SERVER_ROW]) {
@@ -126,8 +137,10 @@ describe('ticket system dialog', () => {
 
     fireEvent.input(within(dialog).getByRole('combobox', { name: /^Type/ }), { target: { value: 'OTRS' } })
 
-    expect(within(dialog).queryByRole('combobox', { name: /Deployment type/ })).toBeNull()
+    // The deployment type was changed, so it is still sent: it stays, marked as unused.
+    expect(within(dialog).getByRole('combobox', { name: /Deployment type/ })).toHaveAccessibleDescription(/Not used for OTRS/)
     expect(within(dialog).queryByRole('checkbox', { name: /Time booking/ })).toBeNull()
+    expect(within(dialog).queryByRole('textbox', { name: /OAuth consumer key/ })).toBeNull()
     expect(within(dialog).getByRole('textbox', { name: /Ticket URL/ })).toBeInTheDocument()
   })
 
@@ -209,26 +222,88 @@ describe('ticket system dialog', () => {
     expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).not.toHaveProperty('clearSecrets')
   })
 
-  it('shows a field of the other deployment type while it blocks the save', async () => {
+  it('keeps the Server key typed before a switch to Cloud on screen and saves what it shows', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Add')
+
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /OAuth consumer key/ }), { target: { value: 'server-key' } })
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /Private key \(PEM\)/ }), { target: { value: PEM } })
+    switchToCloudAndComplete(dialog)
+
+    expect(within(dialog).getByRole('textbox', { name: /OAuth consumer key/ })).toHaveAccessibleDescription(/Not used for Jira Cloud/)
+    expect(within(dialog).getByRole('textbox', { name: /Private key \(PEM\)/ })).toHaveAccessibleDescription(/Not used for Jira Cloud/)
+    expect(within(dialog).getAllByRole('button', { name: /^Discard the change to/ })).toHaveLength(2)
+
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(postJson).toHaveBeenCalled())
+    expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).toMatchObject({ deploymentType: 'CLOUD', oauthConsumerKey: 'server-key', oauthConsumerSecret: PEM })
+  })
+
+  it('keeps a legacy value typed with "Show all fields" on screen after the switch is turned off', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Edit')
+    const showAll = within(dialog).getByRole('checkbox', { name: 'Show all fields' })
+
+    fireEvent.click(showAll)
+    fireEvent.input(within(dialog).getByLabelText(/^Password/), { target: { value: 'newpw' } })
+    fireEvent.click(showAll)
+
+    expect(within(dialog).getByLabelText(/^Password/)).toHaveAccessibleDescription(/Not used by any type/)
+    // The untouched legacy fields go.
+    expect(within(dialog).queryByRole('textbox', { name: /^Login/ })).toBeNull()
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(postJson).toHaveBeenCalled())
+    expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).toMatchObject({ password: 'newpw' })
+  })
+
+  it('checks the format of a key typed for Server after a switch to Cloud', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Add')
+
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /Private key \(PEM\)/ }), { target: { value: 'not a key' } })
+    switchToCloudAndComplete(dialog)
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+
+    const pem = await within(dialog).findByRole('textbox', { name: /Private key \(PEM\)/ })
+    await waitFor(() => expect(pem).toHaveAttribute('aria-invalid', 'true'))
+    expect(pem).toHaveAccessibleDescription(/-----BEGIN PRIVATE KEY-----/)
+    expect(postJson).not.toHaveBeenCalled()
+  })
+
+  it('discards a change to an unused field and moves focus to the type', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Add')
+
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /OAuth consumer key/ }), { target: { value: 'server-key' } })
+    switchToCloudAndComplete(dialog)
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Discard the change to OAuth consumer key/ }))
+
+    expect(within(dialog).queryByRole('textbox', { name: /OAuth consumer key/ })).toBeNull()
+    expect(document.activeElement).toBe(within(dialog).getByRole('combobox', { name: /^Type/ }))
+    expect(dialog.querySelector('[aria-live="polite"]')).toHaveTextContent('change discarded')
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(postJson).toHaveBeenCalled())
+    expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).toMatchObject({ oauthConsumerKey: '' })
+  })
+
+  it('keeps a field revealed by its error, and the focus on it, while it is corrected', async () => {
     mockEndpoints()
     const dialog = await openDialog('Add')
 
     fireEvent.input(within(dialog).getByRole('textbox', { name: /OAuth consumer key/ }), { target: { value: 'k'.repeat(101) } })
-    fireEvent.input(within(dialog).getByRole('combobox', { name: /Deployment type/ }), { target: { value: 'CLOUD' } })
-    expect(within(dialog).queryByRole('textbox', { name: /OAuth consumer key/ })).toBeNull()
-    fireEvent.input(within(dialog).getByRole('textbox', { name: /^Name/ }), { target: { value: 'Cloud' } })
-    fireEvent.input(within(dialog).getByRole('textbox', { name: /^URL/ }), { target: { value: 'https://example.atlassian.net' } })
-    fireEvent.input(within(dialog).getByRole('textbox', { name: /^OAuth 2\.0 client ID/ }), { target: { value: 'id' } })
-    fireEvent.input(within(dialog).getByLabelText(/^OAuth 2\.0 client secret/), { target: { value: 's' } })
+    switchToCloudAndComplete(dialog)
     fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
 
     const key = await within(dialog).findByRole('textbox', { name: /OAuth consumer key/ })
-    expect(key).toHaveAttribute('aria-invalid', 'true')
-    expect(key).toHaveAccessibleDescription(/Not used for Jira Cloud/)
+    await waitFor(() => expect(key).toHaveAttribute('aria-invalid', 'true'))
+    expect(document.activeElement).toBe(key)
     expect(postJson).not.toHaveBeenCalled()
 
-    // Correcting it lets the save through.
-    fireEvent.input(key, { target: { value: 'k' } })
+    // The first keystroke clears the error; the row and the focus stay.
+    fireEvent.input(key, { target: { value: 'k'.repeat(100) } })
+    expect(key).not.toHaveAttribute('aria-invalid')
+    expect(key).toBeInTheDocument()
+    expect(document.activeElement).toBe(key)
     fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
     await waitFor(() => expect(postJson).toHaveBeenCalled())
   })

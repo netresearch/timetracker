@@ -6,6 +6,7 @@
 import { createEffect, createSignal, createUniqueId, For, Match, on, Show, Switch, type JSX } from 'solid-js'
 
 import {
+  carriesSomething,
   comboLabel,
   comboOf,
   contextOf,
@@ -70,11 +71,8 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
   const combo = () => comboOf(props.values)
   const context = () => contextOf(props.values)
   const clearList = (): string[] => (Array.isArray(props.values.clearSecrets) ? props.values.clearSecrets.map(String) : [])
-  // A field whose stored value is about to be cleared stays visible (with its
-  // clear option) after "Show all fields" is turned off, so the pending clear
-  // can still be seen and cancelled. A field with a validation error stays visible too (an over-long value
-  // in a field of the other type still blocks the save).
-  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll()) || clearList().includes(field.key) || props.errors[field.key] !== undefined
+  const carries = (field: TicketSystemField) => carriesSomething(field, props.values, props.initial, props.errors)
+  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll(), carries(field))
   // Tell screen-reader users when a type or deployment switch changes the form.
   createEffect(on(combo, (current) => {
     const count = TICKET_SYSTEM_FIELDS.filter(shown).length
@@ -113,6 +111,21 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
     }
   }
 
+  // Puts the field back to the value the dialog opened with and drops its
+  // pending clear and error. Unless "Show all fields" is on, the row then
+  // goes, so focus moves to the type select that made the field unused.
+  const discard = (field: TicketSystemField) => {
+    const key = field.key
+    props.setField(key, props.initial[key] ?? '')
+    props.setField('clearSecrets', clearList().filter((name) => name !== key))
+    if (props.errors[key] !== undefined) {
+      props.clearError(key)
+    }
+
+    setAnnouncement(m.admin_ts_discarded({ label: ticketSystemFieldLabel(key) }))
+    document.getElementById(`${prefix}-${showAll() ? key : 'type'}`)?.focus()
+  }
+
   function renderRow(field: TicketSystemField): JSX.Element {
     const key = field.key
     const controlId = `${prefix}-${key}`
@@ -120,8 +133,8 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
     const errorId = `${controlId}-error`
     const unusedId = `${controlId}-unused`
     const label = () => ticketSystemFieldLabel(key)
-    // Rendered although the combination does not use it ("Show all fields", a
-    // pending clear or an error): marked as such.
+    // Rendered although the combination does not use it ("Show all fields" or
+    // something the save would act on): marked as such.
     const unused = () => visibilityOf(field, combo(), context()) === 'hidden'
     const required = () => isRequiredNow(field, combo(), context())
     const error = () => props.errors[key]
@@ -244,6 +257,11 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
           </Switch>
           <Show when={error()}>
             <p class="field-error" id={errorId}>{error()}</p>
+          </Show>
+          <Show when={unused() && carries(field)}>
+            <button type="button" class="link-button ts-discard" aria-label={m.admin_ts_discard_for({ label: label() })} onClick={() => discard(field)}>
+              {m.admin_ts_discard()}
+            </button>
           </Show>
           <Show when={field.secret === true && context().editing && (showAll() || clearing())}>
             <label class="ts-clear">

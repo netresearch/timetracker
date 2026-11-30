@@ -3982,6 +3982,13 @@ main:has(.admin-crud),
   min-height: var(--ts-ctl-h);
 }
 
+.ts-form .ts-discard {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  min-height: var(--ts-ctl-h);
+  padding-inline: 0;
+}
+
 .stack-form .ts-form .ts-field > .field-hint {
   margin: 0;
   overflow-wrap: anywhere;

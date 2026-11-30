@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { adminEntities } from './entities'
 import {
+  carriesSomething,
   comboOf,
   contextOf,
   isRequiredNow,
@@ -116,6 +117,25 @@ describe('ticket system form: visibility matrix', () => {
     expect(descriptor.toPayload(values).type).toBe('JIRA')
   })
 
+  it('shows a field the combination does not use while it carries something the save acts on', () => {
+    const initial = formFor('JIRA/SERVER', 'new')
+    const login = TICKET_SYSTEM_FIELDS.find((field) => field.key === 'login')!
+    const bookTime = TICKET_SYSTEM_FIELDS.find((field) => field.key === 'bookTime')!
+    const shownWith = (values: FormValues, errors: Record<string, string> = {}) => TICKET_SYSTEM_FIELDS
+      .filter((field) => isShown(field, comboOf(values), contextOf(values), false, carriesSomething(field, values, initial, errors)))
+      .map((field) => field.key)
+
+    // A typed value, a pending clear and an error each keep the row.
+    expect(shownWith({ ...initial, login: 'typed' })).toContain('login')
+    expect(shownWith({ ...initial, clearSecrets: ['password'] })).toContain('password')
+    expect(shownWith(initial, { publicKey: 'too long' })).toContain('publicKey')
+    // Back at the loaded value, it goes again.
+    expect(shownWith({ ...initial, login: '' })).not.toContain('login')
+    // Time booking is sent as false for OTRS whatever the checkbox says.
+    expect(carriesSomething(bookTime, { ...initial, type: 'OTRS', bookTime: true }, initial, {})).toBe(false)
+    expect(carriesSomething(login, { ...initial, login: 'typed' }, initial, {})).toBe(true)
+  })
+
   it('treats an unknown or empty stored type as Jira Server', () => {
     expect(comboOf({ type: '', deploymentType: '' })).toBe('JIRA/SERVER')
     expect(comboOf({ type: 'JIRA', deploymentType: 'anything' })).toBe('JIRA/SERVER')
@@ -191,10 +211,19 @@ describe('ticket system form: validation', () => {
     expect(validateTicketSystem({ ...base, ticketUrl: 'https://otrs/%s' }, base)).toEqual({})
   })
 
-  it('does not check the format or presence of hidden fields', () => {
+  it('does not check the fields the combination does not use while they keep their loaded value', () => {
     const values = { ...formFor('OTRS', 'new'), name: 'OTRS', oauthConsumerSecret: 'not a key', oauthConsumerKey: '', oauth2ClientId: '' }
 
     expect(validateTicketSystem(values, values)).toEqual({})
+  })
+
+  it('checks the format of a changed field the combination does not use, but never requires it', () => {
+    const initial = formFor('JIRA/SERVER', 'new')
+    const cloud = { ...initial, deploymentType: 'CLOUD', name: 'Cloud', url: 'https://example.atlassian.net', oauth2ClientId: 'id', oauth2ClientSecret: 's' }
+
+    expect(validateTicketSystem({ ...cloud, oauthConsumerSecret: 'not a key' }, initial)).toEqual({ oauthConsumerSecret: expect.stringContaining('-----BEGIN PRIVATE KEY-----') })
+    // The consumer key is shown because it changed; the Server key is not required for Cloud.
+    expect(validateTicketSystem({ ...cloud, oauthConsumerKey: 'k' }, initial)).toEqual({})
   })
 
   it('keeps a stored record saveable when its unchanged values predate the rules', () => {

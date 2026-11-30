@@ -128,14 +128,44 @@ export function visibilityOf(field: TicketSystemField, combo: TicketSystemCombo,
   return field.proposed[combo] ?? 'hidden'
 }
 
-/** Whether the field is rendered: the matrix, or every field with "Show all fields". */
-export function isShown(field: TicketSystemField, combo: TicketSystemCombo, context: TicketSystemContext, showAll: boolean): boolean {
+/**
+ * Whether the field's value differs from the one the dialog opened with. The
+ * save sends every field, so a changed value is something the save acts on.
+ * Read-only fields hold nothing to send, and the time-booking flag is sent as
+ * false for OTRS and Freshdesk whatever the checkbox says.
+ */
+export function isChanged(field: TicketSystemField, values: FormValues, initial: FormValues): boolean {
+  if (field.control === 'readonly') {
+    return false
+  }
+
+  if (field.key === 'bookTime' && str(values.type) !== 'JIRA') {
+    return false
+  }
+
+  return str(values[field.key]) !== str(initial[field.key])
+}
+
+/** Whether the save would act on the field: a changed value, a pending clear
+ *  of its stored value, or a validation error. */
+export function carriesSomething(field: TicketSystemField, values: FormValues, initial: FormValues, errors: Record<string, string>): boolean {
+  const clearing = Array.isArray(values.clearSecrets) && values.clearSecrets.map(String).includes(field.key)
+
+  return isChanged(field, values, initial) || clearing || errors[field.key] !== undefined
+}
+
+/**
+ * Whether the field is rendered. One rule: the combination uses it, "Show all
+ * fields" is on, or it carries something the save would act on
+ * (carriesSomething) — so what is saved is always on screen.
+ */
+export function isShown(field: TicketSystemField, combo: TicketSystemCombo, context: TicketSystemContext, showAll: boolean, carries = false): boolean {
   // An edit-only field (the resolved cloud ID) has nothing to show for a new record.
   if (field.editOnly === true && !context.editing) {
     return false
   }
 
-  return showAll || visibilityOf(field, combo, context) !== 'hidden'
+  return showAll || carries || visibilityOf(field, combo, context) !== 'hidden'
 }
 
 /** The stored record's deployment type when it is a Jira system ('' otherwise or when new). */
@@ -173,6 +203,8 @@ interface ValidationScope {
   raw: (key: string) => string
   /** Unchanged since the dialog opened, in the stored combination: not re-checked. */
   grandfathered: (key: string) => boolean
+  /** Changed since the dialog opened (isChanged): such a field is shown, so it is checked. */
+  changed: (field: TicketSystemField) => boolean
 }
 
 function urlError(scope: ValidationScope): string | undefined {
@@ -225,7 +257,9 @@ function fieldError(field: TicketSystemField, scope: ValidationScope): string | 
     return m.admin_ts_err_max({ max: String(field.max) })
   }
 
-  if (visibilityOf(field, scope.combo, scope.context) === 'hidden' || GENERAL_CHECKED.has(field.key)) {
+  // A field the combination does not use is checked only when it was changed:
+  // then it is shown (isShown) and its value is sent.
+  if ((visibilityOf(field, scope.combo, scope.context) === 'hidden' && !scope.changed(field)) || GENERAL_CHECKED.has(field.key)) {
     return undefined
   }
 
@@ -244,8 +278,9 @@ function fieldError(field: TicketSystemField, scope: ValidationScope): string | 
 
 /**
  * Client-side checks before save; field key → message. Column limits apply to
- * every field (a hidden one only holds what was loaded or typed with "Show all
- * fields"); the other checks skip hidden fields. When editing, a non-secret
+ * every field; the other checks apply to the fields the combination uses and
+ * to every changed field, which the dialog shows whatever the type (isShown).
+ * A field the combination does not use is never required. When editing, a non-secret
  * value that is unchanged from the stored record and still belongs to the
  * stored combination is not checked either, so an existing record that
  * predates these rules stays saveable.
@@ -260,6 +295,7 @@ export function validateTicketSystem(values: FormValues, initial: FormValues): R
     text: (key) => str(values[key]).trim(),
     raw: (key) => str(values[key]),
     grandfathered: (key) => context.editing && combo === storedCombo && str(values[key]) === str(initial[key]),
+    changed: (field) => isChanged(field, values, initial),
   }
 
   const errors: Record<string, string | undefined> = {
@@ -353,8 +389,10 @@ export function comboLabel(combo: TicketSystemCombo): string {
 const TRIMMED = new Set(['name', 'url', 'ticketUrl', 'oauthConsumerKey', 'oauthConsumerSecret', 'oauth2ClientId'])
 
 /**
- * The save payload. Hidden fields keep their loaded values, so switching the
- * type and back loses nothing; secrets sent blank are kept by the backend.
+ * The save payload. Every field is sent, so switching the type and back loses
+ * nothing: a field the combination does not use either still holds its loaded
+ * value or is shown with "Discard" (isShown); secrets sent blank are kept by
+ * the backend.
  * `clearSecrets` lists the stored secrets to remove (edit only). bookTime is
  * sent as false for OTRS/Freshdesk, whose integration does not exist.
  */
