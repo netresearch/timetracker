@@ -22,7 +22,8 @@
 # configured for it. All five digests are therefore bumped by hand. Keep
 # BUN_IMAGE on the bun version `bun-version` in .github/workflows/ci.yml names:
 # Renovate re-locks frontend/bun.lock with a current bun, and bun 1.3 cannot
-# read the lockfileVersion 2 that bun 1.4 writes. The base
+# read the lockfileVersion 2 that bun 1.4 writes; tests/Docker/BunVersionTest.php
+# fails when the two differ. The base
 # stage runs `apt-get upgrade -y`, so OS-level CVEs are still picked up at
 # build time while a digest sits still.
 
