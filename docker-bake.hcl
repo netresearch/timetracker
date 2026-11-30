@@ -2,7 +2,10 @@
 #
 # Single source of truth for all build configuration.
 # Similar to package.json for JavaScript - versions and build config here.
-# compose.yml is for runtime only (volumes, environment, ports).
+# compose.yml is for runtime only (volumes, environment, ports), except that it
+# repeats the build of the never-published app-dev and app-tools images so that
+# compose builds them when they are missing; tests/Docker/LocalImageTest.php
+# keeps those build arguments equal to the defaults below.
 #
 # Usage:
 #   docker bake              # Build production image
@@ -19,7 +22,9 @@
 # image. NOTE: no bot updates this file - Dependabot's docker ecosystem reads
 # Dockerfiles and its docker-compose ecosystem reads compose.yml, and Renovate,
 # which runs on this repository, has no manager for HCL and no customManager is
-# configured for it. All five digests are therefore bumped by hand. Keep
+# configured for it. All five digests are therefore bumped by hand, here and in
+# the build args compose.yml repeats for app-dev and app-tools (LocalImageTest
+# fails when the two copies differ). Keep
 # BUN_IMAGE on the bun version `bun-version` in .github/workflows/ci.yml names:
 # Renovate re-locks frontend/bun.lock with a current bun, and bun 1.3 cannot
 # read the lockfileVersion 2 that bun 1.4 writes; tests/Docker/BunVersionTest.php
@@ -147,6 +152,7 @@ target "app" {
 target "app-dev" {
   inherits = ["_common"]
   target   = "dev"
+  # Never published (#1020): compose.yml builds it when it is missing.
   tags = [
     "${REGISTRY}/${IMAGE_NAME}:dev",
   ]
@@ -156,6 +162,7 @@ target "app-dev" {
 target "app-tools" {
   inherits = ["_common"]
   target   = "tools"
+  # Never published, see app-dev.
   tags = [
     "${REGISTRY}/${IMAGE_NAME}:tools",
   ]

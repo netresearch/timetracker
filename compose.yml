@@ -52,6 +52,20 @@ services:
   # LDAP and other config read from .env files (Symfony dotenv)
   app-dev:
     image: ghcr.io/netresearch/timetracker:dev
+    # Never published: compose builds it when it is missing, from the same stage
+    # and arguments as the docker-bake.hcl target of the same name (#1020).
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        PHP_BASE_IMAGE: "php:8.6-fpm@sha256:cf1219d285d49cc07f37b94babecd02db21947dbd14c1d60d13860e051209790"
+        NODE_BASE_IMAGE: "node:26-trixie-slim@sha256:65f816afd401c1c4de3293acc46dce115398152af4bdcd73c103b096988922d7"
+        SYMFONY_CLI_IMAGE: "ghcr.io/symfony-cli/symfony-cli:5.20.0@sha256:7b3e16d91ded7702769104f82c42643dbd82ebfa48cba824893ac2a71da9ae4f"
+        BUN_IMAGE: "oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18"
+        COMPOSER_IMAGE: "composer:2.10@sha256:a5f59b9fd2faf31218632be4809dc6491761085e8064c31dc3b84378c48c248b"
+        XDEBUG_VERSION: "3.6.0alpha1"
+    pull_policy: missing
     environment:
       - APP_ENV=dev
       - APP_DEBUG=1
@@ -77,6 +91,20 @@ services:
   # Static analysis, linting - no DB dependencies
   app-tools:
     image: ghcr.io/netresearch/timetracker:tools
+    # Never published: compose builds it when it is missing, from the same stage
+    # and arguments as the docker-bake.hcl target of the same name (#1020).
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tools
+      args:
+        PHP_BASE_IMAGE: "php:8.6-fpm@sha256:cf1219d285d49cc07f37b94babecd02db21947dbd14c1d60d13860e051209790"
+        NODE_BASE_IMAGE: "node:26-trixie-slim@sha256:65f816afd401c1c4de3293acc46dce115398152af4bdcd73c103b096988922d7"
+        SYMFONY_CLI_IMAGE: "ghcr.io/symfony-cli/symfony-cli:5.20.0@sha256:7b3e16d91ded7702769104f82c42643dbd82ebfa48cba824893ac2a71da9ae4f"
+        BUN_IMAGE: "oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18"
+        COMPOSER_IMAGE: "composer:2.10@sha256:a5f59b9fd2faf31218632be4809dc6491761085e8064c31dc3b84378c48c248b"
+        XDEBUG_VERSION: "3.6.0alpha1"
+    pull_policy: missing
     environment:
       - APP_ENV=${APP_ENV:-dev}
       - APP_DEBUG=${APP_DEBUG:-1}

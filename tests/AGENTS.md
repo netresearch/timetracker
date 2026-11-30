@@ -13,9 +13,11 @@ Uses the Symfony test framework.
 - Test database: `db_unittest` container (MariaDB) with `unittest` credentials
 - Environment: `APP_ENV=test` is set automatically by test scripts
 - Database setup: Test data loaded from `sql/unittest/` SQL files
-- `app-dev` image: `ghcr.io/netresearch/timetracker:dev` is not published
-  (`manifest unknown`); build it from the repository root with
-  `make bake-dev` (`docker bake app-dev`) before the first container run
+- `app-dev` image: `ghcr.io/netresearch/timetracker:dev` is not published.
+  Compose builds it when it is missing (`build:` in compose.yml, the same
+  stage and pins as the `app-dev` bake target; the `manifest unknown` line
+  before the build is the failed pull attempt). Rebuild after a Dockerfile
+  change with `make bake-dev`. Same for `app-tools`
 - Host install in a git worktree: where the host PHP lacks extensions the
   container has, install with
   `composer install --ignore-platform-req=ext-ldap --ignore-platform-req=ext-pdo_mysql`

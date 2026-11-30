@@ -56,6 +56,14 @@ make coverage            # HTML coverage → var/coverage/index.html
 make test-all            # PHPUnit + Playwright e2e
 ```
 
+The targets run in the `app-dev` container. Its image
+(`ghcr.io/netresearch/timetracker:dev`) is not published; Docker Compose builds
+it the first time it is missing, after a `manifest unknown` line from the failed
+pull attempt. `make bake-dev` rebuilds it after a `Dockerfile` change.
+`make test` does not start `db_unittest` or `ldap-dev`; see
+[Test database](#test-database) and start `ldap-dev` with
+`docker compose up -d --wait ldap-dev` for the LDAP integration tests.
+
 ### Composer scripts (run inside a container)
 
 Defined in [composer.json](../composer.json):

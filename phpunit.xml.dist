@@ -109,6 +109,8 @@
             <file>tests/Service/Ldap/LdapClientServiceIntegrationTest.php</file>
             <directory>tests/Repository</directory>
             <directory>tests/Command</directory>
+            <!-- runs in the unit suite; listing it twice makes PHPUnit warn and a run of all suites exit 1 -->
+            <exclude>tests/Command/CreateUserCommandTest.php</exclude>
             <exclude>tests/Repository/EntryRepositoryTest.php</exclude>
             <exclude>tests/Repository/InterpretationUserFilterTest.php</exclude>
         </testsuite>
