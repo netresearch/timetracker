@@ -7,7 +7,7 @@ import { randomInt } from 'node:crypto';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { login } from '../helpers/auth';
+import { loginAs } from '../helpers/auth';
 
 /**
  * The ticket-system dialog (#1025) shows the fields the chosen type and
@@ -57,8 +57,8 @@ async function openAddDialog(page: Page) {
 
 test.describe('Ticket system dialog', () => {
   test.beforeEach(async ({ page }) => {
-    // i.myself is type PL → ROLE_ADMIN.
-    await login(page, 'i.myself', 'myself123');
+    // i.myself is type PL → ROLE_ADMIN (password overridable via E2E_MYSELF_PASSWORD).
+    await loginAs(page, 'myself');
   });
 
   test('creates a Jira Server / Data Center system with consumer key and PEM', async ({ page }) => {
