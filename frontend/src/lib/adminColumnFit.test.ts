@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { adminEntities } from '../admin/entities'
 import {
@@ -151,20 +151,35 @@ describe('shouldAnnounce', () => {
 })
 
 describe('fit columns preference', () => {
-  afterEach(() => localStorage.clear())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    setFitColumns(true) // also clears a session-only override
+    window.localStorage.clear()
+  })
+
+  it('keeps the choice for the session when it cannot be stored', () => {
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+
+    setFitColumns(false)
+
+    expect(window.localStorage.getItem(FIT_COLUMNS_KEY)).toBeNull()
+    expect(getFitColumns()).toBe(false)
+  })
 
   it('defaults to on without storing anything', () => {
     expect(getFitColumns()).toBe(true)
-    expect(localStorage.getItem(FIT_COLUMNS_KEY)).toBeNull()
+    expect(window.localStorage.getItem(FIT_COLUMNS_KEY)).toBeNull()
   })
 
   it('stores only "off" and removes the key when switched back on', () => {
     setFitColumns(false)
-    expect(localStorage.getItem(FIT_COLUMNS_KEY)).toBe('off')
+    expect(window.localStorage.getItem(FIT_COLUMNS_KEY)).toBe('off')
     expect(getFitColumns()).toBe(false)
 
     setFitColumns(true)
-    expect(localStorage.getItem(FIT_COLUMNS_KEY)).toBeNull()
+    expect(window.localStorage.getItem(FIT_COLUMNS_KEY)).toBeNull()
     expect(getFitColumns()).toBe(true)
   })
 })

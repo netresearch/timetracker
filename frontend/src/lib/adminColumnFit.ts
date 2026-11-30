@@ -212,26 +212,31 @@ export function shouldAnnounce(previous: readonly string[] | null, next: readonl
 
 export const FIT_COLUMNS_KEY = 'timetracker-admin-fit-columns'
 
-// Session-only fallback when localStorage is unavailable (private mode).
-let fitMemory: boolean | null = null
+// Session-only override, set when the preference could not be stored (private
+// mode, full storage): reads then return it instead of the stale stored value.
+let fitOverride: boolean | null = null
 
 export function getFitColumns(): boolean {
+  if (fitOverride !== null) {
+    return fitOverride
+  }
   try {
-    return localStorage.getItem(FIT_COLUMNS_KEY) !== 'off'
+    return window.localStorage.getItem(FIT_COLUMNS_KEY) !== 'off'
   } catch {
-    return fitMemory !== false
+    return true
   }
 }
 
 export function setFitColumns(on: boolean): void {
-  fitMemory = on
   try {
     if (on) {
-      localStorage.removeItem(FIT_COLUMNS_KEY)
+      window.localStorage.removeItem(FIT_COLUMNS_KEY)
     } else {
-      localStorage.setItem(FIT_COLUMNS_KEY, 'off')
+      window.localStorage.setItem(FIT_COLUMNS_KEY, 'off')
     }
+    fitOverride = null
   } catch {
-    // localStorage unavailable — the preference lasts for this session only.
+    // Not stored — the preference lasts for this session only.
+    fitOverride = on
   }
 }

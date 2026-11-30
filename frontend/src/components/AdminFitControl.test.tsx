@@ -117,6 +117,18 @@ describe('AdminFitControl', () => {
     expect(document.activeElement).toBe(getByRole('checkbox', { name: 'Fit columns to width' }))
   })
 
+  it('hands focus to the checkbox when the closed disclosure goes away while it has focus', () => {
+    const { getByRole, setHidden } = setup({ hidden: ['Billing'] })
+    const disclosure = getByRole('button', { name: 'Hidden columns: 1' })
+    fireEvent.click(disclosure)
+    fireEvent.keyDown(getByRole('button', { name: 'Show all columns' }), { key: 'Escape' })
+    expect(document.activeElement).toBe(disclosure)
+
+    setHidden([]) // a resize makes every column fit
+
+    expect(document.activeElement).toBe(getByRole('checkbox', { name: 'Fit columns to width' }))
+  })
+
   it('keeps a polite live region mounted for announcements', () => {
     const { getByRole } = setup({ announcement: 'All columns visible' })
     const region = getByRole('status')

@@ -7,7 +7,7 @@ import { randomInt } from 'node:crypto';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-import { login } from '../helpers/auth';
+import { login, TEST_USERS } from '../helpers/auth';
 
 /**
  * #1027: the admin project list must not need horizontal scrolling to reach a
@@ -43,8 +43,8 @@ const projectIds: number[] = [];
 const stamp = `${Date.now()}_${randomInt(1_000_000)}`;
 
 async function adminLogin(page: Page): Promise<void> {
-  // i.myself is type PL → ROLE_ADMIN.
-  await login(page, 'i.myself', 'myself123');
+  // i.myself is type PL → ROLE_ADMIN; the password honours E2E_MYSELF_PASSWORD.
+  await login(page, TEST_USERS.myself.username, TEST_USERS.myself.password);
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -278,6 +278,16 @@ test('a truncated cell shows its full value on hover and keyboard focus; Escape 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
   await expect(tip).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  // Dismissed stays dismissed while the pointer is still in that cell (1.4.13):
+  // hover it again, Escape, then move inside the cell.
+  const cellBox = (await cell.boundingBox())!;
+  await page.mouse.move(cellBox.x + 20, cellBox.y + cellBox.height / 2, { steps: 3 });
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await page.mouse.move(cellBox.x + 40, cellBox.y + cellBox.height / 2, { steps: 3 });
+  await page.mouse.move(cellBox.x + 60, cellBox.y + cellBox.height / 2, { steps: 3 });
   await expect(tip).toHaveCount(0);
 
   // Keyboard: a cell that takes focus shows it too.

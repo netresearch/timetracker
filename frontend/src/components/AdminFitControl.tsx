@@ -38,14 +38,19 @@ export function AdminFitControl(props: Readonly<{
     }
   }
 
+  // Whether keyboard focus is inside the status (disclosure or panel), kept up
+  // to date by a focusin listener: once <Show> has removed it, it cannot be asked.
+  let focusInStatus = false
   // Nothing hidden any more → the status (and its panel) goes away. Focus that
-  // was inside the panel would fall to <body>: hand it to the checkbox.
+  // was on the disclosure or inside the panel would fall to <body>: hand it to
+  // the checkbox.
   createEffect(() => {
-    if (props.hiddenLabels.length === 0 && open()) {
+    if (props.hiddenLabels.length === 0) {
       setOpen(false)
-      if (document.activeElement === document.body || document.activeElement === null) {
+      if (focusInStatus && (document.activeElement === document.body || document.activeElement === null)) {
         checkbox?.focus()
       }
+      focusInStatus = false
     }
   })
 
@@ -57,6 +62,9 @@ export function AdminFitControl(props: Readonly<{
       if (open() && box !== undefined && event.target instanceof Node && !box.contains(event.target)) {
         close(false)
       }
+    }
+    const trackFocus = (event: FocusEvent): void => {
+      focusInStatus = event.target instanceof Node && (disclosure?.parentElement?.contains(event.target) ?? false)
     }
     // Escape inside the control closes the panel. Capture phase, so it is handled
     // before page-level shortcuts see the key.
@@ -70,7 +78,9 @@ export function AdminFitControl(props: Readonly<{
     document.addEventListener('click', closeIfOutside)
     document.addEventListener('keydown', onDocumentKey, true)
     document.addEventListener('focusin', closeIfOutside)
+    document.addEventListener('focusin', trackFocus)
     onCleanup(() => {
+      document.removeEventListener('focusin', trackFocus)
       document.removeEventListener('click', closeIfOutside)
       document.removeEventListener('keydown', onDocumentKey, true)
       document.removeEventListener('focusin', closeIfOutside)

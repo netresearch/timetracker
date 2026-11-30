@@ -35,6 +35,10 @@ export function CellOverflowTip(props: Readonly<{
   const [interactive, setInteractive] = createSignal(false)
   let tip: HTMLDivElement | undefined
   let current: HTMLElement | null = null
+  // A cell whose tip was dismissed with Escape: it stays dismissed until the
+  // pointer leaves that cell (WCAG 1.4.13, dismissible), so a small pointer
+  // movement inside the cell does not bring the tip back over the next row.
+  let dismissed: HTMLElement | null = null
 
   function hide(): void {
     current = null
@@ -100,8 +104,11 @@ export function CellOverflowTip(props: Readonly<{
         return // the pointer moved onto the tip: keep it (1.4.13 hoverable)
       }
       const cell = cellOf(event.target)
+      if (cell !== dismissed) {
+        dismissed = null
+      }
       if (cell !== null) {
-        if (cell !== current) {
+        if (cell !== current && cell !== dismissed) {
           show(cell)
         }
       } else if (current !== null && !(document.activeElement instanceof Element && current.contains(document.activeElement))) {
@@ -118,6 +125,7 @@ export function CellOverflowTip(props: Readonly<{
     }
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && current !== null) {
+        dismissed = current
         hide()
       }
     }
