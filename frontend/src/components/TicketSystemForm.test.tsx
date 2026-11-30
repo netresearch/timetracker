@@ -48,9 +48,11 @@ function mockEndpoints(rows: Record<string, unknown>[] = [SERVER_ROW]) {
 }
 
 async function openDialog(button: 'Add' | 'Edit'): Promise<HTMLElement> {
+  // The row's edit button is named after the row (admin_edit_row).
+  const name = button === 'Add' ? 'Add' : /^Edit\b.*Server Jira/
   const utils = renderWithProviders(undefined, { route: { initialPath: '/admin/ticketsystems', path: '/admin/:entity?', component: Admin } })
   await waitFor(() => expect(utils.getByRole('gridcell', { name: 'Server Jira' })).toBeInTheDocument())
-  fireEvent.click(utils.getByRole('button', { name: button }))
+  fireEvent.click(utils.getByRole('button', { name }))
 
   return screen.findByRole('dialog')
 }
