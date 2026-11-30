@@ -13,6 +13,10 @@ import { chipValues, createInlineGridEdit, fieldSelectOptions, InlineEditor, INL
 import { ChipSelect } from '../lib/chipSelect'
 import { gridNav } from '../lib/gridNavigation'
 import { DiskIcon, DownloadIcon, EditIcon, RefreshIcon, ResetIcon, TrashIcon } from '../lib/icons'
+import { getFitColumns, setFitColumns } from '../lib/adminColumnFit'
+import { createAdminTableLayout } from '../lib/adminTableLayout'
+import { AdminFitControl } from './AdminFitControl'
+import { CellOverflowTip } from './CellOverflowTip'
 import { DateField } from './DateField'
 import { PageDialog } from './PageDialog'
 import { m } from '../paraglide/messages.js'
@@ -390,6 +394,48 @@ export function AdminCrudShell(props: {
   // while the row is dirty, else the persisted value.
   const displayText = (row: Row, col: ColumnDef): string => cellText(editor.overlayRow(row), col)
 
+  // ---- Column sizing + "fit columns to width" (#1027) ---------------------
+  // Widths per column from min/max rules, low-priority columns hidden while the
+  // grid does not fit (user-switchable, persisted per browser), a polite
+  // announcement when the hidden set changes on toggle or resize.
+  const [fitColumns, setFitColumnsSignal] = createSignal(getFitColumns())
+  const [fitAnnouncement, setFitAnnouncement] = createSignal('')
+  const columnLabel = (key: string): string => props.descriptor.columns.find((col) => col.key === key)?.label() ?? key
+  const layout = createAdminTableLayout({
+    columns: () => props.descriptor.columns,
+    fit: fitColumns,
+    onAnnounce: (keys) => setFitAnnouncement(keys.length === 0
+      ? m.admin_fit_all_visible()
+      : m.admin_fit_hidden_announce({ count: String(keys.length), columns: keys.map(columnLabel).join(', ') })),
+  })
+  const hiddenCols = createMemo(() => new Set(layout.hidden()))
+  const isColHidden = (key: string): boolean => hiddenCols().has(key)
+  function toggleFitColumns(on: boolean): void {
+    setFitColumns(on)
+    setFitColumnsSignal(on)
+    layout.relayout('toggle')
+  }
+  // The tooltip's text: what the cell shows, through the column's own formatter
+  // (chip labels joined with ", " instead of glued together).
+  function cellTipText(cell: HTMLElement): string {
+    const rowId = Number(cell.dataset.rowId)
+    const row = pagedRows().find((candidate) => Number(candidate.id) === rowId)
+    const col = props.descriptor.columns.find((candidate) => candidate.key === cell.dataset.colKey)
+    if (row === undefined || col === undefined) {
+      return cell.textContent ?? ''
+    }
+    const field = fieldFor(col.key)
+    if (field !== undefined && (field.type === 'select' || field.type === 'multiselect')) {
+      const options = fieldSelectOptions(field, props.options)
+      const labels = chipValues(editor.overlayRow(row)[col.key])
+        .map((value) => options.find((option) => String(option.value) === String(value))?.label ?? String(value))
+
+      return labels.join(', ')
+    }
+
+    return displayText(row, col)
+  }
+
   function openForm(row: Row | null) {
     setError('')
     // If the row has a pending inline draft, the modal takes it over: seed from
@@ -583,6 +629,12 @@ export function AdminCrudShell(props: {
             <span>{m.admin_show_inactive()}</span>
           </label>
         </Show>
+        <AdminFitControl
+          checked={fitColumns()}
+          onToggle={toggleFitColumns}
+          hiddenLabels={layout.hidden().map(columnLabel)}
+          announcement={fitAnnouncement()}
+        />
         <button type="button" class="action-button is-icon" aria-label={m.admin_export_csv()} title={m.admin_export_csv()} onClick={() => exportCsv(visibleRows())} disabled={visibleRows().length === 0}>
           <DownloadIcon />
         </button>
@@ -607,14 +659,24 @@ export function AdminCrudShell(props: {
       </Show>
 
       <Show when={!list.isError} fallback={<p role="alert">{m.app_load_error()}</p>}>
-        <div class="table-scroll">
+        {/* A focusable, named region: the grid scrolls inside it on both axes, so
+            the header row and the actions column can stay put (#1027). */}
+        <div
+          class={layout.overflowEnd() ? 'table-scroll has-overflow-end' : 'table-scroll'}
+          ref={(el) => { layout.setScroller(el) }}
+          tabindex="0"
+          role="region"
+          aria-label={m.admin_table_region({ entity: props.descriptor.title() })}
+          onScroll={() => layout.onScroll()}
+        >
           <table
             class="data-table admin-table"
-            ref={(el) => { editor.setTableEl(el) }}
+            ref={(el) => { editor.setTableEl(el); layout.setTable(el) }}
             onFocusIn={editor.onTableFocusIn}
             onFocusOut={editor.onTableFocusOut}
             use:gridNav={{
               items: pagedRows,
+              hiddenColumns: () => layout.hidden(),
               onExit: (dir) => { if (dir === 'up') searchEl?.focus() },
               onActivate: editor.onActivate,
               moveRef: (handle) => { editor.setMoveHandle(handle) },
@@ -660,6 +722,8 @@ export function AdminCrudShell(props: {
                       scope="col"
                       classList={{ numeric: col.align === 'right', boolean: col.align === 'center' }}
                       aria-sort={ariaSort(col.key)}
+                      data-col-key={col.key}
+                      data-col-hidden={isColHidden(col.key) ? '' : undefined}
                     >
                       <button type="button" class="th-sort" onClick={() => toggleSort(col.key)}>
                         <span>{col.label()}</span>
@@ -668,7 +732,7 @@ export function AdminCrudShell(props: {
                     </th>
                   )}
                 </For>
-                <th scope="col">{m.admin_actions()}</th>
+                <th scope="col" class="admin-actions-col">{m.admin_actions()}</th>
               </tr>
             </thead>
             <tbody>
@@ -701,6 +765,7 @@ export function AdminCrudShell(props: {
                             classList={{ numeric: col.align === 'right', boolean: col.align === 'center', 'is-editable': editable, 'is-invalid': editor.fieldInvalid(rowId, col.key) }}
                             data-row-id={String(rowId)}
                             data-col-key={col.key}
+                            data-col-hidden={isColHidden(col.key) ? '' : undefined}
                             data-inline-editing={editor.isEditing(rowId, col.key) ? '' : undefined}
                             aria-label={editor.isEditing(rowId, col.key) ? col.label() : undefined}
                             onDblClick={() => {
@@ -774,27 +839,27 @@ export function AdminCrudShell(props: {
                         clicking Edit doesn't read as a row-leave and flush. */}
                     <td class="admin-row-actions" data-row-id={String(Number(row.id))}>
                       <Show when={props.descriptor.editable !== false}>
-                        <button type="button" class="link-button is-icon" aria-label={m.admin_edit()} title={m.admin_edit()} onClick={() => openForm(row)}>
+                        <button type="button" class="link-button is-icon" aria-label={m.admin_edit_row({ label: props.descriptor.rowLabel(row) })} title={m.admin_edit()} onClick={() => openForm(row)}>
                           <EditIcon />
                         </button>
                       </Show>
                       <Show when={props.descriptor.resetTwoFactorEndpoint !== undefined && (Boolean(row.totp_enabled) || Number(row.passkeys ?? 0) > 0)}>
-                        <button type="button" class="link-button is-icon" aria-label={m.admin_reset_2fa()} title={m.admin_reset_2fa()} onClick={() => void resetTwoFactor(row)}>
+                        <button type="button" class="link-button is-icon" aria-label={m.admin_reset_2fa_row({ label: props.descriptor.rowLabel(row) })} title={m.admin_reset_2fa()} onClick={() => void resetTwoFactor(row)}>
                           <ResetIcon />
                         </button>
                       </Show>
                       <Show when={props.descriptor.syncSubticketsEndpoint !== undefined}>
-                        <button type="button" class="link-button is-icon" aria-label={m.admin_sync_subtickets()} title={m.admin_sync_subtickets()} onClick={() => void syncSubtickets(row)}>
+                        <button type="button" class="link-button is-icon" aria-label={m.admin_sync_subtickets_row({ label: props.descriptor.rowLabel(row) })} title={m.admin_sync_subtickets()} onClick={() => void syncSubtickets(row)}>
                           <RefreshIcon />
                         </button>
                       </Show>
-                      <button type="button" class="link-button is-icon is-danger" aria-label={m.admin_delete()} title={m.admin_delete()} onClick={() => void remove(row)}>
+                      <button type="button" class="link-button is-icon is-danger" aria-label={m.admin_delete_row({ label: props.descriptor.rowLabel(row) })} title={m.admin_delete()} onClick={() => void remove(row)}>
                         <TrashIcon />
                       </button>
                       {/* Force a full save (shows the full error if it fails). Always rendered as
                           the last action in a reserved slot — only its visibility toggles — so the
                           Edit/Delete icons never shift when a row becomes dirty. */}
-                      <button type="button" class="link-button is-icon is-unsaved" classList={{ 'action-slot-hidden': !editor.isDirty(Number(row.id)) }} aria-label={m.app_save()} title={m.app_save()} onClick={() => void editor.flushRow(Number(row.id))}>
+                      <button type="button" class="link-button is-icon is-unsaved" classList={{ 'action-slot-hidden': !editor.isDirty(Number(row.id)) }} aria-label={m.admin_save_row({ label: props.descriptor.rowLabel(row) })} title={m.app_save()} onClick={() => void editor.flushRow(Number(row.id))}>
                         <DiskIcon />
                       </button>
                     </td>
@@ -814,6 +879,7 @@ export function AdminCrudShell(props: {
             </tbody>
           </table>
         </div>
+        <CellOverflowTip cellSelector=".admin-table td[data-col-key]" textFor={cellTipText} />
         <Show when={pageCount() > 1}>
           <nav class="admin-pagination" aria-label={m.admin_pagination()}>
             <button type="button" class="action-button" disabled={page() <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>

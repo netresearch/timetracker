@@ -28,8 +28,9 @@ import { goToAdminPage } from '../helpers/navigation';
 
 const ADD = /^(Hinzufügen|Add)$/i;
 const SAVE = /^(Speichern|Save)$/i;
-const EDIT = /^(Bearbeiten|Edit)$/i;
-const DELETE = /^(Löschen|Delete)$/i;
+// Row actions are named per row ("Bearbeiten: <name>", #1027).
+const EDIT = /^(Bearbeiten|Edit): /i;
+const DELETE = /^(Löschen|Delete): /i;
 
 function row(page: Page, name: string) {
   return page.locator('table.admin-table tbody tr').filter({ hasText: name });
