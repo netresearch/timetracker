@@ -153,6 +153,18 @@ jobs:
         run: |
           docker compose run --rm app-e2e composer validate --no-check-publish
 
+      # A class whose namespace does not match its path is skipped by an
+      # optimized autoloader and only found by PHPUnit through its file path.
+      # --strict-psr only works together with --optimize; --dev scans
+      # autoload-dev (tests/) even where vendor/ was not installed in dev mode;
+      # --dry-run keeps the optimized classmap out of vendor/ for the steps
+      # that follow.
+      - name: Check PSR-4 autoload mapping
+        env:
+          COMPOSE_PROFILES: e2e
+        run: |
+          docker compose run --rm app-e2e composer dump-autoload --dev --optimize --strict-psr --dry-run
+
       - name: Composer audit (security)
         env:
           COMPOSE_PROFILES: e2e

@@ -7,9 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace Tests\Controller;
 
 use App\Entity\Project;
+use Tests\AbstractWebTestCase;
 
 /**
  * @internal

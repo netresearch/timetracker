@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Service\Integration\Jira;
+namespace Tests\Service\Integration\Jira;
 
 use App\Entity\Activity;
 use App\Entity\Customer;
