@@ -134,6 +134,8 @@ test.describe('Ticket system dialog', () => {
     await expect(url).toBeFocused();
     await expect(dialog.getByRole('alert')).toContainText('3');
     await page.waitForLoadState('networkidle');
+    // Again once the network is idle: a later render must not take focus away.
+    await expect(url).toBeFocused();
     expect(saves).toBe(0);
   });
 });
