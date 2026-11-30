@@ -482,7 +482,6 @@
   "admin_f_public_key": "Public key",
   "admin_f_private_key": "Private key",
   "admin_f_oauth_key": "OAuth consumer key",
-  "admin_f_oauth_secret": "OAuth consumer secret",
   "admin_f_deployment_type": "Deployment type",
   "admin_f_oauth2_client_id": "OAuth 2.0 client ID",
   "admin_f_oauth2_client_secret": "OAuth 2.0 client secret",

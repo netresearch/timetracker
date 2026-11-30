@@ -106,6 +106,16 @@ describe('ticket system form: visibility matrix', () => {
     expect(requiredKeys(values)).toEqual(['name', 'type', 'deploymentType', 'url', 'oauth2ClientId', 'oauth2ClientSecret'])
   })
 
+  it('opens a stored system without a known type as Jira Server whose secrets are stored', () => {
+    // /getTicketSystems emits '' for an empty or unknown type (TicketSystemType::UNKNOWN).
+    const values = descriptor.toForm({ ...storedRow('OTRS'), type: '' })
+
+    expect(comboOf(values)).toBe('JIRA/SERVER')
+    expect(requiredKeys(values)).toEqual(['name', 'type', 'deploymentType', 'url'])
+    // What the dialog shows is what it saves.
+    expect(descriptor.toPayload(values).type).toBe('JIRA')
+  })
+
   it('treats an unknown or empty stored type as Jira Server', () => {
     expect(comboOf({ type: '', deploymentType: '' })).toBe('JIRA/SERVER')
     expect(comboOf({ type: 'JIRA', deploymentType: 'anything' })).toBe('JIRA/SERVER')

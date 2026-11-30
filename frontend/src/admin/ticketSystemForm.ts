@@ -103,9 +103,14 @@ export interface TicketSystemContext {
 }
 
 export function contextOf(values: FormValues): TicketSystemContext {
+  const editing = Number(values.id ?? 0) > 0
+
   return {
-    editing: Number(values.id ?? 0) > 0,
-    storedType: str(values.storedType),
+    editing,
+    // A stored record without a known type opens as Jira (comboOf) and the
+    // backend's Jira factory treats it as Jira Server, so its Server secrets
+    // count as stored: blank keeps them instead of forcing a re-entry.
+    storedType: str(values.storedType) || (editing ? 'JIRA' : ''),
     storedDeploymentType: str(values.storedDeploymentType),
   }
 }
