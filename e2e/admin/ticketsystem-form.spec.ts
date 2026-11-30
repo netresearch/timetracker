@@ -17,7 +17,8 @@ import { login } from '../helpers/auth';
  * The test env renders German, so labels are matched in both languages.
  */
 
-const PREFIX = 'E2ETicketSystem';
+// ticket_systems.name is varchar(31).
+const PREFIX = 'E2ETS';
 const ADD = /^(Hinzufügen|Add)$/i;
 const SAVE = /^(Speichern|Save)$/i;
 const PEM = '-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----';
@@ -26,7 +27,7 @@ interface TicketSystemRow {
   ticketSystem: Record<string, unknown> & { id: number; name: string };
 }
 
-const uniqueName = (kind: string): string => `${PREFIX}_${kind}_${Date.now()}_${randomInt(1_000_000)}`;
+const uniqueName = (kind: string): string => `${PREFIX}_${kind}_${Date.now().toString(36)}${randomInt(46_656).toString(36)}`;
 
 async function storedSystem(page: Page, name: string): Promise<TicketSystemRow['ticketSystem'] | undefined> {
   const response = await page.request.get('/getTicketSystems');

@@ -230,7 +230,6 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
                 type="text"
                 autocomplete="off"
                 spellcheck={false}
-                maxLength={field.max}
                 placeholder={placeholder()}
                 disabled={clearing()}
                 value={text()}

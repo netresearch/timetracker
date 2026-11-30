@@ -37,7 +37,8 @@ export interface TicketSystemField {
   control: TicketSystemControl
   /** Stripped from the list payload; blank on save keeps the stored value. */
   secret?: boolean
-  /** Database column limit. */
+  /** Database column limit (sql/full.sql); the backend does not check it, so
+   *  an over-long value would fail the save with a database error. */
   max?: number
   /** Only offered when editing an existing record. */
   editOnly?: boolean
@@ -53,21 +54,21 @@ const ALL_REQUIRED = { ...JIRA_BOTH, OTRS: 'required', FRESHDESK: 'required' } a
 
 /** The dialog's fields, in display order. */
 export const TICKET_SYSTEM_FIELDS: readonly TicketSystemField[] = [
-  { key: 'name', group: 'general', control: 'text', proposed: ALL_REQUIRED },
+  { key: 'name', group: 'general', control: 'text', max: 31, proposed: ALL_REQUIRED },
   { key: 'type', group: 'general', control: 'select', proposed: ALL_REQUIRED },
   { key: 'deploymentType', group: 'general', control: 'select', proposed: JIRA_BOTH },
-  { key: 'url', group: 'general', control: 'text', proposed: { ...JIRA_BOTH, OTRS: 'optional', FRESHDESK: 'optional' } },
-  { key: 'ticketUrl', group: 'general', control: 'text', proposed: { 'JIRA/SERVER': 'optional', 'JIRA/CLOUD': 'optional', OTRS: 'optional', FRESHDESK: 'optional' } },
+  { key: 'url', group: 'general', control: 'text', max: 255, proposed: { ...JIRA_BOTH, OTRS: 'optional', FRESHDESK: 'optional' } },
+  { key: 'ticketUrl', group: 'general', control: 'text', max: 255, proposed: { 'JIRA/SERVER': 'optional', 'JIRA/CLOUD': 'optional', OTRS: 'optional', FRESHDESK: 'optional' } },
   { key: 'bookTime', group: 'general', control: 'checkbox', proposed: { 'JIRA/SERVER': 'optional', 'JIRA/CLOUD': 'optional' } },
   { key: 'oauthConsumerKey', group: 'auth-server', control: 'text', secret: true, max: 100, proposed: { 'JIRA/SERVER': 'required' } },
   { key: 'oauthConsumerSecret', group: 'auth-server', control: 'textarea', secret: true, max: 4000, proposed: { 'JIRA/SERVER': 'required' } },
   { key: 'callbackUrl', group: 'auth-cloud', control: 'readonly', virtual: true, proposed: { 'JIRA/CLOUD': 'readonly' } },
-  { key: 'oauth2ClientId', group: 'auth-cloud', control: 'text', proposed: { 'JIRA/CLOUD': 'required' } },
-  { key: 'oauth2ClientSecret', group: 'auth-cloud', control: 'password', secret: true, proposed: { 'JIRA/CLOUD': 'required' } },
+  { key: 'oauth2ClientId', group: 'auth-cloud', control: 'text', max: 255, proposed: { 'JIRA/CLOUD': 'required' } },
+  { key: 'oauth2ClientSecret', group: 'auth-cloud', control: 'password', secret: true, max: 255, proposed: { 'JIRA/CLOUD': 'required' } },
   { key: 'cloudId', group: 'auth-cloud', control: 'readonly', editOnly: true, proposed: { 'JIRA/CLOUD': 'readonly' } },
   { key: 'sync_default_activity', group: 'sync', control: 'select', proposed: { 'JIRA/SERVER': 'optional', 'JIRA/CLOUD': 'optional' } },
-  { key: 'login', group: 'legacy', control: 'text', legacy: true, proposed: {} },
-  { key: 'password', group: 'legacy', control: 'password', secret: true, legacy: true, proposed: {} },
+  { key: 'login', group: 'legacy', control: 'text', max: 63, legacy: true, proposed: {} },
+  { key: 'password', group: 'legacy', control: 'password', secret: true, max: 63, legacy: true, proposed: {} },
   { key: 'publicKey', group: 'legacy', control: 'textarea', secret: true, legacy: true, proposed: {} },
   { key: 'privateKey', group: 'legacy', control: 'textarea', secret: true, legacy: true, proposed: {} },
 ]
@@ -159,8 +160,9 @@ const PKCS1_PATTERN = /^-----BEGIN RSA PRIVATE KEY-----/
 const PKCS8_PATTERN = /^-----BEGIN PRIVATE KEY-----/
 
 /**
- * Client-side checks before save; field key → message. Hidden fields are not
- * checked. When editing, a non-secret value that is unchanged from the stored
+ * Client-side checks before save; field key → message. Column limits apply to
+ * every field (a hidden one only holds what was loaded or typed with "Show all
+ * fields"); the other checks skip hidden fields. When editing, a non-secret value that is unchanged from the stored
  * record and still belongs to the stored combination is not checked either, so
  * an existing record that predates these rules stays saveable.
  */
@@ -195,24 +197,24 @@ export function validateTicketSystem(values: FormValues, initial: FormValues): R
   }
 
   for (const field of TICKET_SYSTEM_FIELDS) {
-    if (field.key in errors || field.control === 'readonly' || ['name', 'type', 'url', 'ticketUrl'].includes(field.key)) {
-      continue
-    }
-
-    if (visibilityOf(field, combo, context) === 'hidden') {
+    if (field.key in errors || field.control === 'readonly') {
       continue
     }
 
     const value = text(field.key)
+    if (field.max !== undefined && value.length > field.max) {
+      errors[field.key] = m.admin_ts_err_max({ max: String(field.max) })
+      continue
+    }
+
+    if (visibilityOf(field, combo, context) === 'hidden' || ['name', 'type', 'url', 'ticketUrl'].includes(field.key)) {
+      continue
+    }
+
     if (value === '') {
       if (isRequiredNow(field, combo, context) && !(field.secret !== true && grandfathered(field.key))) {
         errors[field.key] = field.key === 'oauthConsumerSecret' ? m.admin_ts_err_pem_required() : m.admin_ts_err_required({ label: ticketSystemFieldLabel(field.key) })
       }
-      continue
-    }
-
-    if (field.max !== undefined && value.length > field.max) {
-      errors[field.key] = m.admin_ts_err_max({ max: String(field.max) })
       continue
     }
 

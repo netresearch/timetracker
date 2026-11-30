@@ -157,6 +157,18 @@ describe('ticket system form: validation', () => {
     expect(validateTicketSystem({ ...base, oauthConsumerKey: 'k'.repeat(100) }, base)).toEqual({})
   })
 
+  it('holds every text field to its database column', () => {
+    const base = { ...formFor('JIRA/CLOUD', 'new'), name: 'Cloud', url: 'https://example.atlassian.net', oauth2ClientId: 'id', oauth2ClientSecret: 's' }
+
+    expect(validateTicketSystem({ ...base, name: 'n'.repeat(32) }, base).name).toBeDefined()
+    expect(validateTicketSystem({ ...base, name: 'n'.repeat(31) }, base)).toEqual({})
+    expect(validateTicketSystem({ ...base, url: `https://${'u'.repeat(250)}` }, base).url).toBeDefined()
+    expect(validateTicketSystem({ ...base, oauth2ClientSecret: 's'.repeat(256) }, base).oauth2ClientSecret).toBeDefined()
+    // A legacy column typed with "Show all fields" is hidden by the matrix, but still checked.
+    expect(validateTicketSystem({ ...base, login: 'l'.repeat(64) }, base).login).toBeDefined()
+    expect(validateTicketSystem({ ...base, login: 'l'.repeat(63) }, base)).toEqual({})
+  })
+
   it('needs %s exactly once in a ticket URL', () => {
     const base = { ...formFor('OTRS', 'new'), name: 'OTRS' }
 
@@ -165,8 +177,8 @@ describe('ticket system form: validation', () => {
     expect(validateTicketSystem({ ...base, ticketUrl: 'https://otrs/%s' }, base)).toEqual({})
   })
 
-  it('does not check hidden fields', () => {
-    const values = { ...formFor('OTRS', 'new'), name: 'OTRS', oauthConsumerSecret: 'not a key', oauthConsumerKey: 'k'.repeat(200) }
+  it('does not check the format or presence of hidden fields', () => {
+    const values = { ...formFor('OTRS', 'new'), name: 'OTRS', oauthConsumerSecret: 'not a key', oauthConsumerKey: '', oauth2ClientId: '' }
 
     expect(validateTicketSystem(values, values)).toEqual({})
   })
