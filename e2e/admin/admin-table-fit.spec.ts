@@ -358,7 +358,12 @@ test('a resize while an inline editor is open is announced once the editor close
   const name = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_09` }).locator('td[data-col-key="name"]');
   await name.focus();
   await page.keyboard.press('Enter');
-  await expect(table.locator('td[data-inline-editing]')).toHaveCount(1);
+  const editing = table.locator('td[data-inline-editing]');
+  await expect(editing).toHaveCount(1);
+  // The editor must still be the open one after any refetch settles.
+  await page.waitForLoadState('networkidle');
+  await expect(editing).toHaveCount(1);
+  await expect(editing).toHaveAttribute('data-col-key', 'name');
 
   await page.setViewportSize(WIDTHS[0]!);
   // Nothing is re-planned while the editor is open.
