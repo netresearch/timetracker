@@ -70,6 +70,20 @@ describe('AdminFitControl', () => {
     expect(document.activeElement).toBe(disclosure)
   })
 
+  it('closes the panel when keyboard focus leaves the control, so it cannot cover the focused cell', () => {
+    const { getByRole } = setup({ hidden: ['Billing'] })
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    const disclosure = getByRole('button', { name: 'Hidden columns: 1' })
+    fireEvent.click(disclosure)
+
+    outside.focus() // Tab out of the toolbar into the grid
+
+    expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+    expect(document.activeElement).toBe(outside)
+    outside.remove()
+  })
+
   it('closes the panel on a click outside it', () => {
     const { getByRole } = setup({ hidden: ['Billing'] })
     const disclosure = getByRole('button', { name: 'Hidden columns: 1' })

@@ -51,11 +51,18 @@ function remPx(): number {
 export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminTableLayout {
   let scroller: HTMLElement | undefined
   let table: HTMLTableElement | undefined
-  const [hidden, setHidden] = createSignal<readonly string[]>([])
+  // Compared by content: a relayout that hides the same columns must not
+  // re-sync the grid or re-render every cell.
+  const [hidden, setHidden] = createSignal<readonly string[]>([], {
+    equals: (a, b) => a.length === b.length && a.every((key, index) => key === b[index]),
+  })
   const [overflowEnd, setOverflowEnd] = createSignal(false)
   let previous: readonly string[] | null = null
   let lastWidth = -1
   let running = false
+  // A toggle or resize that arrived while an editor was open: the run after the
+  // edit must still be allowed to announce what it changed.
+  let deferredCause: LayoutCause | null = null
 
   function headerCells(): { key: string; th: HTMLTableCellElement }[] {
     const row = table?.tHead?.rows[0]
@@ -114,8 +121,17 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
     // An open inline editor sizes its own cell; re-measuring would read the
     // editor instead of the value. The row's re-render after the edit re-runs this.
     if (table.querySelector('[data-inline-editing]') !== null) {
+      if (cause !== 'data') {
+        deferredCause = cause
+      }
+
       return
     }
+    // A different width than the last plan IS a resize, whichever observer got
+    // here first (a row change can run before the ResizeObserver callback).
+    const widthChanged = lastWidth !== -1 && scroller.clientWidth !== lastWidth
+    const effectiveCause: LayoutCause = deferredCause ?? (cause === 'data' && widthChanged ? 'resize' : cause)
+    deferredCause = null
     running = true
     try {
       const measured = measure()
@@ -154,7 +170,7 @@ export function createAdminTableLayout(options: AdminTableLayoutOptions): AdminT
       }
       table.style.inlineSize = `${result.tableWidth}px`
       setHidden(result.hidden)
-      if (shouldAnnounce(previous, result.hidden, cause)) {
+      if (shouldAnnounce(previous, result.hidden, effectiveCause)) {
         options.onAnnounce(result.hidden)
       }
       previous = result.hidden

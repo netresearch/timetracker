@@ -310,5 +310,28 @@ test('Tab in an inline editor steps over a hidden column', async ({ page }) => {
   await page.keyboard.press('Escape');
 });
 
+test('a resize while an inline editor is open is announced once the editor closes', async ({ page }) => {
+  await page.setViewportSize(WIDTHS[1]!);
+  await adminLogin(page);
+  await page.evaluate((key) => localStorage.removeItem(key), FIT_KEY);
+  const { table } = await openProjects(page);
+  const live = page.locator('.admin-fit [role="status"]');
+  const hiddenCount = () => table.locator('thead th[data-col-hidden]').count();
+  const before = await hiddenCount();
+
+  const name = table.locator('tbody tr', { hasText: `${PREFIX}_${stamp}_09` }).locator('td[data-col-key="name"]');
+  await name.focus();
+  await page.keyboard.press('Enter');
+  await expect(table.locator('td[data-inline-editing]')).toHaveCount(1);
+
+  await page.setViewportSize(WIDTHS[0]!);
+  // Nothing is re-planned while the editor is open.
+  expect(await hiddenCount()).toBe(before);
+  await page.keyboard.press('Escape');
+
+  await expect.poll(hiddenCount).toBeGreaterThan(before);
+  await expect(live).toHaveText(HIDDEN_STATUS_ANNOUNCEMENT);
+});
+
 // "Ausgeblendete Spalten (6): Global, …" — the count, then the hidden labels.
 const HIDDEN_STATUS_ANNOUNCEMENT = /^(Ausgeblendete Spalten|Hidden columns) \(\d+\): .+/i;

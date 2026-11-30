@@ -106,6 +106,30 @@ describe('gridNav and hidden columns', () => {
     expect(grid.table.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
   })
 
+  it('hands focus on when a control inside the focused cell is hidden', () => {
+    const grid = build([['A', false], ['B', false], ['C', false]])
+    grid.cleanup()
+    const button = document.createElement('button')
+    button.textContent = 'sort'
+    grid.table.rows[0]!.cells[1]!.append(button)
+    const [hiddenKey, setHiddenKey] = createSignal('')
+    let dispose = (): void => undefined
+    createRoot((disposeRoot) => {
+      dispose = disposeRoot
+      gridNav(grid.table, () => ({ hiddenColumns: hiddenKey }))
+    })
+    cleanup = dispose
+    grid.table.rows[0]!.cells[1]!.focus()
+    button.focus() // e.g. Enter on a header cell focuses its sort button
+
+    for (const row of Array.from(grid.table.rows)) {
+      row.cells[1]!.setAttribute('data-col-hidden', '')
+    }
+    setHiddenKey('B')
+
+    expect(document.activeElement).toBe(grid.table.rows[0]!.cells[2])
+  })
+
   it('never leaves the roving tab stop on a hidden cell', () => {
     const grid = build([['A', true], ['B', false], ['C', false]])
     cleanup = grid.cleanup

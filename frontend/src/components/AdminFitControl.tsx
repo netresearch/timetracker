@@ -64,11 +64,20 @@ export function AdminFitControl(props: Readonly<{
         close(true)
       }
     }
+    // Keyboard focus leaving the control (Tab into the grid) closes the panel,
+    // so it cannot cover the cell that now has focus (WCAG 2.4.11).
+    const onDocumentFocus = (event: FocusEvent): void => {
+      if (open() && box !== undefined && event.target instanceof Node && !box.contains(event.target)) {
+        close(false)
+      }
+    }
     document.addEventListener('click', onDocumentClick)
     document.addEventListener('keydown', onDocumentKey, true)
+    document.addEventListener('focusin', onDocumentFocus)
     onCleanup(() => {
       document.removeEventListener('click', onDocumentClick)
       document.removeEventListener('keydown', onDocumentKey, true)
+      document.removeEventListener('focusin', onDocumentFocus)
     })
   })
 

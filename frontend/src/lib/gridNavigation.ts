@@ -349,7 +349,7 @@ function setupGridNav(table: HTMLTableElement, options: GridNavOptions): GridCon
     // whether the browser moved activeElement to <body> or left it on the cell.
     const lostFocus = activeCellEl !== null && (
       (!table.contains(activeCellEl) && document.activeElement === document.body)
-      || (isHiddenCell(activeCellEl) && (document.activeElement === document.body || document.activeElement === activeCellEl))
+      || (isHiddenCell(activeCellEl) && (document.activeElement === document.body || activeCellEl.contains(document.activeElement)))
     )
     const located = byIdentity ?? cellAt(active[0], active[1])
     // The cursor's column was hidden: keep the row, take the nearest shown cell.
