@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\DTO\Personio\EmployeeMatch;
+use App\Dto\Personio\EmployeeMatch;
 use App\Entity\PersonioConfig;
 use App\Repository\PersonioConfigRepository;
 use App\Repository\UserRepository;

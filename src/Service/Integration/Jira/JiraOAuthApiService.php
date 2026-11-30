@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace App\Service\Integration\Jira;
 
-use App\DTO\Jira\JiraAuthorizationRequest;
-use App\DTO\Jira\JiraIssue;
-use App\DTO\Jira\JiraIssueKeySearchResult;
-use App\DTO\Jira\JiraSearchResult;
-use App\DTO\Jira\JiraUserIdentity;
-use App\DTO\Jira\JiraWorkLog;
+use App\Dto\Jira\JiraAuthorizationRequest;
+use App\Dto\Jira\JiraIssue;
+use App\Dto\Jira\JiraIssueKeySearchResult;
+use App\Dto\Jira\JiraSearchResult;
+use App\Dto\Jira\JiraUserIdentity;
+use App\Dto\Jira\JiraWorkLog;
 use App\Entity\Activity;
 use App\Entity\Entry;
 use App\Entity\Project;

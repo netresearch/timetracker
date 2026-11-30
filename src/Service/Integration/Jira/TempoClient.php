@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace App\Service\Integration\Jira;
 
-use App\DTO\Tempo\TempoAccount;
-use App\DTO\Tempo\TempoAccountLink;
+use App\Dto\Tempo\TempoAccount;
+use App\Dto\Tempo\TempoAccountLink;
 use App\Exception\Integration\Jira\JiraApiException;
 
 use function is_array;

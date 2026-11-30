@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace App\Service\Sync;
 
-use App\DTO\Sync\ProjectImportProposal;
-use App\DTO\Tempo\TempoAccount;
-use App\DTO\Tempo\TempoAccountLink;
-use App\DTO\Tempo\TempoCustomerRef;
+use App\Dto\Sync\ProjectImportProposal;
+use App\Dto\Tempo\TempoAccount;
+use App\Dto\Tempo\TempoAccountLink;
+use App\Dto\Tempo\TempoCustomerRef;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Service\Integration\Jira\JiraOAuthApiFactory;

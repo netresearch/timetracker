@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Sync;
 
-use App\DTO\Jira\JiraWorkLog;
+use App\Dto\Jira\JiraWorkLog;
 use App\Entity\Entry;
 use App\Entity\TicketSystem;
 use App\Entity\User;

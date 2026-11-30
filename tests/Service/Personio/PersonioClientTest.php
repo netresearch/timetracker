@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace Tests\Service\Personio;
 
-use App\DTO\Personio\AbsencePeriod;
-use App\DTO\Personio\AbsenceType;
-use App\DTO\Personio\AttendancePeriod;
+use App\Dto\Personio\AbsencePeriod;
+use App\Dto\Personio\AbsenceType;
+use App\Dto\Personio\AttendancePeriod;
 use App\Exception\Personio\PersonioApiException;
 use App\Service\Personio\PersonioClient;
 use DateTimeImmutable;

@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace App\Service\Sync;
 
-use App\DTO\Jira\JiraUserIdentity;
-use App\DTO\Jira\JiraWorkLog;
-use App\DTO\Sync\ProjectImportProposal;
+use App\Dto\Jira\JiraUserIdentity;
+use App\Dto\Jira\JiraWorkLog;
+use App\Dto\Sync\ProjectImportProposal;
 use App\Entity\Activity;
 use App\Entity\Customer;
 use App\Entity\Entry;

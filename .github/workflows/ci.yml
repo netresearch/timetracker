@@ -83,6 +83,14 @@ jobs:
       - name: SPDX headers
         run: python3 scripts/spdx-headers.py --check
 
+      # macOS and Windows fold paths that differ only in case into one directory;
+      # Linux runners keep them apart, so nothing else here would notice (#1019).
+      - name: Path casing
+        run: python3 scripts/path-case-check.py
+
+      - name: Tests for repository scripts
+        run: python3 -m unittest discover -s scripts/tests -v
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 

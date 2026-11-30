@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Sync;
 
-use App\DTO\Sync\ProjectImportProposal;
+use App\Dto\Sync\ProjectImportProposal;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Exception\Integration\Jira\JiraApiException;

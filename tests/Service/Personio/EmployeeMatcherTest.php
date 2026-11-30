@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Personio;
 
-use App\DTO\Personio\EmployeeMatch;
+use App\Dto\Personio\EmployeeMatch;
 use App\Entity\User;
 use App\Service\Personio\EmployeeMatcher;
 use PHPUnit\Framework\Attributes\CoversClass;

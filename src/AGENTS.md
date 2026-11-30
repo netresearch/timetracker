@@ -29,6 +29,7 @@ Uses Doctrine ORM 3, Twig templating, and PER-CS + Symfony coding style.
 - Use strict types: `declare(strict_types=1);`
 - Type hints: always use for parameters and return types
 - Naming: `camelCase` for methods, `PascalCase` for classes
+- Abbreviations are spelled like words in directories and namespaces: `App\Dto`, never `App\DTO` (ADR-029, #1019: both existed side by side and collided on case-insensitive filesystems). `python3 scripts/path-case-check.py` enforces it below `src/` and `tests/` and fails on any two tracked paths that differ only in letter case
 - Visibility: always declare (public, protected, private)
 - PHPDoc: required for public APIs, include `@param` and `@return`
 

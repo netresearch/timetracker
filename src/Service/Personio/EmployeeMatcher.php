@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Service\Personio;
 
-use App\DTO\Personio\EmployeeMatch;
+use App\Dto\Personio\EmployeeMatch;
 use App\Entity\User;
 
 use function count;

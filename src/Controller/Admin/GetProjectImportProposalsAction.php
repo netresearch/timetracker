@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\DTO\Sync\ProjectImportProposal;
+use App\Dto\Sync\ProjectImportProposal;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Repository\ProjectRepository;

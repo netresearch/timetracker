@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Sync;
 
-use App\DTO\Jira\JiraWorkLog;
+use App\Dto\Jira\JiraWorkLog;
 use App\Service\Sync\RemoteWorklogNormalizer;
 use DateTimeImmutable;
 use InvalidArgumentException;

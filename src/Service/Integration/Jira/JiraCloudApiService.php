@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace App\Service\Integration\Jira;
 
-use App\DTO\Jira\JiraAuthorizationRequest;
-use App\DTO\Jira\JiraIssueKeySearchResult;
+use App\Dto\Jira\JiraAuthorizationRequest;
+use App\Dto\Jira\JiraIssueKeySearchResult;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Entity\UserTicketsystem;
