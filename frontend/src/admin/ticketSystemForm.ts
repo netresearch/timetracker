@@ -208,6 +208,9 @@ function pemError(value: string): string | undefined {
   return value.startsWith(PKCS8_HEADER) || value.startsWith('/') ? undefined : m.admin_ts_err_pem_format()
 }
 
+/** Checked by their own rules before the per-field loop. */
+const GENERAL_CHECKED = new Set(['name', 'type', 'url', 'ticketUrl'])
+
 /** Checks one field beyond the general ones (name, type, URL, ticket URL). */
 function fieldError(field: TicketSystemField, scope: ValidationScope): string | undefined {
   const value = scope.text(field.key)
@@ -215,7 +218,7 @@ function fieldError(field: TicketSystemField, scope: ValidationScope): string | 
     return m.admin_ts_err_max({ max: String(field.max) })
   }
 
-  if (visibilityOf(field, scope.combo, scope.context) === 'hidden' || GENERAL_CHECKED.includes(field.key)) {
+  if (visibilityOf(field, scope.combo, scope.context) === 'hidden' || GENERAL_CHECKED.has(field.key)) {
     return undefined
   }
 
@@ -231,8 +234,6 @@ function fieldError(field: TicketSystemField, scope: ValidationScope): string | 
   return field.key === 'oauthConsumerSecret' ? pemError(value) : undefined
 }
 
-/** Checked by their own rules before the per-field loop. */
-const GENERAL_CHECKED = ['name', 'type', 'url', 'ticketUrl']
 
 /**
  * Client-side checks before save; field key → message. Column limits apply to
