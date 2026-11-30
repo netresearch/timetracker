@@ -25,6 +25,16 @@ updates:
       - dependency-name: typescript
         versions:
           - ">= 6.1"
+      # Solid 2: held until @ark-ui/solid, @tanstack/solid-query and
+      # @solidjs/testing-library have stable Solid 2 releases. Same hold and
+      # lift condition as the Solid rule in renovate.json, which carries the
+      # measured versions.
+      - dependency-name: solid-js
+        versions:
+          - ">= 2"
+      - dependency-name: "@solidjs/router"
+        versions:
+          - ">= 2"
   # Root npm lockfile (Playwright e2e tooling). Was unmonitored, so dev-tooling
   # advisories (http-proxy-middleware, uuid) never produced a bump PR.
   - package-ecosystem: npm

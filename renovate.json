@@ -36,6 +36,11 @@
       "matchDatasources": ["docker"],
       "matchDepNames": ["mariadb"],
       "allowedVersions": "<12.4"
+    },
+    {
+      "description": "Hold Solid at 1.x until its ecosystem supports Solid 2 (measured on npm 2026-11-30). solid-js 2 no longer exports the solid-js/web and solid-js/store subpaths; @ark-ui/solid has no Solid 2 release (latest 5.40.1, and 6.0.0-next.0 still imports solid-js/web); @tanstack/solid-query for Solid 2 exists only as 6.0.0-rc.6; @solidjs/testing-library only as 1.0.0-rc.2. Lift once a stable Ark UI release for Solid 2, a stable TanStack Query 6 and a stable @solidjs/testing-library 1.0 are out, and migrate all of them together (#950, #951).",
+      "matchPackageNames": ["solid-js", "@solidjs/router"],
+      "allowedVersions": "<2"
     }
   ]
 }
