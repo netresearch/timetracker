@@ -72,8 +72,9 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
   const clearList = (): string[] => (Array.isArray(props.values.clearSecrets) ? props.values.clearSecrets.map(String) : [])
   // A field whose stored value is about to be cleared stays visible (with its
   // clear option) after "Show all fields" is turned off, so the pending clear
-  // can still be seen and cancelled.
-  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll()) || clearList().includes(field.key)
+  // can still be seen and cancelled. A field with a validation error stays visible too (an over-long value
+  // in a field of the other type still blocks the save).
+  const shown = (field: TicketSystemField) => isShown(field, combo(), context(), showAll()) || clearList().includes(field.key) || props.errors[field.key] !== undefined
   // Tell screen-reader users when a type or deployment switch changes the form.
   createEffect(on(combo, (current) => {
     const count = TICKET_SYSTEM_FIELDS.filter(shown).length
@@ -119,7 +120,9 @@ export function TicketSystemFormBody(props: EntityFormBodyProps): JSX.Element {
     const errorId = `${controlId}-error`
     const unusedId = `${controlId}-unused`
     const label = () => ticketSystemFieldLabel(key)
-    const unused = () => showAll() && visibilityOf(field, combo(), context()) === 'hidden'
+    // Rendered although the combination does not use it ("Show all fields", a
+    // pending clear or an error): marked as such.
+    const unused = () => visibilityOf(field, combo(), context()) === 'hidden'
     const required = () => isRequiredNow(field, combo(), context())
     const error = () => props.errors[key]
     const helpOpen = () => showHelp() || openHelp()[key] === true

@@ -209,6 +209,30 @@ describe('ticket system dialog', () => {
     expect((postJson.mock.calls[0] as [string, Record<string, unknown>])[1]).not.toHaveProperty('clearSecrets')
   })
 
+  it('shows a field of the other deployment type while it blocks the save', async () => {
+    mockEndpoints()
+    const dialog = await openDialog('Add')
+
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /OAuth consumer key/ }), { target: { value: 'k'.repeat(101) } })
+    fireEvent.input(within(dialog).getByRole('combobox', { name: /Deployment type/ }), { target: { value: 'CLOUD' } })
+    expect(within(dialog).queryByRole('textbox', { name: /OAuth consumer key/ })).toBeNull()
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /^Name/ }), { target: { value: 'Cloud' } })
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /^URL/ }), { target: { value: 'https://example.atlassian.net' } })
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /^OAuth 2\.0 client ID/ }), { target: { value: 'id' } })
+    fireEvent.input(within(dialog).getByLabelText(/^OAuth 2\.0 client secret/), { target: { value: 's' } })
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+
+    const key = await within(dialog).findByRole('textbox', { name: /OAuth consumer key/ })
+    expect(key).toHaveAttribute('aria-invalid', 'true')
+    expect(key).toHaveAccessibleDescription(/Not used for Jira Cloud/)
+    expect(postJson).not.toHaveBeenCalled()
+
+    // Correcting it lets the save through.
+    fireEvent.input(key, { target: { value: 'k' } })
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(postJson).toHaveBeenCalled())
+  })
+
   it('has no clear option for a new system', async () => {
     mockEndpoints()
     const dialog = await openDialog('Add')
