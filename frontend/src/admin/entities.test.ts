@@ -24,6 +24,18 @@ const col = (entity: EntityDescriptor, key: string): ColumnDef => {
 }
 
 describe('admin entity descriptors', () => {
+  // A new record goes out as id 0, and every admin save action reads 0 as
+  // "create" (#1023: /ticketsystem/save treated 0 as a lookup and answered
+  // "No entry for id."). AdminCreateWithZeroIdTest pins the backend half.
+  it.each(entities.map((entity) => [entity.key, entity] as const))('%s create payload sends id 0 (holidays: no id)', (_key, entity) => {
+    const payload = entity.toPayload(entity.toForm(null))
+    if (entity.key === 'holidays') {
+      expect(payload).not.toHaveProperty('id')
+    } else {
+      expect(payload.id).toBe(0)
+    }
+  })
+
   it('user toPayload keeps locale/type as strings (not the numeric select coercion)', () => {
     const payload = byKey('users').toPayload({ id: 3, username: 'u', abbr: 'U', locale: 'en', type: 'PL', teams: [2] })
     expect(payload).toMatchObject({ locale: 'en', type: 'PL' })
