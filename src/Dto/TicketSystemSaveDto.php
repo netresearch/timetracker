@@ -38,21 +38,33 @@ final readonly class TicketSystemSaveDto
         #[Map(if: false)]
         public ?int $id = null,
         #[Assert\NotBlank(message: 'Please provide a valid ticket system name with at least 3 letters.')]
-        #[Assert\Length(min: 3, minMessage: 'Please provide a valid ticket system name with at least 3 letters.')]
+        #[Assert\Length(min: 3, max: 31, minMessage: 'Please provide a valid ticket system name with at least 3 letters.')]
         #[UniqueTicketSystemName]
         public string $name = '',
+        #[Assert\Length(max: 15)]
         public string $type = '',
         public bool $bookTime = false,
+        #[Assert\Length(max: 255)]
         public string $url = '',
+        #[Assert\Length(max: 63)]
         public string $login = '',
+        #[Assert\Length(max: 63)]
         public string $password = '',
+        #[Assert\Length(max: 65535, countUnit: Assert\Length::COUNT_BYTES, maxMessage: 'This value must be {{ limit }} bytes or less.')]
         public string $publicKey = '',
+        #[Assert\Length(max: 65535, countUnit: Assert\Length::COUNT_BYTES, maxMessage: 'This value must be {{ limit }} bytes or less.')]
         public string $privateKey = '',
+        #[Assert\Length(max: 255)]
         public string $ticketUrl = '',
+        #[Assert\Length(max: 100)]
         public ?string $oauthConsumerKey = null,
+        #[Assert\Length(max: 4000)]
         public ?string $oauthConsumerSecret = null,
+        #[Assert\Length(max: 15)]
         public string $deploymentType = 'SERVER',
+        #[Assert\Length(max: 255)]
         public ?string $oauth2ClientId = null,
+        #[Assert\Length(max: 255)]
         public ?string $oauth2ClientSecret = null,
         #[Map(if: false)]
         public ?int $syncDefaultActivityId = null,
