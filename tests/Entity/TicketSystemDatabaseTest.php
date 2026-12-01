@@ -12,6 +12,7 @@ namespace Tests\Entity;
 use App\Entity\TicketSystem;
 use App\Enum\TicketSystemType;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use OpenSSLAsymmetricKey;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -69,6 +70,19 @@ final class TicketSystemDatabaseTest extends AbstractWebTestCase
         self::assertIsNumeric($columnLength);
         self::assertSame((int) $columnLength, $mappedLength, 'ORM length must match the database column');
         self::assertGreaterThanOrEqual(strlen($this->generatePrivateKeyPem()), $mappedLength);
+    }
+
+    public function testTicketSystemMappingMatchesInstalledTable(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $schemaManager = $connection->createSchemaManager();
+        $installed = $schemaManager->introspectTableByUnquotedName('ticket_systems');
+        $schema = new SchemaTool($this->entityManager)->getSchemaFromMetadata(
+            $this->entityManager->getMetadataFactory()->getAllMetadata(),
+        );
+        $diff = $schemaManager->createComparator()->compareTables($installed, $schema->getTable('ticket_systems'));
+
+        self::assertSame([], $connection->getDatabasePlatform()->getAlterTableSQL($diff));
     }
 
     public function testOauthConsumerSecretRoundTripsPrivateKeyPem(): void
