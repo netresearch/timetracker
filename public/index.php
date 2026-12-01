@@ -42,8 +42,9 @@ $kernel = new Kernel($env, $debug);
 $request = Request::createFromGlobals();
 
 // feat #28: trust a defined list of proxy
-if (! empty($_SERVER['TRUSTED_PROXY_LIST']) && is_string($_SERVER['TRUSTED_PROXY_LIST'])) {
-    $proxyList = json_decode($_SERVER['TRUSTED_PROXY_LIST'], true);
+$configuredProxies = $_SERVER['TRUSTED_PROXY_LIST'] ?? $_ENV['TRUSTED_PROXY_LIST'] ?? null;
+if (is_string($configuredProxies) && $configuredProxies !== '') {
+    $proxyList = json_decode($configuredProxies, true);
     if (is_array($proxyList)) {
         $trustedHeaderSet = Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT;
         Request::setTrustedProxies(
@@ -54,7 +55,7 @@ if (! empty($_SERVER['TRUSTED_PROXY_LIST']) && is_string($_SERVER['TRUSTED_PROXY
 }
 
 // feat #28: trust all remote addresses
-if (! empty($_SERVER['TRUSTED_PROXY_ALL'])) {
+if ($_SERVER['TRUSTED_PROXY_ALL'] ?? $_ENV['TRUSTED_PROXY_ALL'] ?? false) {
     $trustedHeaderSet = Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT;
     Request::setTrustedProxies(
         ['127.0.0.1', $request->server->get('REMOTE_ADDR')],
