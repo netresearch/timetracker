@@ -543,6 +543,8 @@ final class JiraCloudApiServiceTest extends TestCase
         yield 'repeated cursor' => ['{"issues":[],"nextPageToken":"p2"}'];
         yield 'conflicting end markers' => ['{"issues":[],"isLast":true,"nextPageToken":"p3"}'];
         yield 'missing issues' => ['{"isLast":true}'];
+        yield 'null final flag without cursor' => ['{"issues":[],"isLast":null}'];
+        yield 'null final flag with cursor' => ['{"issues":[],"isLast":null,"nextPageToken":"p3"}'];
         yield 'wrong final flag type' => ['{"issues":[],"isLast":"false","nextPageToken":"p3"}'];
         yield 'missing nested key' => ['{"issues":[{"key":"ABC-3","fields":{"subtasks":[{}]}}],"isLast":true}'];
         yield 'search warning' => ['{"issues":[],"isLast":true,"warnings":[{"message":"Results truncated"}]}'];

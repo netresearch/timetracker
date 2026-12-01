@@ -185,12 +185,12 @@ class JiraCloudApiService extends JiraOAuthApiService
     private function epicContinuationToken(object $response): ?string
     {
         $cursor = $response->nextPageToken ?? null;
-        $last = $response->isLast ?? null;
-        if (null === $cursor && (true === $last || null === $last)) {
+        $last = property_exists($response, 'isLast') ? $response->isLast : null === $cursor;
+        if (true === $last && null === $cursor) {
             return null;
         }
 
-        if ((null !== $last && false !== $last) || !is_string($cursor) || '' === trim($cursor)) {
+        if (false !== $last || !is_string($cursor) || '' === trim($cursor)) {
             throw new JiraApiException('Jira Cloud returned an invalid epic child search cursor.');
         }
 
