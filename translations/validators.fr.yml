@@ -10,6 +10,7 @@
 "Please provide a valid team name with at least 3 letters.": "Indique un nom d'équipe valide d'au moins 3 caractères."
 "Please provide a lead user for the team.": "Indiquez un responsable pour l'équipe."
 "Please provide a valid ticket system name with at least 3 letters.": "Indique un nom de système de tickets valide d'au moins 3 caractères."
+"This value must be {{ limit }} bytes or less.": "Cette valeur ne doit pas dépasser {{ limit }} octets."
 "Please provide a valid user name with at least 3 letters.": "Indique un nom d'utilisateur valide d'au moins 3 caractères."
 "Date is required": "La date est obligatoire"
 "Start time is required": "L'heure de début est obligatoire"

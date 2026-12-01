@@ -10,6 +10,7 @@
 "Please provide a valid team name with at least 3 letters.": "Укажите корректное название команды не менее чем из 3 символов."
 "Please provide a lead user for the team.": "Укажите руководителя команды."
 "Please provide a valid ticket system name with at least 3 letters.": "Укажите корректное название системы тикетов не менее чем из 3 символов."
+"This value must be {{ limit }} bytes or less.": "Размер этого значения не должен превышать {{ limit }} байт."
 "Please provide a valid user name with at least 3 letters.": "Укажите корректное имя пользователя не менее чем из 3 символов."
 "Date is required": "Дата обязательна"
 "Start time is required": "Время начала обязательно"
