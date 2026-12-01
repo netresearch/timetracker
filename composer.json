@@ -12,6 +12,7 @@
         "allow-plugins": {
             "composer/package-versions-deprecated": true,
             "ocramius/package-versions": true,
+            "php-http/discovery": false,
             "phpstan/extension-installer": true,
             "symfony/flex": true,
             "captainhook/hook-installer": true
