@@ -454,8 +454,18 @@ final class JiraCloudApiServiceTest extends TestCase
         self::assertIsString($body);
         $decoded = json_decode($body, true);
         self::assertIsArray($decoded);
+        self::assertArrayNotHasKey('startAt', $decoded);
         self::assertSame('project = ABC', $decoded['jql'] ?? null);
         self::assertSame(5, $decoded['maxResults'] ?? null);
+    }
+
+    public function testSearchTicketRejectsUnsupportedOffset(): void
+    {
+        $service = $this->createService();
+
+        $this->expectException(JiraApiException::class);
+        $this->expectExceptionMessageIsOrContains('startAt');
+        $service->searchTicket('project = ABC', ['key'], 5, 5);
     }
 
     public function testSearchIssueKeysWithWorklogsPaginatesAcrossPages(): void

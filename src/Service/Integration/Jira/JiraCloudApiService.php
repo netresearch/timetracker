@@ -124,19 +124,22 @@ class JiraCloudApiService extends JiraOAuthApiService
     #[Override]
     public function searchTicket(string $jql, array $fields, int $limit = 1, int $startAt = 0): mixed
     {
+        if (0 !== $startAt) {
+            throw new JiraApiException('Jira Cloud search uses page tokens and does not support a startAt offset.', 400);
+        }
+
         return $this->post(
             'search/jql',
             [
                 'jql' => $jql,
                 'fields' => $fields,
                 'maxResults' => $limit,
-                'startAt' => $startAt,
             ],
         );
     }
 
     /**
-     * Cloud `search/jql` is cursor-based, not offset-based: it ignores
+     * Cloud `search/jql` is cursor-based, not offset-based: it rejects
      * `startAt`, never returns `total`, and paginates via
      * `nextPageToken`/`isLast`. The `startAt` loop of the base class would
      * re-fetch the first page forever here, so this override threads the page
