@@ -19,6 +19,7 @@
 .php_cs.cache
 # Node + built frontend (the webpack-encore recipe used to own these; kept
 # standalone after its removal so the SolidJS/Vite + Playwright workflow stays ignored)
+/frontend/project.inlang/cache/
 /node_modules/
 /public/build-ui/
 npm-debug.log
@@ -27,6 +28,8 @@ yarn-error.log
 /.env.local
 /.env.local.php
 /.env.*.local
+/config/reference.php
+/config/schema.json
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
