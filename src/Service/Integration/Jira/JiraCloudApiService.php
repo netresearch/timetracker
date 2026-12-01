@@ -61,6 +61,8 @@ class JiraCloudApiService extends JiraOAuthApiService
 
     private const string MEDIA_TYPE_JSON = 'application/json';
 
+    private const string SEARCH_ENDPOINT = 'search/jql';
+
     /** Classic Jira scopes: read/write work objects + refresh-token issuance. */
     protected const string SCOPES = 'read:jira-work write:jira-work offline_access';
 
@@ -161,7 +163,7 @@ class JiraCloudApiService extends JiraOAuthApiService
         $body = ['jql' => 'parent = ' . $key, 'fields' => ['key', 'subtasks'], 'maxResults' => 100];
         $seen = [];
         for ($page = 0; $page < self::MAX_SEARCH_PAGES; ++$page) {
-            $response = $this->post('search/jql', $body);
+            $response = $this->post(self::SEARCH_ENDPOINT, $body);
             if (!is_array($response->issues ?? null) || [] !== ($response->warnings ?? [])) {
                 throw new JiraApiException('Jira Cloud returned an incomplete epic child search.');
             }
@@ -240,7 +242,7 @@ class JiraCloudApiService extends JiraOAuthApiService
         }
 
         return $this->post(
-            'search/jql',
+            self::SEARCH_ENDPOINT,
             [
                 'jql' => $jql,
                 'fields' => $fields,
@@ -275,7 +277,7 @@ class JiraCloudApiService extends JiraOAuthApiService
                 $body['nextPageToken'] = $nextPageToken;
             }
 
-            $response = $this->post('search/jql', $body);
+            $response = $this->post(self::SEARCH_ENDPOINT, $body);
 
             foreach ($this->extractIssueKeys($response) as $key) {
                 $keys[] = $key;
