@@ -24,6 +24,8 @@ final class TrustedProxyOriginTest extends TestCase
     {
         yield 'listed peer' => ['["192.0.2.1"]', '', 'https://tracker.example'];
         yield 'unlisted peer' => ['["192.0.2.2"]', '', 'http://tt.test:6300'];
+        yield 'trust direct peer explicitly disabled' => ['["192.0.2.2"]', 'false', 'http://tt.test:6300'];
+        yield 'unrecognized flag' => ['', 'typo', 'http://tt.test:6300'];
         yield 'trust direct peer' => ['', '1', 'https://tracker.example'];
     }
 
@@ -46,6 +48,6 @@ final class TrustedProxyOriginTest extends TestCase
         $_SERVER['HTTP_X_FORWARDED_PORT'] = '443';
 
         $this->expectOutputRegex('~^Canonical: ' . preg_quote($origin, '~') . '/\.well-known/security\.txt$~m');
-        require __DIR__ . '/../../public/index.php';
+        require_once __DIR__ . '/../../public/index.php';
     }
 }

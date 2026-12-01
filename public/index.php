@@ -55,7 +55,8 @@ if (is_string($configuredProxies) && $configuredProxies !== '') {
 }
 
 // feat #28: trust all remote addresses
-if ($_SERVER['TRUSTED_PROXY_ALL'] ?? $_ENV['TRUSTED_PROXY_ALL'] ?? false) {
+$trustDirectPeer = $_SERVER['TRUSTED_PROXY_ALL'] ?? $_ENV['TRUSTED_PROXY_ALL'] ?? false;
+if (filter_var($trustDirectPeer, FILTER_VALIDATE_BOOLEAN)) {
     $trustedHeaderSet = Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT;
     Request::setTrustedProxies(
         ['127.0.0.1', $request->server->get('REMOTE_ADDR')],

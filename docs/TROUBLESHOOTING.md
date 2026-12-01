@@ -190,6 +190,11 @@ Jira sync uses per-user OAuth tokens stored (encrypted) in the
   containing the proxy address seen by TimeTracker and recreate the app
   container if you changed its environment. See the
   [reverse proxy configuration](DEPLOYMENT_GUIDE.md#reverse-proxy-and-tls).
+  For example, with `expose share http://tt.test:6300/`, the upstream
+  `Host` can be `tt.test:6300`. Check the request in the local Expose dashboard.
+  The tunnel's TLS proxy should set `X-Forwarded-Host` to the public tunnel
+  hostname and `X-Forwarded-Proto` to `https`. If it sends
+  `X-Forwarded-Port`, that must be the public port (normally `443`).
   Then retry Connect Jira and compare the decoded `redirect_uri` with the
   callback registered in Atlassian.
 - **401 / "Jira authentication required":** the stored token is missing,
