@@ -15,6 +15,7 @@ use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Entity\UserTicketsystem;
 use App\Exception\Integration\Jira\JiraApiException;
+use App\Exception\Integration\Jira\JiraApiInvalidResourceException;
 use App\Exception\Integration\Jira\JiraApiUnauthorizedException;
 use App\Service\ClockInterface;
 use App\Service\Security\TokenEncryptionService;
@@ -54,8 +55,6 @@ use const PHP_URL_HOST;
  */
 class JiraCloudApiService extends JiraOAuthApiService
 {
-    protected const string EPIC_PARENT_FIELD = 'parent';
-
     protected const string AUTH_BASE_URL = 'https://auth.atlassian.com';
 
     protected const string API_GATEWAY_URL = 'https://api.atlassian.com';
@@ -115,6 +114,116 @@ class JiraCloudApiService extends JiraOAuthApiService
     public function fetchOAuthAccessToken(#[SensitiveParameter] string $oAuthRequestToken, #[SensitiveParameter] string $oAuthVerifier): void
     {
         throw new JiraApiException(sprintf('Ticket system "%s" is a Jira Cloud system; the OAuth 1.0a callback does not apply to it.', $this->ticketSystem->getName()), 400);
+    }
+
+    /** @return list<string> */
+    #[Override]
+    public function getSubtickets(string $sTicket): array
+    {
+        try {
+            $issue = $this->get('issue/' . rawurlencode($sTicket) . '?fields=issuetype,subtasks');
+        } catch (JiraApiInvalidResourceException) {
+            return [];
+        }
+
+        $fields = $this->cloudIssueFields($issue);
+        $keys = $this->cloudSubtaskKeys($fields);
+        if (!$this->isCloudEpic($fields->issuetype ?? null)) {
+            return $keys;
+        }
+
+        foreach ($this->epicChildPages($this->requiredIssueKey($issue)) as $children) {
+            foreach ($children as $child) {
+                $keys[] = $this->requiredIssueKey($child);
+                array_push($keys, ...$this->cloudSubtaskKeys($this->cloudIssueFields($child)));
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    private function isCloudEpic(mixed $type): bool
+    {
+        if (is_object($type) && is_int($type->hierarchyLevel ?? null)) {
+            return 1 === $type->hierarchyLevel;
+        }
+
+        if (is_object($type) && is_string($type->name ?? null)) {
+            return 'epic' === strtolower($type->name);
+        }
+
+        throw new JiraApiException('Jira Cloud returned an issue without a recognizable issue type.');
+    }
+
+    /** @return iterable<array<mixed>> */
+    private function epicChildPages(string $key): iterable
+    {
+        $body = ['jql' => 'parent = ' . $key, 'fields' => ['key', 'subtasks'], 'maxResults' => 100];
+        $seen = [];
+        for ($page = 0; $page < self::MAX_SEARCH_PAGES; ++$page) {
+            $response = $this->post('search/jql', $body);
+            if (!is_array($response->issues ?? null) || [] !== ($response->warnings ?? [])) {
+                throw new JiraApiException('Jira Cloud returned an incomplete epic child search.');
+            }
+
+            yield $response->issues;
+            $cursor = $this->epicContinuationToken($response);
+            if (null === $cursor) {
+                return;
+            }
+            if (isset($seen[$cursor])) {
+                throw new JiraApiException('Jira Cloud repeated an epic child search cursor.');
+            }
+
+            $seen[$cursor] = true;
+            $body['nextPageToken'] = $cursor;
+        }
+
+        throw new JiraApiException('Jira Cloud epic child search exceeded the page limit.');
+    }
+
+    private function epicContinuationToken(object $response): ?string
+    {
+        $cursor = $response->nextPageToken ?? null;
+        $last = $response->isLast ?? null;
+        if (null === $cursor && (true === $last || null === $last)) {
+            return null;
+        }
+
+        if ((null !== $last && false !== $last) || !is_string($cursor) || '' === trim($cursor)) {
+            throw new JiraApiException('Jira Cloud returned an invalid epic child search cursor.');
+        }
+
+        return $cursor;
+    }
+
+    private function cloudIssueFields(mixed $issue): object
+    {
+        if (!is_object($issue) || !is_object($issue->fields ?? null)) {
+            throw new JiraApiException('Jira Cloud omitted the requested issue fields.');
+        }
+
+        return $issue->fields;
+    }
+
+    /** @return list<string> */
+    private function cloudSubtaskKeys(object $fields): array
+    {
+        $subtasks = $fields->subtasks ?? null;
+        if (!is_array($subtasks)) {
+            throw new JiraApiException('Jira Cloud omitted the requested subtasks field.');
+        }
+
+        return array_values(array_map($this->requiredIssueKey(...), $subtasks));
+    }
+
+    private function requiredIssueKey(mixed $issue): string
+    {
+        if (!is_object($issue) || !is_string($issue->key ?? null) || '' === $issue->key) {
+            throw new JiraApiException('Jira Cloud returned a child issue without a key.');
+        }
+
+        return $issue->key;
     }
 
     /**

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Tests\Service\Integration\Jira;
 
+use App\Entity\Project;
 use App\Entity\TicketSystem;
 use App\Entity\User;
 use App\Entity\UserTicketsystem;
@@ -17,7 +18,9 @@ use App\Exception\Integration\Jira\JiraApiUnauthorizedException;
 use App\Service\FrozenClock;
 use App\Service\Integration\Jira\CloudOAuthStateCodec;
 use App\Service\Integration\Jira\JiraCloudApiService;
+use App\Service\Integration\Jira\JiraOAuthApiFactory;
 use App\Service\Security\TokenEncryptionService;
+use App\Service\SubticketSyncService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
@@ -44,6 +47,7 @@ use function json_decode;
 use function json_encode;
 use function parse_str;
 use function parse_url;
+use function sprintf;
 use function str_starts_with;
 
 use const PHP_URL_QUERY;
@@ -94,6 +98,8 @@ final class JiraCloudApiServiceTest extends TestCase
     private ?RequestException $gatewayException = null;
 
     private string $restResponseBody = '{}';
+
+    private ?RequestException $restException = null;
 
     /** @var list<string> sequential per-request REST bodies (pagination); falls back to restResponseBody when empty */
     private array $restResponsePages = [];
@@ -439,22 +445,121 @@ final class JiraCloudApiServiceTest extends TestCase
 
     // ==================== REST specifics ====================
 
-    public function testGetSubticketsSearchesByParentAndIncludesNestedKeys(): void
+    #[DataProvider('cloudEpics')]
+    public function testGetSubticketsSearchesByParentAndIncludesNestedKeys(string $issue): void
     {
         $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
         $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponseBody = $issue;
         $this->restResponsePages = [
-            '{}',
-            '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[{"key":"ABC-2"}]}}',
-            '{"issues":[{"key":"ABC-3","fields":{"subtasks":[{"key":"ABC-4"}]}}],"isLast":true}',
+            '{"issues":[{"key":"ABC-3","fields":{"subtasks":[{"key":"ABC-4"}]}}],"isLast":false,"nextPageToken":"cursor/+1"}',
+            '{"issues":[{"key":"ABC-5","fields":{"subtasks":[{"key":"ABC-6"}]}}]}',
         ];
 
-        self::assertSame(['ABC-2', 'ABC-3', 'ABC-4'], $this->createService()->getSubtickets('ABC-1'));
-        self::assertSame(['GET', 'GET', 'POST'], array_column($this->restRequests, 'method'));
-        self::assertSame(['issue/ABC-1', 'issue/ABC-1', 'search/jql'], array_column($this->restRequests, 'url'));
-        $body = $this->restRequests[2]['options']['body'] ?? null;
+        self::assertSame(['ABC-2', 'ABC-3', 'ABC-4', 'ABC-5', 'ABC-6'], $this->createService()->getSubtickets('ABC-1'));
+        self::assertSame(['GET', 'POST', 'POST'], array_column($this->restRequests, 'method'));
+        self::assertSame(['issue/ABC-1?fields=issuetype,subtasks', 'search/jql', 'search/jql'], array_column($this->restRequests, 'url'));
+        $body = $this->restRequests[1]['options']['body'] ?? null;
         self::assertIsString($body);
         self::assertJsonStringEqualsJsonString('{"jql":"parent = ABC-1","fields":["key","subtasks"],"maxResults":100}', $body);
+        $body = $this->restRequests[2]['options']['body'] ?? null;
+        self::assertIsString($body);
+        self::assertJsonStringEqualsJsonString('{"jql":"parent = ABC-1","fields":["key","subtasks"],"maxResults":100,"nextPageToken":"cursor/+1"}', $body);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function cloudEpics(): iterable
+    {
+        yield 'named epic' => ['{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[{"key":"ABC-2"}]}}'];
+        yield 'renamed level-one type' => ['{"key":"ABC-1","fields":{"issuetype":{"name":"Feature","hierarchyLevel":1},"subtasks":[{"key":"ABC-2"}]}}'];
+    }
+
+    public function testMissingCloudIssueHasNoSubtickets(): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restException = new ClientException('Not found', new Request('GET', 'issue/ABC-1'), new Response(404));
+
+        self::assertSame([], $this->createService()->getSubtickets('ABC-1'));
+        self::assertSame(['GET'], array_column($this->restRequests, 'method'));
+    }
+
+    public function testLevelZeroIssueOnlyReturnsDirectSubtasks(): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponseBody = '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic","hierarchyLevel":0},"subtasks":[{"key":"ABC-2"}]}}';
+
+        self::assertSame(['ABC-2'], $this->createService()->getSubtickets('ABC-1'));
+        self::assertSame(['GET'], array_column($this->restRequests, 'method'));
+    }
+
+    public function testExplicitNullFinalCursorEndsEpicSearch(): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponseBody = '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[]}}';
+        $this->restResponsePages = ['{"issues":[],"nextPageToken":null,"isLast":true}'];
+
+        self::assertSame([], $this->createService()->getSubtickets('ABC-1'));
+        self::assertCount(2, $this->restRequests);
+    }
+
+    #[DataProvider('incompleteEpicPages')]
+    public function testIncompleteEpicSearchThrowsInsteadOfReturningPartialKeys(string $badPage): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponseBody = '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[]}}';
+        $this->restResponsePages = [
+            '{"issues":[{"key":"ABC-2","fields":{"subtasks":[]}}],"nextPageToken":"p2"}',
+            $badPage,
+        ];
+
+        $previousSync = $this->clock->now()->modify('-1 day');
+        $project = new Project()->setTicketSystem($this->ticketSystem)->setProjectLead($this->user)
+            ->setJiraTicket('ABC-1')->setSubtickets('ABC-99')->setSubticketsSyncedAt($previousSync);
+        $factory = self::createStub(JiraOAuthApiFactory::class);
+        $factory->method('create')->willReturn($this->createService());
+        $sync = new SubticketSyncService($this->managerRegistry, $factory, $this->clock);
+
+        try {
+            $sync->syncProjectSubtickets($project);
+            self::fail('An incomplete search must abort the project sync.');
+        } catch (JiraApiException) {
+            self::assertCount(3, $this->restRequests);
+            self::assertSame('ABC-99', $project->getSubtickets());
+            self::assertSame($previousSync, $project->getSubticketsSyncedAt());
+            self::assertNotContains($project, $this->persisted);
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function incompleteEpicPages(): iterable
+    {
+        yield 'non-final without cursor' => ['{"issues":[],"isLast":false}'];
+        yield 'empty cursor' => ['{"issues":[],"nextPageToken":""}'];
+        yield 'wrong cursor type' => ['{"issues":[],"nextPageToken":42}'];
+        yield 'repeated cursor' => ['{"issues":[],"nextPageToken":"p2"}'];
+        yield 'conflicting end markers' => ['{"issues":[],"isLast":true,"nextPageToken":"p3"}'];
+        yield 'missing issues' => ['{"isLast":true}'];
+        yield 'wrong final flag type' => ['{"issues":[],"isLast":"false","nextPageToken":"p3"}'];
+        yield 'missing nested key' => ['{"issues":[{"key":"ABC-3","fields":{"subtasks":[{}]}}],"isLast":true}'];
+        yield 'search warning' => ['{"issues":[],"isLast":true,"warnings":[{"message":"Results truncated"}]}'];
+    }
+
+    public function testEpicSearchAbortsAtPageLimit(): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponseBody = '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[]}}';
+        foreach (range(1, 100) as $page) {
+            $this->restResponsePages[] = sprintf('{"issues":[],"nextPageToken":"p%d"}', $page);
+        }
+
+        $this->expectException(JiraApiException::class);
+        $this->expectExceptionMessageIsOrContains('page limit');
+        $this->createService()->getSubtickets('ABC-1');
     }
 
     public function testSearchTicketUsesCloudJqlEndpoint(): void
@@ -637,8 +742,8 @@ final class JiraCloudApiServiceTest extends TestCase
         if (str_starts_with($base, 'https://api.atlassian.com/ex/')) {
             return $this->stubClient(
                 $this->restRequests,
-                fn (): string => [] !== $this->restResponsePages ? (string) array_shift($this->restResponsePages) : $this->restResponseBody,
-                null,
+                fn (string $url): string => 'search/jql' === $url && [] !== $this->restResponsePages ? (string) array_shift($this->restResponsePages) : $this->restResponseBody,
+                $this->restException,
             );
         }
 
@@ -647,7 +752,7 @@ final class JiraCloudApiServiceTest extends TestCase
 
     /**
      * @param list<array{method: string, url: string, options: array<string, mixed>}> $log
-     * @param callable(): string                                                      $body
+     * @param callable(string): string                                                $body
      */
     private function stubClient(array &$log, callable $body, ?RequestException $throw): Client
     {
@@ -659,7 +764,7 @@ final class JiraCloudApiServiceTest extends TestCase
                     throw $throw;
                 }
 
-                return new Response(200, ['Content-Type' => 'application/json'], $body());
+                return new Response(200, ['Content-Type' => 'application/json'], $body($url));
             },
         );
 

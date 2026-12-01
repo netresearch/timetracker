@@ -59,8 +59,6 @@ use const JSON_THROW_ON_ERROR;
  */
 class JiraOAuthApiService
 {
-    protected const string EPIC_PARENT_FIELD = '"Epic Link"';
-
     /** Defensive cap on issue-search pagination (ADR-023 read path 2) — an API that never advances stops here. */
     protected const int MAX_SEARCH_PAGES = 100;
 
@@ -922,7 +920,7 @@ class JiraOAuthApiService
      */
     private function getEpicSubtickets(string $sTicket): array
     {
-        $epicSearchResponse = $this->searchTicket(static::EPIC_PARENT_FIELD . ' = ' . $sTicket, ['key', 'subtasks'], 100);
+        $epicSearchResponse = $this->searchTicket('"Epic Link" = ' . $sTicket, ['key', 'subtasks'], 100);
 
         if (!is_object($epicSearchResponse)) {
             return [];
