@@ -10,7 +10,7 @@ import {
   sweepStaleThrowawayCustomers,
   throwawayCustomerName,
 } from '../helpers/admin-fixtures';
-import { login } from '../helpers/auth';
+import { login, loginAs } from '../helpers/auth';
 import { waitForGrid } from '../helpers/grid';
 import { goToAdminPage } from '../helpers/navigation';
 
@@ -51,6 +51,51 @@ test.describe('Administration gating', () => {
     await waitForGrid(page);
     await expect(page.locator('a.main-nav-link[data-nav="admin"]')).toHaveCount(0);
   });
+});
+
+test('bulk subticket sync keeps a partial failure visible until a successful retry', async ({ page }, testInfo) => {
+  await loginAs(page, 'myself');
+  await page.goto('/ui/admin/projects');
+  const sync = page.getByRole('button', { name: /^(Alle Subtickets synchronisieren|Sync all subtickets)$/i });
+  await expect(sync).toBeVisible();
+  await page.clock.install();
+  let attempts = 0;
+  await page.route('**/projects/syncsubtickets', async (route) => {
+    expect(route.request().method()).toBe('POST');
+    await route.fulfill({ json: { success: ++attempts === 2 } });
+  });
+  page.once('dialog', (dialog) => dialog.accept());
+
+  await sync.click();
+  const alert = page.getByRole('alert').filter({ hasText: /Einige Projekte konnten nicht synchronisiert werden|Some projects could not be synced/i });
+  await expect(alert).toBeVisible({ timeout: 15000 });
+  await page.clock.fastForward(4000);
+  await expect(alert).toBeInViewport();
+  await testInfo.attach('partial-sync-error', { body: await page.screenshot(), contentType: 'image/png' });
+
+  const filter = page.getByRole('searchbox', { name: /Filter/i });
+  await filter.fill('Lebkuchen');
+  await expect(alert).toBeVisible();
+  await filter.fill('');
+  await page.getByRole('button', { name: ADD }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await dialog.getByRole('button', { name: /^(Abbrechen|Cancel)$/i }).click();
+  await expect(alert).toBeVisible();
+
+  page.once('dialog', (confirmation) => confirmation.dismiss());
+  await sync.click();
+  await expect(alert).toBeVisible();
+  expect(attempts).toBe(1);
+
+  page.once('dialog', (confirmation) => confirmation.accept());
+  await sync.focus();
+  await sync.press('Enter');
+  const status = page.getByRole('status').filter({ hasText: /Subtickets für alle Projekte synchronisiert|Subtickets synced for all projects/i });
+  await expect(status).toBeVisible({ timeout: 15000 });
+  await expect(alert).toHaveCount(0);
+  expect(attempts).toBe(2);
+  await testInfo.attach('successful-retry', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
 test.describe('Administration UI', () => {

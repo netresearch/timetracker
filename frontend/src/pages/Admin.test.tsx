@@ -312,18 +312,30 @@ describe('Admin', () => {
     unmount()
   })
 
-  it('reports a partial result when sync-all returns success:false', async () => {
+  it('shows a partial sync as an alert and clears it after a successful retry', async () => {
     mockEndpoints()
-    // 200 + success:false = at least one project failed; the notice must not claim
-    // a clean sweep.
-    postJson.mockResolvedValue({ success: false })
+    let finishRetry!: () => void
+    postJson.mockResolvedValueOnce({ success: false }).mockImplementationOnce(() =>
+      new Promise((resolve) => { finishRetry = () => resolve({ success: true }) }),
+    )
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const { getByRole, findByText, unmount } = renderAdmin('/admin/projects')
+    const { getByRole, findByRole, findByText, queryByRole, unmount } = renderAdmin('/admin/projects')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Site' })).toBeInTheDocument())
 
     fireEvent.click(getByRole('button', { name: 'Sync all subtickets' }))
 
-    expect(await findByText('Some projects could not be synced.')).toBeInTheDocument()
+    expect(await findByRole('alert')).toHaveTextContent('Some projects could not be synced.')
+
+    const retry = getByRole('button', { name: 'Sync all subtickets' })
+    fireEvent.click(retry)
+    expect(retry).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(retry)
+    expect(postJson).toHaveBeenCalledTimes(2)
+    expect(getByRole('alert')).toHaveTextContent('Some projects could not be synced.')
+    finishRetry()
+    expect(await findByText('Subtickets synced for all projects.')).toHaveAttribute('role', 'status')
+    expect(retry).toHaveAttribute('aria-disabled', 'false')
+    expect(queryByRole('alert')).toBeNull()
 
     unmount()
   })
