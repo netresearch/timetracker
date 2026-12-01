@@ -64,7 +64,7 @@ test('bulk subticket sync keeps a partial failure visible until a successful ret
     expect(route.request().method()).toBe('POST');
     await route.fulfill({ json: { success: ++attempts === 2 } });
   });
-  page.on('dialog', (dialog) => dialog.accept());
+  page.once('dialog', (dialog) => dialog.accept());
 
   await sync.click();
   const alert = page.getByRole('alert').filter({ hasText: /Einige Projekte konnten nicht synchronisiert werden|Some projects could not be synced/i });
@@ -73,7 +73,24 @@ test('bulk subticket sync keeps a partial failure visible until a successful ret
   await expect(alert).toBeInViewport();
   await testInfo.attach('partial-sync-error', { body: await page.screenshot(), contentType: 'image/png' });
 
+  const filter = page.getByRole('searchbox', { name: /Filter/i });
+  await filter.fill('Lebkuchen');
+  await expect(alert).toBeVisible();
+  await filter.fill('');
+  await page.getByRole('button', { name: ADD }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await dialog.getByRole('button', { name: /^(Abbrechen|Cancel)$/i }).click();
+  await expect(alert).toBeVisible();
+
+  page.once('dialog', (confirmation) => confirmation.dismiss());
   await sync.click();
+  await expect(alert).toBeVisible();
+  expect(attempts).toBe(1);
+
+  page.once('dialog', (confirmation) => confirmation.accept());
+  await sync.focus();
+  await sync.press('Enter');
   const status = page.getByRole('status').filter({ hasText: /Subtickets für alle Projekte synchronisiert|Subtickets synced for all projects/i });
   await expect(status).toBeVisible({ timeout: 15000 });
   await expect(alert).toHaveCount(0);

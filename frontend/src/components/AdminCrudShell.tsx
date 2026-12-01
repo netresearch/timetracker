@@ -557,12 +557,14 @@ export function AdminCrudShell(props: {
 
   // Toolbar: sync every project's subtickets in one pass. Confirmed because it
   // fans out to the ticket system for all projects and can take a while.
+  const [syncAllError, setSyncAllError] = createSignal('')
+  const [syncAllPending, setSyncAllPending] = createSignal(false)
   async function syncAllSubtickets() {
     const endpoint = props.descriptor.syncAllSubticketsEndpoint
-    if (endpoint === undefined || !window.confirm(m.admin_sync_all_confirm())) {
+    if (endpoint === undefined || syncAllPending() || !window.confirm(m.admin_sync_all_confirm())) {
       return
     }
-    setError('')
+    setSyncAllPending(true)
     setNotice('')
     try {
       // The endpoint answers 200 with { success:false } when at least one project
@@ -570,12 +572,15 @@ export function AdminCrudShell(props: {
       const result = await postJson<{ success?: boolean }>(endpoint, {})
       await refreshAfterMutation()
       if (result?.success === false) {
-        setError(m.admin_subtickets_synced_partial())
+        setSyncAllError(m.admin_subtickets_synced_partial())
       } else {
+        setSyncAllError('')
         flashNotice(m.admin_subtickets_synced_all())
       }
     } catch (caught) {
-      setError(apiErrorMessage(caught, m.app_load_error()))
+      setSyncAllError(apiErrorMessage(caught, m.app_load_error()))
+    } finally {
+      setSyncAllPending(false)
     }
   }
 
@@ -674,7 +679,7 @@ export function AdminCrudShell(props: {
           )}
         </Show>
         <Show when={props.descriptor.syncAllSubticketsEndpoint !== undefined}>
-          <button type="button" class="action-button" onClick={() => void syncAllSubtickets()}>
+          <button type="button" class="action-button" aria-disabled={syncAllPending()} onClick={() => void syncAllSubtickets()}>
             {m.admin_sync_all_subtickets()}
           </button>
         </Show>
@@ -682,6 +687,9 @@ export function AdminCrudShell(props: {
 
       {/* Shell-level errors (e.g. a failed bulk action) as a prominent full-width
           banner — the old inline toolbar text was easy to miss. */}
+      <Show when={syncAllError()}>
+        <p class="admin-error-banner" role="alert">{syncAllError()}</p>
+      </Show>
       <Show when={error()}>
         <p class="admin-error-banner" role="alert">{error()}</p>
       </Show>
