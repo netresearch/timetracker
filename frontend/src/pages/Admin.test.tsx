@@ -312,18 +312,20 @@ describe('Admin', () => {
     unmount()
   })
 
-  it('reports a partial result when sync-all returns success:false', async () => {
+  it('shows a partial sync as an alert and clears it after a successful retry', async () => {
     mockEndpoints()
-    // 200 + success:false = at least one project failed; the notice must not claim
-    // a clean sweep.
-    postJson.mockResolvedValue({ success: false })
+    postJson.mockResolvedValueOnce({ success: false }).mockResolvedValueOnce({ success: true })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const { getByRole, findByText, unmount } = renderAdmin('/admin/projects')
+    const { getByRole, findByRole, findByText, queryByRole, unmount } = renderAdmin('/admin/projects')
     await waitFor(() => expect(getByRole('gridcell', { name: 'Site' })).toBeInTheDocument())
 
     fireEvent.click(getByRole('button', { name: 'Sync all subtickets' }))
 
-    expect(await findByText('Some projects could not be synced.')).toBeInTheDocument()
+    expect(await findByRole('alert')).toHaveTextContent('Some projects could not be synced.')
+
+    fireEvent.click(getByRole('button', { name: 'Sync all subtickets' }))
+    expect(await findByText('Subtickets synced for all projects.')).toHaveAttribute('role', 'status')
+    expect(queryByRole('alert')).toBeNull()
 
     unmount()
   })

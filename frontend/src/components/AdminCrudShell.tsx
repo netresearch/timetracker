@@ -562,12 +562,18 @@ export function AdminCrudShell(props: {
     if (endpoint === undefined || !window.confirm(m.admin_sync_all_confirm())) {
       return
     }
+    setError('')
+    setNotice('')
     try {
       // The endpoint answers 200 with { success:false } when at least one project
       // failed (e.g. no token) — report that as a partial result, not a clean sweep.
       const result = await postJson<{ success?: boolean }>(endpoint, {})
       await refreshAfterMutation()
-      flashNotice(result?.success === false ? m.admin_subtickets_synced_partial() : m.admin_subtickets_synced_all())
+      if (result?.success === false) {
+        setError(m.admin_subtickets_synced_partial())
+      } else {
+        flashNotice(m.admin_subtickets_synced_all())
+      }
     } catch (caught) {
       setError(apiErrorMessage(caught, m.app_load_error()))
     }
