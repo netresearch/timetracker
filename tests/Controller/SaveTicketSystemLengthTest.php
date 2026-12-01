@@ -19,6 +19,26 @@ use Tests\AbstractWebTestCase;
  */
 final class SaveTicketSystemLengthTest extends AbstractWebTestCase
 {
+    /** @return iterable<string, array{string, string}> */
+    public static function invalidNames(): iterable
+    {
+        yield 'too short' => ['ab', 'Bitte gib einen gültigen Namen für das Ticketsystem mit mindestens 3 Zeichen ein.'];
+        yield 'too long' => [str_repeat('a', 32), 'Diese Zeichenkette ist zu lang. Sie sollte höchstens 31 Zeichen haben.'];
+    }
+
+    #[DataProvider('invalidNames')]
+    public function testInvalidNameReturnsTranslatedLimit(string $name, string $message): void
+    {
+        $this->logInSession('unittest');
+        $this->client->jsonRequest('POST', '/ticketsystem/save', ['name' => $name, 'type' => 'JIRA']);
+
+        $this->assertStatusCode(422);
+        self::assertSame(
+            ['error' => 'Unprocessable entity', 'message' => 'name: ' . $message],
+            $this->getJsonResponse($this->client->getResponse()),
+        );
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
