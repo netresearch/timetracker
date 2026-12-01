@@ -54,6 +54,8 @@ use const PHP_URL_HOST;
  */
 class JiraCloudApiService extends JiraOAuthApiService
 {
+    protected const string EPIC_PARENT_FIELD = 'parent';
+
     protected const string AUTH_BASE_URL = 'https://auth.atlassian.com';
 
     protected const string API_GATEWAY_URL = 'https://api.atlassian.com';

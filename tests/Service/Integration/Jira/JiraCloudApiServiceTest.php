@@ -439,6 +439,24 @@ final class JiraCloudApiServiceTest extends TestCase
 
     // ==================== REST specifics ====================
 
+    public function testGetSubticketsSearchesByParentAndIncludesNestedKeys(): void
+    {
+        $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
+        $this->ticketSystem->setCloudId('cloud-id-9');
+        $this->restResponsePages = [
+            '{}',
+            '{"key":"ABC-1","fields":{"issuetype":{"name":"Epic"},"subtasks":[{"key":"ABC-2"}]}}',
+            '{"issues":[{"key":"ABC-3","fields":{"subtasks":[{"key":"ABC-4"}]}}],"isLast":true}',
+        ];
+
+        self::assertSame(['ABC-2', 'ABC-3', 'ABC-4'], $this->createService()->getSubtickets('ABC-1'));
+        self::assertSame(['GET', 'GET', 'POST'], array_column($this->restRequests, 'method'));
+        self::assertSame(['issue/ABC-1', 'issue/ABC-1', 'search/jql'], array_column($this->restRequests, 'url'));
+        $body = $this->restRequests[2]['options']['body'] ?? null;
+        self::assertIsString($body);
+        self::assertJsonStringEqualsJsonString('{"jql":"parent = ABC-1","fields":["key","subtasks"],"maxResults":100}', $body);
+    }
+
     public function testSearchTicketUsesCloudJqlEndpoint(): void
     {
         $this->givenStoredTokens('access-1', 'refresh-1', '+1 hour');
