@@ -138,7 +138,7 @@ rejected and MCP limited to local host names. See
 | `HTTP_PORT` | `8765` | Published web port |
 | `DB_ROOT_PASSWORD`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | see `.env.example` | Passed to the `db` container; must match `DATABASE_URL` |
 | `TRUSTED_PROXY_LIST` | empty | JSON array of proxy IPs/CIDRs to trust (`X-Forwarded-*`) |
-| `TRUSTED_PROXY_ALL` | empty | Non-empty = trust the direct peer (use only behind a controlled proxy) |
+| `TRUSTED_PROXY_ALL` | empty | Set to `1`, `true`, `yes` or `on` to trust the direct peer (use only behind a controlled proxy) |
 | `AUTO_MIGRATE` | `1` | Set `0` to skip automatic migrations on container start |
 
 ## Database

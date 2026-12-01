@@ -231,7 +231,7 @@ Read by [compose.yml](../compose.yml) (template: [.env.example](../.env.example)
 | `E2E_DB_ROOT_PASSWORD`, `E2E_DB_USER`, `E2E_DB_PASSWORD`, `E2E_DB_NAME` | `global123` / `timetracker` / `timetracker` / `timetracker` | E2E database (`db-e2e`) credentials |
 | `LDAP_ADMIN_PASSWORD` | `admin123` | Dev LDAP directory admin password |
 | `LDAP_READONLY_USER_USERNAME` / `LDAP_READONLY_USER_PASSWORD` | `readuser` / `readuser` | Dev LDAP read-only bind user |
-| `TRUSTED_PROXY_ALL` | empty | If truthy, trust `X-Forwarded-*` headers from the direct remote address ([public/index.php](../public/index.php)) |
+| `TRUSTED_PROXY_ALL` | empty | Set to `1`, `true`, `yes` or `on` to trust `X-Forwarded-*` headers from the direct peer ([public/index.php](../public/index.php)) |
 | `TRUSTED_PROXY_LIST` | empty | JSON array of trusted proxy IPs/ranges, e.g. `["10.0.0.0/8"]` ([public/index.php](../public/index.php)) |
 | `COVERAGE_ENABLED` / `XDEBUG_MODE` | `0` / `off` | E2E backend coverage collection (see [testing.md](testing.md)) |
 
