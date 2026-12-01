@@ -21,6 +21,8 @@ use SensitiveParameter;
  */
 #[ORM\Entity(repositoryClass: TicketSystemRepository::class)]
 #[ORM\Table(name: 'ticket_systems')]
+#[ORM\UniqueConstraint(name: 'name', columns: ['name'])]
+#[ORM\Index(name: 'fk_ts_sync_activity', columns: ['sync_default_activity_id'])]
 class TicketSystem extends Base
 {
     /**
@@ -34,7 +36,7 @@ class TicketSystem extends Base
     /**
      * @var string $name
      */
-    #[ORM\Column(type: 'string', length: 31, unique: true)]
+    #[ORM\Column(type: 'string', length: 31)]
     protected $name;
 
     /**
@@ -46,7 +48,7 @@ class TicketSystem extends Base
     /**
      * Stored as string to handle unknown/user-entered values gracefully.
      */
-    #[ORM\Column(type: 'string', length: 31)]
+    #[ORM\Column(type: 'string', length: 15)]
     protected string $type = 'JIRA';
 
     /**
@@ -73,13 +75,13 @@ class TicketSystem extends Base
     #[ORM\Column(type: 'string', length: 63)]
     protected $password;
 
-    #[ORM\Column(name: 'public_key', type: 'text')]
+    #[ORM\Column(name: 'public_key', type: 'text', length: 65535)]
     protected string $publicKey = '';
 
-    #[ORM\Column(name: 'private_key', type: 'text')]
+    #[ORM\Column(name: 'private_key', type: 'text', length: 65535)]
     protected string $privateKey = '';
 
-    #[ORM\Column(name: 'oauth_consumer_key', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'oauth_consumer_key', type: 'string', length: 100, nullable: true)]
     protected ?string $oauthConsumerKey = null;
 
     #[ORM\Column(name: 'oauth_consumer_secret', type: 'string', length: 4000, nullable: true)]
