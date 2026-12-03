@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Copyright (c) 2026 Netresearch DTT GmbH
+# Copyright (c) 2026 Lufox Digital GmbH
 # SPDX-License-Identifier: AGPL-3.0-only
 
 # Does sql/full.sql describe the schema its own doctrine_migration_versions seed

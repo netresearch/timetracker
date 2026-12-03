@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -10,7 +10,7 @@ import { axe } from 'vitest-axe'
 import type { JiraAuthorizationNotice as Notice } from '../api/queries'
 import { JiraAuthorizationNotice, jiraNoticeAnnouncement, mergeJiraNotices } from './JiraAuthorizationNotice'
 
-const notice: Notice = { ticketSystemId: 3, ticketSystemName: 'Netresearch Jira', url: '/jira/connect/3' }
+const notice: Notice = { ticketSystemId: 3, ticketSystemName: 'Lufox Jira', url: '/jira/connect/3' }
 
 afterEach(() => cleanup())
 
@@ -18,8 +18,8 @@ describe('JiraAuthorizationNotice (#911)', () => {
   it('shows the refusal and links to the connect route', () => {
     const { container } = render(() => <JiraAuthorizationNotice notices={[notice]} onDismiss={() => {}} />)
 
-    expect(container.textContent).toContain('did not reach Netresearch Jira')
-    const link = screen.getByRole('link', { name: 'Authorize TimeTracker in Netresearch Jira' })
+    expect(container.textContent).toContain('did not reach Lufox Jira')
+    const link = screen.getByRole('link', { name: 'Authorize TimeTracker in Lufox Jira' })
     expect(link.getAttribute('href')).toBe('/jira/connect/3')
   })
 
@@ -58,7 +58,7 @@ describe('jiraNoticeAnnouncement', () => {
 
     expect(jiraNoticeAnnouncement([])).toBe('')
     const text = jiraNoticeAnnouncement([notice, other])
-    expect(text).toContain('did not reach Netresearch Jira')
+    expect(text).toContain('did not reach Lufox Jira')
     expect(text).toContain('did not reach Customer Jira')
   })
 })

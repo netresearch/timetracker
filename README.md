@@ -1,4 +1,4 @@
-# Netresearch TimeTracker
+# Lufox TimeTracker
 
 [![PHP Version](https://img.shields.io/badge/php-8.6-blue.svg)](https://www.php.net)
 [![Symfony](https://img.shields.io/badge/symfony-8-green.svg)](https://symfony.com)
@@ -42,7 +42,7 @@
 
 TimeTracker is a self-hosted web application for project- and customer-based
 time tracking, built and used in production by
-[Netresearch](https://www.netresearch.de). Employees log their work in a
+[Lufox](https://www.lufox.de/). Employees log their work in a
 fast, keyboard-friendly grid; project leads export monthly statements for
 controlling and invoicing; worklogs are mirrored to Jira automatically.
 
@@ -301,5 +301,5 @@ This project is licensed under the **AGPL-3.0 License** - see [LICENSE](LICENSE)
 ---
 
 <p align="center">
-  <b>Built by <a href="https://www.netresearch.de">Netresearch</a></b>
+  <b>Built by <a href="https://www.lufox.de/">Lufox</a></b>
 </p>

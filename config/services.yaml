@@ -19,7 +19,7 @@ parameters:
     app_title: '%env(APP_TITLE)%'
     app_locale: '%env(APP_LOCALE)%'
     app_logo_url: '%env(default:app_logo_url_default:APP_LOGO_URL)%'
-    app_logo_url_default: '/images/logo-netresearch.svg'
+    app_logo_url_default: '/images/lufox_kopf_blau-favicon.svg'
     app_header_url: '%env(APP_HEADER_URL)%'
     # Optional instance stylesheet, loaded after the app's own CSS on the login
     # page and the app shell (overrides the --color-* tokens, for example).

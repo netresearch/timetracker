@@ -28,9 +28,9 @@ defaults in [.env](../.env):
 | `APP_DEBUG` | derived from `APP_ENV` | Debug mode |
 | `APP_SECRET` | change it | Symfony kernel secret |
 | `APP_ENCRYPTION_KEY` | falls back to `APP_SECRET` | Key for encrypting Jira OAuth tokens at rest (generate: `openssl rand -base64 32`) |
-| `APP_TITLE` | `Netresearch TimeTracker` | Title shown in the UI |
+| `APP_TITLE` | `Lufox TimeTracker` | Title shown in the UI |
 | `APP_LOCALE` | `en` | Default locale |
-| `APP_LOGO_URL` | `/images/logo-netresearch.svg` | Logo shown in the UI |
+| `APP_LOGO_URL` | `/images/lufox_kopf_blau-favicon.svg` | Logo shown in the UI |
 | `APP_HEADER_URL` | empty | Optional link target for the header/logo |
 | `APP_THEME_STYLESHEET_URL` | empty | Optional stylesheet loaded after the app's CSS on the login page and in the app, for an instance theme. It overrides the `--color-*` tokens in [frontend/src/styles/app.css](../frontend/src/styles/app.css), e.g. `--color-accent`. Must be same-origin (CSP `style-src 'self'`). See [Variables compose.yml does not forward](#variables-composeyml-does-not-forward) |
 | `APP_SHOW_BILLABLE_FIELD_IN_EXPORT` | `false` | Include the billable column in exports |

@@ -1,4 +1,4 @@
-# Netresearch TimeTracker — Makefile helpers
+# Lufox TimeTracker — Makefile helpers
 
 # Default profile for development  
 COMPOSE_PROFILES ?= dev
@@ -7,7 +7,7 @@ export COMPOSE_PROFILES
 .PHONY: help up down restart build bake bake-dev bake-tools bake-e2e bake-all logs sh install composer-install composer-update npm-install npm-build npm-dev npm-watch test test-unit test-integration test-controller test-api-functional test-api test-quick e2e e2e-up e2e-down e2e-run e2e-install coverage stan phpat cs-check cs-fix check-all fix-all db-migrate cache-clear swagger twig-lint prepare-test-sql reset-test-db tools-up tools-down validate-stack rector rector-fix audit
 
 help:
-	@echo "Netresearch TimeTracker — common commands"
+	@echo "Lufox TimeTracker — common commands"
 	@echo ""
 	@echo "Environment profiles:"
 	@echo "  COMPOSE_PROFILES=dev      # development (default)"

@@ -8,7 +8,7 @@ This file names the people responsible for netresearch/timetracker. It is the hu
 |------------------|----------------------------------------------|-------------------------------------------------------------|
 | Sebastian Mendel | [@CybotTM](https://github.com/CybotTM)       | Lead maintainer: releases, security response, architecture   |
 
-The project is developed at [Netresearch DTT GmbH](https://www.netresearch.de/). Repository administration (settings, branch protection, secrets) rests with the GitHub organisation owners of [netresearch](https://github.com/netresearch).
+The project is developed at [Lufox Digital GmbH](https://www.lufox.de/). Repository administration (settings, branch protection, secrets) rests with the GitHub organisation owners of [netresearch](https://github.com/netresearch).
 
 ## What a maintainer does
 

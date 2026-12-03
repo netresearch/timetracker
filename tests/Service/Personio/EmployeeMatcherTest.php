@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox Digital GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -31,7 +31,7 @@ final class EmployeeMatcherTest extends TestCase
     {
         $matches = $this->matcher->match(
             [$this->user(7, 'sebastian.mendel')],
-            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de')],
+            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de')],
         );
 
         self::assertCount(1, $matches);
@@ -56,7 +56,7 @@ final class EmployeeMatcherTest extends TestCase
     {
         $matches = $this->matcher->match(
             [$this->user(7, 'sebastian.mendel')],
-            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de')],
+            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de')],
         );
 
         self::assertSame('email', $matches[0]->source);
@@ -66,7 +66,7 @@ final class EmployeeMatcherTest extends TestCase
     {
         $matches = $this->matcher->match(
             [$this->user(7, 'sebastian.mendel')],
-            [$this->person('100', 'Alice', 'Adams', 'alice.adams@netresearch.de')],
+            [$this->person('100', 'Alice', 'Adams', 'alice.adams@example.com')],
         );
 
         self::assertSame([], $matches);
@@ -78,7 +78,7 @@ final class EmployeeMatcherTest extends TestCase
         $matches = $this->matcher->match(
             [$this->user(7, 'sebastian.mendel')],
             [
-                $this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de'),
+                $this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de'),
                 $this->person('200', 'Sebastian', 'Mendel', null),
             ],
         );
@@ -90,7 +90,7 @@ final class EmployeeMatcherTest extends TestCase
     {
         $matches = $this->matcher->match(
             [$this->user(7, 'Sebastian.Mendel')],
-            [$this->person('100', 'Sebastian', 'Mendel', 'Sebastian.Mendel@Netresearch.de')],
+            [$this->person('100', 'Sebastian', 'Mendel', 'Sebastian.Mendel@Lufox.de')],
         );
 
         self::assertCount(1, $matches);
@@ -100,7 +100,7 @@ final class EmployeeMatcherTest extends TestCase
     {
         $matches = $this->matcher->match(
             [$this->user(7, '')],
-            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de')],
+            [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de')],
         );
 
         self::assertSame([], $matches);

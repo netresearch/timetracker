@@ -1,6 +1,6 @@
 # Deployment Guide
 
-How to run the Netresearch TimeTracker in production using the published
+How to run the Lufox TimeTracker in production using the published
 container image and the repository's Docker Compose setup.
 
 Everything in this guide is derived from the files it links to — primarily
