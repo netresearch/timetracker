@@ -1242,11 +1242,16 @@ main:has(.tracking) {
   color: inherit;
   font-weight: 600;
 }
-.jira-auth-notice a,
-.legacy-passkey-notice a {
+.jira-auth-notice a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* An inline link inside the sentence: underlined so it is identifiable without
+   colour, and exempt from the 44px target size as inline text (WCAG 2.5.8). */
+.legacy-passkey-notice p a {
+  text-decoration: underline;
 }
 
 /* ---- Settings: Security section ---- */
