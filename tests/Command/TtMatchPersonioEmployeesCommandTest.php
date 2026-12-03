@@ -70,7 +70,7 @@ final class TtMatchPersonioEmployeesCommandTest extends TestCase
     public function testPreviewListsProposalsWithoutWriting(): void
     {
         $user = $this->user(7, 'sebastian.mendel');
-        $tester = $this->tester([$user], [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de')]);
+        $tester = $this->tester([$user], [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de')]);
 
         $this->entityManager->expects(self::never())->method('flush');
 
@@ -85,7 +85,7 @@ final class TtMatchPersonioEmployeesCommandTest extends TestCase
     public function testApplyWritesEmployeeId(): void
     {
         $user = $this->user(7, 'sebastian.mendel');
-        $tester = $this->tester([$user], [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@netresearch.de')]);
+        $tester = $this->tester([$user], [$this->person('100', 'Sebastian', 'Mendel', 'sebastian.mendel@lufox.de')]);
 
         $this->entityManager->expects(self::once())->method('flush');
 
@@ -120,7 +120,7 @@ final class TtMatchPersonioEmployeesCommandTest extends TestCase
     {
         $tester = $this->tester(
             [$this->user(7, 'sebastian.mendel')],
-            [$this->person('100', 'Alice', 'Adams', 'alice.adams@netresearch.de')],
+            [$this->person('100', 'Alice', 'Adams', 'alice.adams@example.com')],
         );
 
         $exitCode = $tester->execute([]);

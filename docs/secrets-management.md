@@ -15,7 +15,7 @@ Scope: everything that grants access to something. Credentials, API tokens, sign
 | CI secrets used by workflows | GitHub Actions secrets, on the repository or on the `netresearch` organisation | GitHub Actions at run time; organisation owners and repository admins may set but not read them back |
 | Container registry publishing | `GITHUB_TOKEN`, minted per workflow run | Only the job it is issued to |
 | Image signing | Keyless, OIDC-issued short-lived certificates (Sigstore/Fulcio) | Nobody — there is no long-lived signing key to steal |
-| Deployment credentials (LDAP bind, database, Jira, Personio) | The operator's own secret store; at Netresearch, HashiCorp Vault | The operations team of that deployment |
+| Deployment credentials (LDAP bind, database, Jira, Personio) | The operator's own secret store; at Lufox, HashiCorp Vault | The operations team of that deployment |
 | Jira OAuth tokens of application users | Encrypted at rest in the application database with AES-256-GCM (`TokenEncryptionService`), key from `JIRA_TOKEN_ENCRYPTION_KEY`, falling back to `APP_SECRET` | The running application |
 | Local development values | `.env.local`, git-ignored; never `.env` | The developer on their own machine |
 

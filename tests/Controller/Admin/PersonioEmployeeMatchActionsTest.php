@@ -49,7 +49,7 @@ final class PersonioEmployeeMatchActionsTest extends AbstractWebTestCase
     {
         $this->seedActiveConfig();
         $this->stubPersons([
-            ['id' => '900', 'first_name' => 'Dev', 'last_name' => 'Eloper', 'email' => 'developer@netresearch.de'],
+            ['id' => '900', 'first_name' => 'Dev', 'last_name' => 'Eloper', 'email' => 'developer@example.com'],
         ]);
 
         $this->client->request(Request::METHOD_GET, '/personio/employee-matches', [], [], ['HTTP_ACCEPT' => 'application/json']);

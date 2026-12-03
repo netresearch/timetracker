@@ -11,7 +11,7 @@ mcp:
         # service (mcp.server.timetracker.controller) and the session directory
         # (%kernel.cache_dir%/mcp-sessions/timetracker).
         timetracker:
-            name: 'Netresearch TimeTracker'
+            name: 'Lufox TimeTracker'
             version: '1.0.0'
             description: 'Log and query time entries in TimeTracker. Authenticate with a scoped personal access token (Bearer tt_pat_…) created under Settings.'
             # Sent once in the initialize answer; clients such as Claude Code add it to

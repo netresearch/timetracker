@@ -19,8 +19,8 @@ services:
       # the env(default:secret:...) fallback to APP_SECRET in services.yaml
       - APP_ENCRYPTION_KEY
       - APP_LOCALE=${APP_LOCALE:-en}
-      - APP_TITLE=${APP_TITLE:-Netresearch TimeTracker}
-      - APP_LOGO_URL=${APP_LOGO_URL:-/images/logo-netresearch.svg}
+      - APP_TITLE=${APP_TITLE:-Lufox TimeTracker}
+      - APP_LOGO_URL=${APP_LOGO_URL:-/images/lufox_kopf_blau-favicon.svg}
       - APP_HEADER_URL=${APP_HEADER_URL:-}
       - APP_SHOW_BILLABLE_FIELD_IN_EXPORT=${APP_SHOW_BILLABLE_FIELD_IN_EXPORT:-false}
       - SENTRY_DSN=${SENTRY_DSN:-}

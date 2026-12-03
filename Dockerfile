@@ -1,5 +1,5 @@
 # check=skip=InvalidDefaultArgInFrom
-# Netresearch TimeTracker - Dockerfile
+# Lufox TimeTracker - Dockerfile
 #
 # Build logic only - all versions defined in docker-bake.hcl (single source
 # of truth — hence the deliberately default-less ARGs and the lint skip above).

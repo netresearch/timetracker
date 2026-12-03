@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -330,7 +330,7 @@ final class ImportWorklogsServiceTest extends TestCase
         $ticketSystem = $this->ticketSystemWithAutoImport();
         $this->stubRemote(['SRVMO-1'], ['SRVMO-1' => [$this->worklog()]]);
         $this->api->method('getProjectInfo')->willReturn(['id' => 20350, 'name' => 'Server Monitoring', 'categoryName' => 'NR: IT']);
-        $this->stubConfidentTempo(20350, 'Netresearch', 'NR');
+        $this->stubConfidentTempo(20350, 'Lufox', 'NR');
         $this->customerRepository->method('findOneByTempoCustomerKey')->willReturn(null);
         $this->customerRepository->method('findOneByName')->willReturn(null);
         $this->projectResolver->method('resolve')->willReturn(new ProjectResolution(null, 'no project for prefix SRVMO on this ticket system'));
@@ -353,7 +353,7 @@ final class ImportWorklogsServiceTest extends TestCase
 
         $customers = array_values(array_filter($this->persisted, static fn (object $o): bool => $o instanceof Customer));
         self::assertCount(1, $customers);
-        self::assertSame('Netresearch', $customers[0]->getName());
+        self::assertSame('Lufox', $customers[0]->getName());
         self::assertSame('NR', $customers[0]->getTempoCustomerKey());
         self::assertSame($customers[0], $projects[0]->getCustomer());
 
@@ -374,8 +374,8 @@ final class ImportWorklogsServiceTest extends TestCase
         $this->api->method('getProjectInfo')->willReturn(['id' => 10212, 'name' => 'NR Frontend', 'categoryName' => 'NR: IT']);
         // Two distinct customers, no single default link -> ambiguous -> park.
         $accounts = [
-            (object) ['id' => 1, 'key' => 'A1', 'name' => 'Acc 1', 'customer' => (object) ['id' => 10, 'key' => 'NR', 'name' => 'Netresearch']],
-            (object) ['id' => 2, 'key' => 'A2', 'name' => 'Acc 2', 'customer' => (object) ['id' => 20, 'key' => 'NRSO', 'name' => 'Netresearch Solutions']],
+            (object) ['id' => 1, 'key' => 'A1', 'name' => 'Acc 1', 'customer' => (object) ['id' => 10, 'key' => 'NR', 'name' => 'Lufox']],
+            (object) ['id' => 2, 'key' => 'A2', 'name' => 'Acc 2', 'customer' => (object) ['id' => 20, 'key' => 'NRSO', 'name' => 'Lufox Solutions']],
         ];
         $this->api->method('getFromTenant')->willReturnCallback(
             static fn (string $path): array => str_contains($path, '/account/project/10212') ? $accounts : [],
@@ -423,7 +423,7 @@ final class ImportWorklogsServiceTest extends TestCase
             ['SRVMO-1' => [$this->worklog(5001)], 'SRVMO-2' => [$this->worklog(5002)]],
         );
         $this->api->expects(self::once())->method('getProjectInfo')->willReturn(['id' => 20350, 'name' => 'Server Monitoring', 'categoryName' => null]);
-        $this->stubConfidentTempo(20350, 'Netresearch', 'NR');
+        $this->stubConfidentTempo(20350, 'Lufox', 'NR');
         $this->customerRepository->method('findOneByTempoCustomerKey')->willReturn(null);
         $this->customerRepository->method('findOneByName')->willReturn(null);
         $this->projectResolver->method('resolve')->willReturn(new ProjectResolution(null, 'no project for prefix SRVMO on this ticket system'));

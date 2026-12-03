@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -878,7 +878,7 @@ describe('Tracking (Worklog grid)', () => {
         id: 1, date: '2026-06-16', start: '09:00', end: '10:30', user: 1,
         customer: 1, project: 4, activity: 5, duration: '1:30', durationMinutes: 90, class: 0, ticket: 'XYZ-9',
       },
-      jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Netresearch Jira', url: '/jira/connect/3' }],
+      jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Lufox Jira', url: '/jira/connect/3' }],
     })
     const { getByRole, findByRole, container, unmount } = renderTracking()
     await waitFor(() => expect(getByRole('gridcell', { name: 'ABC-1' })).toBeInTheDocument())
@@ -887,7 +887,7 @@ describe('Tracking (Worklog grid)', () => {
     fireEvent.input(editor, { target: { value: 'xyz-9' } })
     fireEvent.keyDown(editor, { key: 'Enter' })
 
-    const link = await findByRole('link', { name: 'Authorize TimeTracker in Netresearch Jira' })
+    const link = await findByRole('link', { name: 'Authorize TimeTracker in Lufox Jira' })
     expect(link.getAttribute('href')).toBe('/jira/connect/3')
 
     // One message through the page's single polite live region, which stays
@@ -895,7 +895,7 @@ describe('Tracking (Worklog grid)', () => {
     // region competing with "Entry saved" may be dropped.
     const liveRegions = container.querySelectorAll('[role="status"], [aria-live]')
     expect(liveRegions).toHaveLength(1)
-    await waitFor(() => expect(liveRegions[0]?.textContent).toContain('did not reach Netresearch Jira'))
+    await waitFor(() => expect(liveRegions[0]?.textContent).toContain('did not reach Lufox Jira'))
 
     // Dismissing hands focus to the grid, not to <body>.
     const dismiss = getByRole('button', { name: 'Dismiss' })
@@ -912,7 +912,7 @@ describe('Tracking (Worklog grid)', () => {
     mockApi()
     postJson.mockResolvedValue({
       result: { ...DEFAULT_ENTRY, date: '2026-06-16', end: '12:00' },
-      jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Netresearch Jira', url: '/jira/connect/3' }],
+      jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Lufox Jira', url: '/jira/connect/3' }],
     })
     const { getByRole, container, unmount } = renderTracking()
     await waitFor(() => expect(getByRole('gridcell', { name: 'ABC-1' })).toBeInTheDocument())
@@ -921,7 +921,7 @@ describe('Tracking (Worklog grid)', () => {
 
     const liveRegion = container.querySelector('[role="status"]')
     await waitFor(() => expect(liveRegion?.textContent).toBe(
-      'End time set to now. Entry saved, but its worklog did not reach Netresearch Jira: TimeTracker is not authorized in Jira for your account.',
+      'End time set to now. Entry saved, but its worklog did not reach Lufox Jira: TimeTracker is not authorized in Jira for your account.',
     ))
 
     unmount()
@@ -932,7 +932,7 @@ describe('Tracking (Worklog grid)', () => {
     mockApiWith([{ entry: DEFAULT_ENTRY }, { entry: second }])
     // Row 1's save is refused by Jira, row 2's is not.
     postJson.mockImplementation((path: string, payload: Record<string, unknown>) => Promise.resolve(payload.id === 1
-      ? { result: { ...DEFAULT_ENTRY, date: '2026-06-16', ticket: 'XYZ-9' }, jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Netresearch Jira', url: '/jira/connect/3' }] }
+      ? { result: { ...DEFAULT_ENTRY, date: '2026-06-16', ticket: 'XYZ-9' }, jiraAuthorization: [{ ticketSystemId: 3, ticketSystemName: 'Lufox Jira', url: '/jira/connect/3' }] }
       : { result: { ...second, date: '2026-06-16', ticket: 'XYZ-8' } }))
     const { getByRole, container, unmount } = renderTracking()
     await waitFor(() => expect(getByRole('gridcell', { name: 'DEF-2' })).toBeInTheDocument())
@@ -993,7 +993,7 @@ describe('Tracking (Worklog grid)', () => {
 
     expect(announced().sort()).toEqual([
       'Entry saved',
-      'Entry saved, but its worklog did not reach Netresearch Jira: TimeTracker is not authorized in Jira for your account.',
+      'Entry saved, but its worklog did not reach Lufox Jira: TimeTracker is not authorized in Jira for your account.',
     ])
 
     unmount()

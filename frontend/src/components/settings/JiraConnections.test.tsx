@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -24,7 +24,7 @@ const { JiraConnections } = await import('./JiraConnections')
 function connection(overrides: Partial<JiraConnection> = {}): JiraConnection {
   return {
     ticket_system_id: 3,
-    ticket_system_name: 'Netresearch Jira',
+    ticket_system_name: 'Lufox Jira',
     connected: false,
     connect_url: '/jira/connect/3',
     ...overrides,

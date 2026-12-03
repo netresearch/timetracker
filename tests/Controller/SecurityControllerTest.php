@@ -131,7 +131,7 @@ final class SecurityControllerTest extends AbstractWebTestCase
             self::assertStringContainsString('<title>Acme Hours</title>', $content);
             self::assertStringContainsString('<h1 class="login-title">Acme Hours</h1>', $content);
             self::assertStringContainsString('"appTitle":"Acme Hours"', $content);
-            self::assertStringNotContainsString('Netresearch TimeTracker', $content);
+            self::assertStringNotContainsString('Lufox TimeTracker', $content);
         } finally {
             if (null === $previousServer) {
                 unset($_SERVER['APP_TITLE']);

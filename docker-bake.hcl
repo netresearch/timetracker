@@ -1,4 +1,4 @@
-# Netresearch TimeTracker - Docker Bake Configuration
+# Lufox TimeTracker - Docker Bake Configuration
 #
 # Single source of truth for all build configuration.
 # Similar to package.json for JavaScript - versions and build config here.
@@ -140,9 +140,9 @@ target "app" {
     APP_BUILD_DATE     = BUILD_DATE
   }
   labels = {
-    "org.opencontainers.image.title"       = "Netresearch TimeTracker"
+    "org.opencontainers.image.title"       = "Lufox TimeTracker"
     "org.opencontainers.image.description" = "Time tracking application"
-    "org.opencontainers.image.vendor"      = "Netresearch DTT GmbH"
+    "org.opencontainers.image.vendor"      = "Lufox Digital GmbH"
     "org.opencontainers.image.source"      = "https://github.com/netresearch/timetracker"
     "org.opencontainers.image.licenses"    = "AGPL-3.0"
   }

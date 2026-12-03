@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -110,13 +110,13 @@ final class ProjectImportProposalServiceTest extends TestCase
 
     public function testSingleTempoCustomerResolvesToTempo(): void
     {
-        // SRVMO(id 20350): 1 account -> customer Netresearch[NR]
+        // SRVMO(id 20350): 1 account -> customer Lufox[NR]
         $service = $this->service(
             ['SRVMO' => ['id' => 20350, 'name' => 'Service Monitoring', 'categoryName' => 'NR: IT Services']],
             [
                 '/rest/tempo-accounts/1/account/project/20350' => self::decode(
                     '[{"id":100,"key":"NRIT","name":"NR IT","status":"OPEN",'
-                    . '"customer":{"id":9,"key":"NR","name":"Netresearch"}}]',
+                    . '"customer":{"id":9,"key":"NR","name":"Lufox"}}]',
                 ),
             ],
         );
@@ -124,7 +124,7 @@ final class ProjectImportProposalServiceTest extends TestCase
         $proposal = $this->propose($service, 'SRVMO')[0];
 
         self::assertSame(ProjectImportProposal::SOURCE_TEMPO, $proposal->derivationSource);
-        self::assertSame('Netresearch', $proposal->derivedCustomerName);
+        self::assertSame('Lufox', $proposal->derivedCustomerName);
         self::assertSame('NR', $proposal->derivedCustomerKey);
         self::assertSame(20350, $proposal->projectId);
         self::assertSame('Service Monitoring', $proposal->projectName);
@@ -134,12 +134,12 @@ final class ProjectImportProposalServiceTest extends TestCase
 
     public function testSecondSingleCustomerProjectAlsoResolvesToTempo(): void
     {
-        // SRVACME(id 17250): 1 account -> Netresearch[NR]
+        // SRVACME(id 17250): 1 account -> Lufox[NR]
         $service = $this->service(
             ['SRVACME' => ['id' => 17250, 'name' => 'ACME Service', 'categoryName' => 'NR: IT Services']],
             [
                 '/rest/tempo-accounts/1/account/project/17250' => self::decode(
-                    '[{"id":100,"key":"NRIT","name":"NR IT","customer":{"id":9,"key":"NR","name":"Netresearch"}}]',
+                    '[{"id":100,"key":"NRIT","name":"NR IT","customer":{"id":9,"key":"NR","name":"Lufox"}}]',
                 ),
             ],
         );
@@ -172,10 +172,10 @@ final class ProjectImportProposalServiceTest extends TestCase
             ['NRFE' => ['id' => 10212, 'name' => 'Frontend', 'categoryName' => 'NR: IT']],
             [
                 '/rest/tempo-accounts/1/account/project/10212' => self::decode(
-                    '[{"id":100,"key":"A","name":"A","customer":{"id":9,"key":"NR","name":"Netresearch"}},'
-                    . '{"id":101,"key":"B","name":"B","customer":{"id":9,"key":"NR","name":"Netresearch"}},'
-                    . '{"id":102,"key":"C","name":"C","customer":{"id":12,"key":"NRSO","name":"Netresearch Solutions"}},'
-                    . '{"id":103,"key":"D","name":"D","customer":{"id":12,"key":"NRSO","name":"Netresearch Solutions"}}]',
+                    '[{"id":100,"key":"A","name":"A","customer":{"id":9,"key":"NR","name":"Lufox"}},'
+                    . '{"id":101,"key":"B","name":"B","customer":{"id":9,"key":"NR","name":"Lufox"}},'
+                    . '{"id":102,"key":"C","name":"C","customer":{"id":12,"key":"NRSO","name":"Lufox Solutions"}},'
+                    . '{"id":103,"key":"D","name":"D","customer":{"id":12,"key":"NRSO","name":"Lufox Solutions"}}]',
                 ),
                 '/rest/tempo-accounts/1/link/project/10212' => self::decode(
                     '[{"id":1,"accountId":100,"defaultAccount":false},'
@@ -189,7 +189,7 @@ final class ProjectImportProposalServiceTest extends TestCase
         self::assertSame(ProjectImportProposal::SOURCE_AMBIGUOUS, $proposal->derivationSource);
         self::assertNull($proposal->derivedCustomerName);
         self::assertNull($proposal->derivedCustomerKey);
-        self::assertSame(['Netresearch [NR]', 'Netresearch Solutions [NRSO]'], $proposal->candidateCustomers);
+        self::assertSame(['Lufox [NR]', 'Lufox Solutions [NRSO]'], $proposal->candidateCustomers);
     }
 
     public function testSeveralCustomersWithSingleDefaultResolvesToTempoDefault(): void
@@ -198,8 +198,8 @@ final class ProjectImportProposalServiceTest extends TestCase
             ['NRFE' => ['id' => 10212, 'name' => 'Frontend', 'categoryName' => 'NR: IT']],
             [
                 '/rest/tempo-accounts/1/account/project/10212' => self::decode(
-                    '[{"id":100,"key":"A","name":"A","customer":{"id":9,"key":"NR","name":"Netresearch"}},'
-                    . '{"id":102,"key":"C","name":"C","customer":{"id":12,"key":"NRSO","name":"Netresearch Solutions"}}]',
+                    '[{"id":100,"key":"A","name":"A","customer":{"id":9,"key":"NR","name":"Lufox"}},'
+                    . '{"id":102,"key":"C","name":"C","customer":{"id":12,"key":"NRSO","name":"Lufox Solutions"}}]',
                 ),
                 '/rest/tempo-accounts/1/link/project/10212' => self::decode(
                     '[{"id":1,"accountId":100,"defaultAccount":false},'
@@ -211,7 +211,7 @@ final class ProjectImportProposalServiceTest extends TestCase
         $proposal = $this->propose($service, 'NRFE')[0];
 
         self::assertSame(ProjectImportProposal::SOURCE_TEMPO_DEFAULT, $proposal->derivationSource);
-        self::assertSame('Netresearch Solutions', $proposal->derivedCustomerName);
+        self::assertSame('Lufox Solutions', $proposal->derivedCustomerName);
         self::assertSame('NRSO', $proposal->derivedCustomerKey);
     }
 
@@ -250,7 +250,7 @@ final class ProjectImportProposalServiceTest extends TestCase
             goodInfo: ['id' => 42, 'name' => 'Good', 'categoryName' => null],
             tenant: [
                 '/rest/tempo-accounts/1/account/project/42' => self::decode(
-                    '[{"id":100,"key":"NRIT","name":"NR IT","customer":{"id":9,"key":"NR","name":"Netresearch"}}]',
+                    '[{"id":100,"key":"NRIT","name":"NR IT","customer":{"id":9,"key":"NR","name":"Lufox"}}]',
                 ),
             ],
         );

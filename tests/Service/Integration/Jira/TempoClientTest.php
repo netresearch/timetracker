@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -83,7 +83,7 @@ final class TempoClientTest extends TestCase
         $client = $this->tempoClient([
             '/rest/tempo-accounts/1/account/project/20350' => self::decode(
                 '[{"id":100,"key":"NRIT","name":"NR IT","status":"OPEN",'
-                . '"customer":{"id":9,"key":"NR","name":"Netresearch"},'
+                . '"customer":{"id":9,"key":"NR","name":"Lufox"},'
                 . '"category":{"id":9,"key":"OPS","name":"Operations"}}]',
             ),
         ]);
@@ -96,7 +96,7 @@ final class TempoClientTest extends TestCase
         self::assertSame('Operations', $accounts[0]->categoryName);
         self::assertNotNull($accounts[0]->customer);
         self::assertSame('NR', $accounts[0]->customer->key);
-        self::assertSame('Netresearch', $accounts[0]->customer->name);
+        self::assertSame('Lufox', $accounts[0]->customer->name);
     }
 
     public function testAccountsForProjectToleratesAbsentCustomerAndCategory(): void

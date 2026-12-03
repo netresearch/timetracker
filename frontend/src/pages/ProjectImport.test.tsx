@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Netresearch DTT GmbH
+ * Copyright (c) 2026 Lufox DTT GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
@@ -21,7 +21,7 @@ const PROPOSALS: Proposal[] = [
     project_id: 20350,
     project_name: 'Server Monitoring',
     jira_id_prefix: 'SRVMO',
-    derived_customer_name: 'Netresearch',
+    derived_customer_name: 'Lufox',
     derived_customer_key: 'NR',
     derivation_source: 'tempo',
     candidate_customers: [],
@@ -34,7 +34,7 @@ const PROPOSALS: Proposal[] = [
     derived_customer_name: null,
     derived_customer_key: null,
     derivation_source: 'ambiguous',
-    candidate_customers: ['Netresearch [NR]', 'Netresearch Solutions [NRSO]'],
+    candidate_customers: ['Lufox [NR]', 'Lufox Solutions [NRSO]'],
   },
 ]
 
@@ -67,8 +67,8 @@ function mockRefs(): void {
     }
     if (path === '/getAllCustomers') {
       return Promise.resolve([
-        { customer: { id: 5, name: 'Netresearch', active: true } },
-        { customer: { id: 6, name: 'Netresearch Solutions', active: true } },
+        { customer: { id: 5, name: 'Lufox', active: true } },
+        { customer: { id: 6, name: 'Lufox Solutions', active: true } },
       ])
     }
 
@@ -104,7 +104,7 @@ describe('ProjectImport', () => {
     expect(screen.getByText('Tempo account')).toBeInTheDocument()
     expect(screen.getByText('Ambiguous')).toBeInTheDocument()
     // The ambiguous row surfaces its competing candidates as a hint.
-    expect(screen.getByText(/Netresearch Solutions \[NRSO\]/)).toBeInTheDocument()
+    expect(screen.getByText(/Lufox Solutions \[NRSO\]/)).toBeInTheDocument()
 
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -140,7 +140,7 @@ describe('ProjectImport', () => {
           project_id: 100,
           project_name: 'Server Monitoring',
           customer_id: 5,
-          customer_name: 'Netresearch',
+          customer_name: 'Lufox',
           ticket_system_id: 1,
           status: 'created',
         },
@@ -166,7 +166,7 @@ describe('ProjectImport', () => {
   })
 
   it('sends the stable Tempo key when the confirmed new customer is still the derived one', async () => {
-    // Customer list WITHOUT 'Netresearch' → the derived 'Netresearch' has no
+    // Customer list WITHOUT 'Lufox' → the derived 'Lufox' has no
     // existing match, so the row defaults to a NEW customer keeping the derived
     // name, and its stable Tempo key (NR) rides along (ADR-026 P2).
     getJson.mockImplementation((path: string) => {
@@ -174,7 +174,7 @@ describe('ProjectImport', () => {
         return Promise.resolve([{ ticketSystem: { id: 1, name: 'Jira Cloud', active: true } }])
       }
       if (path === '/getAllCustomers') {
-        return Promise.resolve([{ customer: { id: 6, name: 'Netresearch Solutions', active: true } }])
+        return Promise.resolve([{ customer: { id: 6, name: 'Lufox Solutions', active: true } }])
       }
 
       return Promise.resolve([])
@@ -194,7 +194,7 @@ describe('ProjectImport', () => {
         jira_key: 'SRVMO',
         project_name: 'Server Monitoring',
         ticket_system_id: 1,
-        customer_name: 'Netresearch',
+        customer_name: 'Lufox',
         customer_key: 'NR',
       },
     ])

@@ -24,7 +24,7 @@ import re
 import subprocess
 import sys
 
-COPYRIGHT = "Copyright (c) 2026 Netresearch DTT GmbH"
+COPYRIGHT = "Copyright (c) 2026 Lufox Digital GmbH"
 LICENSE = "SPDX-License-Identifier: AGPL-3.0-only"
 MARKER = "SPDX-License-Identifier"
 

@@ -71,20 +71,23 @@
   --color-border: light-dark(#dde5e8, #3c434b);
   --color-link: light-dark(#0a4f8f, #93c1f8);
   --color-focus: light-dark(#0a4f8f, #93c1f8);
-  --color-accent: light-dark(#00707f, #6fd0dd);
-  /* Darker accent for accent-coloured TEXT — #00707f is only ~4.4:1 on
-     surfaces; this hits the ≥7:1 (AAA) target for small text in light mode. */
-  --color-accent-text: light-dark(#00525c, #6fd0dd);
-  --color-accent-soft: light-dark(#e0f0f2, #0f3a40);
+  /* Lufox blue (Tailwind blue scale): 600 #2563eb is the brand accent. */
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  /* Darker accent for accent-coloured TEXT — #2563eb is only ~5.2:1 on
+     surfaces; blue-800 hits the ≥7:1 (AAA) target for small text in light
+     mode (8.7:1 on white, 7.2:1 on accent-soft), blue-300 in dark mode
+     (9.0:1 on the dark surface, 8.2:1 on accent-soft). */
+  --color-accent-text: light-dark(#1e40af, #93c5fd);
+  --color-accent-soft: light-dark(#dbeafe, #172554);
   /* Further accent shades for the page chrome (header.css). An instance
      theme stylesheet (APP_THEME_STYLESHEET_URL) overrides these tokens. */
-  --color-accent-strong: light-dark(#00889a, #6fd0dd);
-  --color-accent-fill: #00707f;
-  --color-accent-outline: #00889a;
-  --color-accent-hover: light-dark(rgba(0, 136, 154, 0.1), rgba(111, 208, 221, 0.15));
-  --color-accent-hover-subtle: light-dark(rgba(0, 136, 154, 0.1), rgba(111, 208, 221, 0.12));
-  --color-accent-active: light-dark(rgba(0, 136, 154, 0.12), rgba(111, 208, 221, 0.18));
-  --color-accent-badge-text: light-dark(var(--color-accent-text), #7fd4e0);
+  --color-accent-strong: light-dark(#1d4ed8, #93c5fd);
+  --color-accent-fill: #2563eb;
+  --color-accent-outline: #1d4ed8;
+  --color-accent-hover: light-dark(rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.15));
+  --color-accent-hover-subtle: light-dark(rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.12));
+  --color-accent-active: light-dark(rgba(37, 99, 235, 0.12), rgba(96, 165, 250, 0.18));
+  --color-accent-badge-text: var(--color-accent-text);
 
   --color-success-bg: light-dark(#e0f0e0, #20351f);
   --color-success-text: light-dark(#114416, #c6e8c4);
@@ -96,12 +99,12 @@
   --color-danger: light-dark(#e5484d, #f0696e);
 
   /* Worklog row-class border colours — shared by the row borders and the legend. */
-  --color-class-daybreak: #00889a;
+  --color-class-daybreak: light-dark(#2563eb, #60a5fa);
   --color-class-pause: #9aa0a6;
   --color-class-overlap: var(--color-danger);
 
   /* Future worklog entries (day after today): a cool tint on the row plus a
-     labeled divider band, distinct from the teal day-break cue. */
+     labeled divider band, distinct from the solid blue day-break cue. */
   --color-future-tint: light-dark(#eef4fb, #182430);
   --color-future-band-bg: light-dark(#dceaf6, #14202b);
   --color-future-band-text: light-dark(#245377, #8fbde2);
@@ -109,7 +112,7 @@
 
   /* Sidebar worktime IST-vs-SOLL status — reuse the success/warning text tokens
      (AAA-contrast) so "at/over target" vs "under target" stays distinct from the
-     teal accent and matches the rest of the palette. */
+     blue accent and matches the rest of the palette. */
   --wt-ok: var(--color-success-text);
   --wt-under: var(--color-warning-text);
 
@@ -662,10 +665,9 @@ main:has(.tracking) {
 
 .entry-badge.is-agent {
   background: var(--color-accent-soft);
-  /* Badge-scoped text colour: the app-wide --color-accent-text clears WCAG AA
-     but the badge holds itself to 7:1 (AAA). On the dark accent-soft ground
-     (#0f3a40) the token's #6fd0dd is 6.91:1 — a shade lighter (#7fd4e0) is
-     7.29:1. Light theme's accent-text already passes 7:1, so it stays. */
+  /* Badge-scoped text colour: the badge holds itself to 7:1 (AAA). The
+     accent-text token already clears it on accent-soft in both themes
+     (7.2:1 light, 8.2:1 dark), so the badge token points at it. */
   color: var(--color-accent-badge-text);
 }
 
@@ -2611,7 +2613,7 @@ kbd {
 }
 
 .ticket-link {
-  color: var(--color-accent, #00889a);
+  color: var(--color-accent, #2563eb);
 }
 
 .tracking-summary {
@@ -4690,7 +4692,7 @@ main:has(.admin-crud),
   :root[data-nav-layout='side'] .main-nav-link.is-active,
   :root[data-nav-layout='side'] .main-nav-link[aria-current='page'] {
     border-bottom-color: transparent;
-    border-left-color: var(--color-accent, #00707f);
+    border-left-color: var(--color-accent, #2563eb);
     background: var(--color-accent-soft);
     color: var(--color-accent);
   }

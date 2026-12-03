@@ -25,7 +25,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class WellKnownController extends AbstractController
 {
-    private const string SECURITY_CONTACT = 'mailto:security@netresearch.de';
+    private const string SECURITY_CONTACT = 'mailto:security@lufox.de';
 
     public function __construct(private readonly ClockInterface $clock)
     {
@@ -103,7 +103,7 @@ final class WellKnownController extends AbstractController
         $base = $request->getSchemeAndHttpHost();
 
         return new JsonResponse([
-            'name' => 'Netresearch TimeTracker',
+            'name' => 'Lufox TimeTracker',
             'description' => 'Log and query time entries. Authenticate with a scoped personal access token (Bearer tt_pat_…) created under Settings.',
             'version' => '1.0.0',
             'remotes' => [
@@ -123,7 +123,7 @@ final class WellKnownController extends AbstractController
         $body = <<<MD
             # TimeTracker
 
-            > Netresearch TimeTracker: a time-tracking web application with Jira and LDAP
+            > Lufox TimeTracker: a time-tracking web application with Jira and LDAP
             > integration and XLSX export. Access requires authentication; most functionality
             > is available only to a logged-in user, so an agent needs valid credentials.
 
