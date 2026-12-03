@@ -73,7 +73,7 @@ Compose has no value for it.
 | `WEBAUTHN_RP_ID` | `localhost` | Relying party ID: a domain without scheme and port. New passkeys are registered for it. Every passkey is bound to the RP ID it was registered for, so changing this value makes the registered passkeys unusable unless the old value goes into `WEBAUTHN_LEGACY_RP_ID` |
 | `WEBAUTHN_ALLOWED_ORIGINS` | `http://localhost` | Comma-separated list of the full origins (scheme, host and, if not the default, port; no path) a passkey may be registered or used on. Whitespace around entries and empty entries are ignored. Subdomains and wildcards are not matched; an empty list rejects every passkey |
 | `WEBAUTHN_LEGACY_RP_ID` | empty | RP ID of passkeys registered before a move to a new host name. They keep signing in, and a sign-in with one shows a notice asking for a new passkey. Empty, or equal to `WEBAUTHN_RP_ID`, turns this off. See [Moving passkeys to a new RP ID](#moving-passkeys-to-a-new-rp-id) |
-| `WEBAUTHN_LEGACY_RP_ID_DEADLINE` | empty | Last day the old passkeys work, as `YYYY-MM-DD`; the notice names it. From the next day (PHP's default timezone, `date.timezone`, UTC unless set) `WEBAUTHN_LEGACY_RP_ID` is off: the second button is gone and old passkeys are refused. Empty or malformed: the notice names no date and old passkeys keep working |
+| `WEBAUTHN_LEGACY_RP_ID_DEADLINE` | empty | Last day the old passkeys work, as `YYYY-MM-DD`; the notice names it. From the next day (PHP's default timezone, `date.timezone`, UTC unless set) `WEBAUTHN_LEGACY_RP_ID` is off: the second button is gone and old passkeys are refused; see [Moving passkeys to a new RP ID](#moving-passkeys-to-a-new-rp-id) for users left without a factor. Empty or malformed: the notice names no date and old passkeys keep working |
 
 All four are read at container runtime. Recreate the container after a change
 (`docker compose --profile prod up -d --force-recreate app`); a restart keeps the
@@ -140,6 +140,11 @@ WEBAUTHN_ALLOWED_ORIGINS=https://tt.example.com,https://tt.example.org
   `{"legacy":true}`, and an old passkey is refused also when its login options
   were fetched before midnight. Settings → Security keeps marking old passkeys.
   `/.well-known/webauthn` does not depend on the deadline.
+- A user whose only second factor is an old passkey can no longer sign in after
+  the deadline when `REQUIRE_TWO_FACTOR` is on: the passkey is refused, and the
+  password login still asks for a passkey because the old one counts as an
+  enrolled factor. An administrator resets that user's two-factor (Administration
+  → Users, "Reset two-factor"), after which the user signs in with the password and enrols again.
 
 Once the old passkeys are replaced, or after the deadline, remove
 `WEBAUTHN_LEGACY_RP_ID` and `WEBAUTHN_LEGACY_RP_ID_DEADLINE`. Passkeys still
