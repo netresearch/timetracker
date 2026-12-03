@@ -42,11 +42,13 @@ class WebauthnCredential extends CredentialRecord
         return $this->id;
     }
 
+    /** The RP ID the passkey was registered for; null on rows older than the column. */
     public function getRpId(): ?string
     {
         return $this->rpId;
     }
 
+    /** Records the RP ID: at registration, or for an older row at its next sign-in. */
     public function setRpId(?string $rpId): void
     {
         $this->rpId = $rpId;

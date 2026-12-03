@@ -13,6 +13,7 @@ use App\Entity\WebauthnCredential;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+use function strtolower;
 use function trim;
 
 /**
@@ -36,8 +37,9 @@ final readonly class PasskeyRpIds
         #[Autowire(env: 'WEBAUTHN_LEGACY_RP_ID_DEADLINE')]
         string $deadline,
     ) {
-        $legacy = trim($legacy);
-        $this->legacy = '' === $legacy || $legacy === $current ? null : $legacy;
+        // Host names: compare without case and surrounding whitespace.
+        $legacy = strtolower(trim($legacy));
+        $this->legacy = '' === $legacy || $legacy === strtolower(trim($current)) ? null : $legacy;
 
         // A malformed date is dropped, not fatal: the notice then names no date.
         $deadline = trim($deadline);
@@ -63,9 +65,23 @@ final readonly class PasskeyRpIds
         return null === $this->legacy ? null : $this->deadline;
     }
 
+    /**
+     * Whether an assertion's RP ID is the legacy one, so the sign-in shows the
+     * notice.
+     */
     public function isLegacy(?string $rpId): bool
     {
-        return null !== $this->legacy && $rpId === $this->legacy;
+        return null !== $this->legacy && null !== $rpId && strtolower($rpId) === $this->legacy;
+    }
+
+    /**
+     * Whether a stored passkey belongs to another RP ID than new passkeys do. A
+     * row with a stored RP ID stays marked after WEBAUTHN_LEGACY_RP_ID is
+     * removed; a row without one is marked only while a legacy ID is set.
+     */
+    public function isOld(WebauthnCredential $credential): bool
+    {
+        return strtolower($this->of($credential)) !== strtolower(trim($this->current));
     }
 
     /**

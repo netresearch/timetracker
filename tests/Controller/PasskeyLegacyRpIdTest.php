@@ -10,41 +10,19 @@ declare(strict_types=1);
 namespace Tests\Controller;
 
 use App\Entity\WebauthnCredential;
-use CBOR\ByteStringObject;
-use CBOR\MapObject;
-use CBOR\NegativeIntegerObject;
-use CBOR\TextStringObject;
-use CBOR\UnsignedIntegerObject;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenSSLAsymmetricKey;
 use Override;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\AbstractWebTestCase;
 use Tests\Traits\RemovesEnvironmentVariablesTrait;
+use Tests\Traits\SoftwareAuthenticatorTrait;
 
-use function assert;
-use function base64_encode;
-use function chr;
-use function hash;
-use function is_array;
-use function is_string;
 use function json_decode;
-use function json_encode;
-use function openssl_pkey_get_details;
-use function openssl_pkey_new;
-use function openssl_sign;
-use function pack;
 use function preg_match;
 use function rtrim;
-use function str_pad;
-use function strlen;
-use function strtr;
 
 use const JSON_THROW_ON_ERROR;
-use const JSON_UNESCAPED_SLASHES;
-use const OPENSSL_ALGO_SHA256;
-use const OPENSSL_KEYTYPE_EC;
-use const STR_PAD_LEFT;
 
 /**
  * Moving passkeys to a new RP ID (ADR-018 D3): new passkeys are registered for
@@ -60,6 +38,7 @@ use const STR_PAD_LEFT;
 final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
 {
     use RemovesEnvironmentVariablesTrait;
+    use SoftwareAuthenticatorTrait;
 
     private const string CURRENT = 'tt.example.org';
 
@@ -99,7 +78,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         self::assertIsArray($options['rp'] ?? null);
         self::assertSame(self::CURRENT, $options['rp']['id'] ?? null);
 
-        $this->register($this->newKey(), self::NEW_ORIGIN, $options);
+        $this->register($this->newKey(), self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID, $options);
         $this->assertStatusCode(201);
 
         self::assertSame(self::CURRENT, $this->storedRpId());
@@ -119,7 +98,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $key = $this->newKey();
         $userHandle = $this->registerOldPasskey($key);
 
-        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, ['legacy' => true], self::LEGACY);
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true]);
 
         $this->assertStatusCode(200);
         self::assertTrue($result['ok'] ?? null);
@@ -136,7 +115,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $key = $this->newKey();
         $userHandle = $this->registerOldPasskey($key);
 
-        $result = $this->login($key, self::OLD_ORIGIN, $userHandle, ['legacy' => true], self::LEGACY);
+        $result = $this->login($key, self::OLD_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true]);
 
         $this->assertStatusCode(200);
         self::assertIsArray($result['legacyPasskey'] ?? null);
@@ -147,7 +126,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
     {
         $key = $this->newKey();
         $userHandle = $this->registerOldPasskey($key);
-        $this->login($key, self::NEW_ORIGIN, $userHandle, ['legacy' => true], self::LEGACY);
+        $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true]);
         $this->assertStatusCode(200);
 
         $this->post('/settings/security/passkeys/legacy-notice/dismiss', []);
@@ -159,10 +138,10 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
     public function testAPasskeyOfTheCurrentRpIdSignsInWithoutTheNotice(): void
     {
         $key = $this->newKey();
-        $userHandle = $this->register($key, self::NEW_ORIGIN);
+        $userHandle = $this->register($key, self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
         $this->assertStatusCode(201);
 
-        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, [], self::CURRENT);
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::CURRENT, self::CREDENTIAL_ID, []);
 
         $this->assertStatusCode(200);
         self::assertTrue($result['ok'] ?? null);
@@ -175,7 +154,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $key = $this->newKey();
         $userHandle = $this->registerOldPasskey($key);
 
-        $this->login($key, self::NEW_ORIGIN, $userHandle, [], self::LEGACY);
+        $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, []);
 
         $this->assertStatusCode(401);
     }
@@ -183,10 +162,10 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
     public function testACurrentPasskeyDoesNotPassTheLegacyOptions(): void
     {
         $key = $this->newKey();
-        $userHandle = $this->register($key, self::NEW_ORIGIN);
+        $userHandle = $this->register($key, self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
         $this->assertStatusCode(201);
 
-        $this->login($key, self::NEW_ORIGIN, $userHandle, ['legacy' => true], self::CURRENT);
+        $this->login($key, self::NEW_ORIGIN, $userHandle, self::CURRENT, self::CREDENTIAL_ID, ['legacy' => true]);
 
         $this->assertStatusCode(401);
     }
@@ -197,7 +176,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $key = $this->newKey();
         $userHandle = $this->registerOldPasskey($key);
 
-        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, ['legacy' => true], self::LEGACY);
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true]);
 
         $this->assertStatusCode(200);
         self::assertSame(['rpId' => self::LEGACY, 'deadline' => null], $result['legacyPasskey'] ?? null);
@@ -217,19 +196,31 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $this->post('/login/options', ['legacy' => true]);
         $this->assertStatusCode(401);
 
-        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, [], self::CURRENT);
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::CURRENT, self::CREDENTIAL_ID, []);
         $this->assertStatusCode(200);
         self::assertPresentAndNull('legacyPasskey', $result);
+    }
+
+    public function testAPasskeyStoredForTheOldRpIdStaysMarkedWithoutALegacyRpId(): void
+    {
+        $this->removeEnvironmentVariables(['WEBAUTHN_LEGACY_RP_ID', 'WEBAUTHN_LEGACY_RP_ID_DEADLINE']);
+        $this->register($this->newKey(), self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
+        $this->assertStatusCode(201);
+        $this->entityManager()
+            ->createQuery('UPDATE ' . WebauthnCredential::class . " c SET c.rpId = '" . self::LEGACY . "'")
+            ->execute();
+
+        self::assertSame([['rpId' => self::LEGACY, 'legacy' => true]], $this->listedRpIds());
     }
 
     public function testALegacyRpIdEqualToTheCurrentOneIsOff(): void
     {
         $_ENV['WEBAUTHN_LEGACY_RP_ID'] = self::CURRENT;
         $key = $this->newKey();
-        $userHandle = $this->register($key, self::NEW_ORIGIN);
+        $userHandle = $this->register($key, self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
         $this->assertStatusCode(201);
 
-        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, [], self::CURRENT);
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::CURRENT, self::CREDENTIAL_ID, []);
 
         $this->assertStatusCode(200);
         self::assertPresentAndNull('legacyPasskey', $result);
@@ -241,7 +232,7 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
      */
     private function registerOldPasskey(OpenSSLAsymmetricKey $key): string
     {
-        $userHandle = $this->register($key, self::NEW_ORIGIN);
+        $userHandle = $this->register($key, self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
         $this->assertStatusCode(201);
         $this->entityManager()
             ->createQuery('UPDATE ' . WebauthnCredential::class . ' c SET c.rpId = NULL')
@@ -298,8 +289,9 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         $this->client->request(Request::METHOD_GET, '/ui/');
         $this->assertStatusCode(200);
         $html = (string) $this->client->getResponse()->getContent();
-        self::assertSame(1, preg_match('/window\.APP_CONFIG = (\{.*?\});\s*<\/script>/s', $html, $match));
-        $config = json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
+        // JSON_HEX_TAG escapes every "<" inside APP_CONFIG, so it ends at </script>.
+        self::assertSame(1, preg_match('/window\.APP_CONFIG = ([^<]*+)<\/script>/', $html, $match));
+        $config = json_decode(rtrim($match[1], "; \n"), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($config);
 
         return $config;
@@ -312,134 +304,5 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         self::assertInstanceOf(EntityManagerInterface::class, $manager);
 
         return $manager;
-    }
-
-    private function newKey(): OpenSSLAsymmetricKey
-    {
-        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-        assert($key instanceof OpenSSLAsymmetricKey);
-
-        return $key;
-    }
-
-    /**
-     * Runs the registration ceremony and returns the base64url user handle.
-     *
-     * @param array<mixed>|null $options creation options already fetched
-     */
-    private function register(OpenSSLAsymmetricKey $key, string $origin, ?array $options = null): string
-    {
-        $options ??= $this->post('/settings/security/passkeys/options', []);
-        self::assertIsArray($options['user'] ?? null);
-        self::assertIsString($options['user']['id'] ?? null);
-
-        $details = openssl_pkey_get_details($key);
-        assert(is_array($details) && is_array($details['ec']) && is_string($details['ec']['x']) && is_string($details['ec']['y']));
-        $publicKey = MapObject::create()
-            ->add(UnsignedIntegerObject::create(1), UnsignedIntegerObject::create(2))
-            ->add(UnsignedIntegerObject::create(3), NegativeIntegerObject::create(-7))
-            ->add(NegativeIntegerObject::create(-1), UnsignedIntegerObject::create(1))
-            ->add(NegativeIntegerObject::create(-2), ByteStringObject::create(str_pad($details['ec']['x'], 32, "\0", STR_PAD_LEFT)))
-            ->add(NegativeIntegerObject::create(-3), ByteStringObject::create(str_pad($details['ec']['y'], 32, "\0", STR_PAD_LEFT)));
-        // Flags: user present, user verified, attested credential data; zero AAGUID.
-        $authData = $this->authData(0x45, 0)
-            . str_pad('', 16, "\0") . pack('n', strlen(self::CREDENTIAL_ID)) . self::CREDENTIAL_ID . $publicKey;
-        $attestation = MapObject::create()
-            ->add(TextStringObject::create('fmt'), TextStringObject::create('none'))
-            ->add(TextStringObject::create('attStmt'), MapObject::create())
-            ->add(TextStringObject::create('authData'), ByteStringObject::create($authData));
-
-        $this->post('/settings/security/passkeys', $this->credential([
-            'clientDataJSON' => $this->base64Url($this->clientData('webauthn.create', $options['challenge'] ?? null, $origin)),
-            'attestationObject' => $this->base64Url((string) $attestation),
-            'transports' => [],
-        ]));
-
-        return $options['user']['id'];
-    }
-
-    /**
-     * Runs the login ceremony. `$optionsBody` goes to /login/options; `$signedRpId`
-     * is the RP ID the authenticator signs, as a browser would for the passkey.
-     *
-     * @param array<string, mixed> $optionsBody
-     *
-     * @return array<mixed> the response of /login/passkey
-     */
-    private function login(OpenSSLAsymmetricKey $key, string $origin, string $userHandle, array $optionsBody, string $signedRpId): array
-    {
-        $this->client->getCookieJar()->clear();
-        $options = $this->post('/login/options', $optionsBody);
-        $this->assertStatusCode(200);
-
-        // Flags: user present, user verified.
-        $authData = $this->authData(0x05, 1, $signedRpId);
-        $clientData = $this->clientData('webauthn.get', $options['challenge'] ?? null, $origin);
-        $signature = '';
-        self::assertTrue(openssl_sign($authData . hash('sha256', $clientData, true), $signature, $key, OPENSSL_ALGO_SHA256));
-        assert(is_string($signature));
-
-        return $this->post('/login/passkey', $this->credential([
-            'clientDataJSON' => $this->base64Url($clientData),
-            'authenticatorData' => $this->base64Url($authData),
-            'signature' => $this->base64Url($signature),
-            'userHandle' => $userHandle,
-        ]));
-    }
-
-    /** @param int<0, 255> $flags */
-    private function authData(int $flags, int $counter, string $rpId = self::CURRENT): string
-    {
-        return hash('sha256', $rpId, true) . chr($flags) . pack('N', $counter);
-    }
-
-    private function clientData(string $type, mixed $challenge, string $origin): string
-    {
-        self::assertIsString($challenge);
-
-        return json_encode(
-            ['type' => $type, 'challenge' => $challenge, 'origin' => $origin, 'crossOrigin' => false],
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $response
-     *
-     * @return array<string, mixed>
-     */
-    private function credential(array $response): array
-    {
-        return [
-            'id' => $this->base64Url(self::CREDENTIAL_ID),
-            'rawId' => $this->base64Url(self::CREDENTIAL_ID),
-            'type' => 'public-key',
-            'response' => $response,
-            'clientExtensionResults' => [],
-        ];
-    }
-
-    private function base64Url(string $bytes): string
-    {
-        return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
-    }
-
-    /**
-     * @param array<string, mixed> $body
-     *
-     * @return array<mixed>
-     */
-    private function post(string $path, array $body): array
-    {
-        $this->client->request(
-            Request::METHOD_POST,
-            $path,
-            [],
-            [],
-            ['CONTENT_TYPE' => 'application/json'],
-            [] === $body ? '{}' : json_encode($body, JSON_THROW_ON_ERROR),
-        );
-
-        return $this->getJsonResponse($this->client->getResponse());
     }
 }

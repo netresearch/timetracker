@@ -53,7 +53,7 @@ final class PasskeyListAction extends BaseController
                     'fingerprint' => rtrim(strtr(base64_encode($credential->publicKeyCredentialId), '+/', '-_'), '='),
                     'transports' => $credential->transports,
                     'rpId' => $this->rpIds->of($credential),
-                    'legacy' => $this->rpIds->isLegacy($this->rpIds->of($credential)),
+                    'legacy' => $this->rpIds->isOld($credential),
                 ],
                 $passkeys,
             ),

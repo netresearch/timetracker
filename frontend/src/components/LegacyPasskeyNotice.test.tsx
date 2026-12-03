@@ -19,7 +19,7 @@ const { setLegacyPasskeyNotice } = await import('../lib/legacyPasskeyNotice')
 
 function renderNotice() {
   return render(() => (
-    <MemoryRouter root={() => <main><LegacyPasskeyNotice /></main>}>
+    <MemoryRouter root={() => <main id="main-content" tabindex="-1"><LegacyPasskeyNotice /></main>}>
       <Route path="*" component={() => null} />
     </MemoryRouter>
   ))
@@ -64,6 +64,8 @@ describe('LegacyPasskeyNotice', () => {
     fireEvent.click(getByRole('button', { name: 'Hide for this session' }))
 
     await waitFor(() => expect(container.querySelector('.legacy-passkey-notice')).toBeNull())
+    // The button disappears with the notice: focus goes to the page region, not <body>.
+    expect(document.activeElement).toBe(container.querySelector('#main-content'))
     expect(postJson).toHaveBeenCalledWith('/settings/security/passkeys/legacy-notice/dismiss', {})
   })
 })

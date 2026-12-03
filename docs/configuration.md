@@ -139,8 +139,10 @@ WEBAUTHN_ALLOWED_ORIGINS=https://tt.example.com,https://tt.example.org
 
 Once the old passkeys are replaced, remove `WEBAUTHN_LEGACY_RP_ID` and
 `WEBAUTHN_LEGACY_RP_ID_DEADLINE`. Passkeys still stored for the old RP ID then
-fail to sign in. Their owners remove them in Settings → Security; the admin
-reset of a user's two-factor removes all of that user's passkeys and TOTP.
+fail to sign in. Their owners remove them in Settings → Security, which keeps
+marking a passkey stored for another RP ID; a passkey that was not used during
+the transition has no stored RP ID and is no longer marked. The admin reset of a
+user's two-factor removes all of that user's passkeys and TOTP.
 
 ## Database
 

@@ -8,7 +8,7 @@ import { createEffect, createSignal, onCleanup, onMount, Show } from 'solid-js'
 import { ApiError } from '../api/client'
 import type { LoginConfig } from '../loginConfig'
 import { PasskeyIcon } from '../lib/icons'
-import { cancelPasskeyCeremony, loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
+import { cancelPasskeyCeremony, passkeyRequiredMessage, loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
 import { m } from '../paraglide/messages.js'
 
 /**
@@ -78,7 +78,7 @@ export function LoginForm(props: { config: LoginConfig }) {
         return
       }
       // Mandatory 2FA and the account's only second factor is a passkey.
-      setError(data?.passkeyRequired === true ? m.login_passkey_required() : m.login_error())
+      setError(data?.passkeyRequired === true ? passkeyRequiredMessage(cfg.passkeyLegacyRpId) : m.login_error())
     } catch {
       setError(m.login_error())
     } finally {

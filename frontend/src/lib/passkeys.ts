@@ -8,6 +8,7 @@ import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequest
 
 import { getJson, postJson } from '../api/client'
 import type { LegacyPasskeyNoticeData } from '../config'
+import { m } from '../paraglide/messages.js'
 import { setLegacyPasskeyNotice } from './legacyPasskeyNotice'
 
 /** One of the current user's registered passkeys (from the list endpoint). */
@@ -86,6 +87,15 @@ async function requestPasskeyLogin(useBrowserAutofill: boolean, remember: () => 
 /** Explicit ("Sign in with a passkey" button) modal login. */
 export function loginWithPasskey(remember: () => boolean): Promise<string> {
   return requestPasskeyLogin(false, remember)
+}
+
+/**
+ * The refusal of a password login whose account signs in with its passkey: with
+ * a legacy RP ID configured it names the second button too, since the first one
+ * does not offer passkeys of the older host.
+ */
+export function passkeyRequiredMessage(legacyRpId: string | null | undefined): string {
+  return legacyRpId ? m.login_passkey_required_legacy({ host: legacyRpId }) : m.login_passkey_required()
 }
 
 /** Explicit modal login with a passkey of the legacy RP ID (an older host). */

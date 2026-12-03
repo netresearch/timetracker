@@ -618,6 +618,7 @@
   "login_passkey": "Mit Passkey anmelden",
   "login_passkey_error": "Die Passkey-Anmeldung wurde nicht abgeschlossen. Versuche es erneut oder nutze dein Passwort.",
   "login_passkey_required": "Dieses Konto meldet sich mit seinem Passkey an. Nutze „Mit Passkey anmelden“.",
+  "login_passkey_required_legacy": "Dieses Konto meldet sich mit seinem Passkey an. Nutze „Mit Passkey anmelden“ oder für einen dort angelegten Passkey „Mit Passkey von {host} anmelden“.",
   "legacy_passkey_notice": "Dein Passkey gehört noch zu {host} und funktioniert nicht mehr, sobald diese Adresse abgeschaltet ist.",
   "legacy_passkey_notice_deadline": "Dein Passkey gehört noch zu {host} und gilt nur noch bis {date}.",
   "legacy_passkey_notice_action_before": "Falls noch nicht geschehen, lege jetzt unter ",

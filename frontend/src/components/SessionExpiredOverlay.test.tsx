@@ -16,7 +16,9 @@ const loginWithLegacyPasskey = vi.fn<(...args: unknown[]) => Promise<string>>(()
 const loginWithPasskeyAutofill = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
 const cancelPasskeyCeremony = vi.fn()
 
-vi.mock('../lib/passkeys', () => ({
+vi.mock('../lib/passkeys', async () => ({
+  // The real message helper; only the ceremonies are stubbed.
+  passkeyRequiredMessage: (await vi.importActual<typeof import('../lib/passkeys')>('../lib/passkeys')).passkeyRequiredMessage,
   passkeysSupported: () => passkeysSupported(),
   passkeyAutofillSupported: () => passkeyAutofillSupported(),
   loginWithPasskey: (...args: unknown[]) => loginWithPasskey(...args),
@@ -92,6 +94,20 @@ describe('SessionExpiredOverlay', () => {
     expect(body).toContain('_username=unittest')
     expect(body).toContain('_password=secret')
     expect(body).toContain('_csrf_token=test-csrf-token')
+  })
+
+  it('clears a legacy-passkey notice of the expired session after a password re-login', async () => {
+    const { legacyPasskeyNotice, setLegacyPasskeyNotice } = await import('../lib/legacyPasskeyNotice')
+    setLegacyPasskeyNotice({ rpId: 'tt.example.com', deadline: null })
+    mockLoginFetch(true)
+    const onSuccess = vi.fn()
+    render(() => <SessionExpiredOverlay onSuccess={onSuccess} />)
+
+    fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
+    expect(legacyPasskeyNotice()).toBeNull()
   })
 
   it('shows an inline error and does not call onSuccess on {ok:false}', async () => {

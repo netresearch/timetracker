@@ -35,6 +35,7 @@ final readonly class LegacyPasskeyNotice
         $session->remove(self::SESSION_KEY);
     }
 
+    /** Hides the notice for the rest of this login session. */
     public function dismiss(SessionInterface $session): void
     {
         $session->remove(self::SESSION_KEY);

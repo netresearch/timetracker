@@ -44,6 +44,8 @@ final class PasskeyRpIdsTest extends TestCase
         yield 'surrounding whitespace' => [' tt.example.com ', 'tt.example.com'];
         yield 'empty' => ['', null];
         yield 'equal to the current RP ID' => ['tt.example.org', null];
+        yield 'equal to the current RP ID but for case' => ['TT.Example.org', null];
+        yield 'upper case' => ['TT.EXAMPLE.COM', 'tt.example.com'];
     }
 
     #[DataProvider('deadlineProvider')]
@@ -75,6 +77,21 @@ final class PasskeyRpIdsTest extends TestCase
         // A row without an RP ID predates the column: legacy if one is set.
         self::assertSame('tt.example.com', $legacyOn->of($this->credential()));
         self::assertSame('tt.example.org', $legacyOff->of($this->credential()));
+    }
+
+    public function testOldPasskeysStayMarkedAfterTheLegacyIdIsRemoved(): void
+    {
+        $old = $this->credential();
+        $old->setRpId('tt.example.com');
+        $current = $this->credential();
+        $current->setRpId('tt.example.org');
+        $legacyOff = new PasskeyRpIds('tt.example.org', '', '');
+
+        self::assertTrue($legacyOff->isOld($old));
+        self::assertFalse($legacyOff->isOld($current));
+        // Without a stored RP ID and without a legacy ID nothing tells them apart.
+        self::assertFalse($legacyOff->isOld($this->credential()));
+        self::assertTrue(new PasskeyRpIds('tt.example.org', 'tt.example.com', '')->isOld($this->credential()));
     }
 
     private function credential(): WebauthnCredential

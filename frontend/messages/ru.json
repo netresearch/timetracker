@@ -618,6 +618,7 @@
   "login_passkey": "Войти по passkey",
   "login_passkey_error": "Вход по passkey не завершён. Попробуйте снова или используйте пароль.",
   "login_passkey_required": "Этот аккаунт входит по passkey. Используйте «Войти по passkey».",
+  "login_passkey_required_legacy": "Этот аккаунт входит по passkey. Используйте «Войти по passkey» или, для passkey, созданного там, «Войти по passkey от {host}».",
   "legacy_passkey_notice": "Ваш passkey всё ещё относится к {host} и перестанет работать, когда этот адрес будет отключён.",
   "legacy_passkey_notice_deadline": "Ваш passkey всё ещё относится к {host} и действует только до {date}.",
   "legacy_passkey_notice_action_before": "Если вы ещё этого не сделали, создайте новый passkey в разделе ",
