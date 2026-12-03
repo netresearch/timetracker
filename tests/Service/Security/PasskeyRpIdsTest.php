@@ -92,6 +92,8 @@ final class PasskeyRpIdsTest extends TestCase
         // Without a stored RP ID and without a legacy ID nothing tells them apart.
         self::assertFalse($legacyOff->isOld($this->credential()));
         self::assertTrue(new PasskeyRpIds('tt.example.org', 'tt.example.com', '')->isOld($this->credential()));
+        // Whitespace around WEBAUTHN_RP_ID does not make a row old.
+        self::assertFalse(new PasskeyRpIds(' tt.example.org ', '', '')->isOld($this->credential()));
     }
 
     private function credential(): WebauthnCredential

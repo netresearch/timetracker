@@ -81,7 +81,7 @@ final readonly class PasskeyRpIds
      */
     public function isOld(WebauthnCredential $credential): bool
     {
-        return strtolower($this->of($credential)) !== strtolower(trim($this->current));
+        return strtolower(trim($this->of($credential))) !== strtolower(trim($this->current));
     }
 
     /**
