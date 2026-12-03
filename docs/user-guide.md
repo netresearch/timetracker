@@ -112,7 +112,7 @@ browser.
 
 ### Adding and editing entries
 
-![Editing a cell inline — the customer cell opens a type-to-search dropdown](images/entry-edit.png)
+![Editing a cell inline — the project cell opens a type-to-search dropdown](images/entry-edit.png)
 
 - **Add** an entry with the **+** button or <kbd>Alt</kbd>+<kbd>A</kbd>.
 - **Edit** any cell in place: double-click it, or focus it with the arrow keys
