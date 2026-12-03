@@ -12,6 +12,7 @@ namespace App\Controller\Admin;
 use App\Controller\BaseController;
 use App\Model\JsonResponse;
 use App\Service\ApiToken\ApiTokenService;
+use App\Service\Security\PasskeyRpIds;
 use Composer\InstalledVersions;
 use Doctrine\DBAL\Connection;
 use ReflectionClass;
@@ -63,6 +64,7 @@ final class GetStatusAction extends BaseController
         private readonly ApiTokenService $apiTokenService,
         #[AutowireLocator('mcp.tool')]
         private readonly ServiceLocator $mcpTools,
+        private readonly PasskeyRpIds $passkeyRpIds,
     ) {
     }
 
@@ -298,6 +300,8 @@ final class GetStatusAction extends BaseController
                     'passkeys' => $passkeys,
                     'totp_users' => $totpUsers,
                     'webauthn_rp_id' => $this->env('WEBAUTHN_RP_ID'),
+                    // The effective value: off when empty or equal to the RP ID.
+                    'webauthn_legacy_rp_id' => $this->passkeyRpIds->legacy(),
                     'require_two_factor' => filter_var($this->env('REQUIRE_TWO_FACTOR') ?? '', FILTER_VALIDATE_BOOLEAN),
                 ],
                 'adr' => 'ADR-018',

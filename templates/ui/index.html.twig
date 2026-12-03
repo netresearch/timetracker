@@ -51,6 +51,8 @@
                 'logoutUrl': logout_url(),
                 'csrfToken': csrf_token('authenticate'),
                 'loginPath': path('_login'),
+                'passkeyLegacyRpId': passkeyLegacyRpId ?? null,
+                'legacyPasskeyNotice': legacyPasskeyNotice ?? null,
             }|json_encode(jsonHexFlags)|raw }};
         </script>
         {{ vite_entry_script_tags('app') }}

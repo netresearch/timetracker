@@ -10,6 +10,8 @@ parameters:
     env(REQUIRE_TWO_FACTOR): 'false'
     env(WEBAUTHN_RP_ID): 'localhost'
     env(WEBAUTHN_ALLOWED_ORIGINS): ''
+    env(WEBAUTHN_LEGACY_RP_ID): ''
+    env(WEBAUTHN_LEGACY_RP_ID_DEADLINE): ''
     env(MCP_ALLOWED_HOSTS): 'localhost,127.0.0.1,[::1]'
     env(APP_THEME_STYLESHEET_URL): ''
     locale: 'en'

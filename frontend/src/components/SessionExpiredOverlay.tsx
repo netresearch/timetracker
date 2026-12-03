@@ -10,7 +10,8 @@ import { Portal } from 'solid-js/web'
 import { ApiError } from '../api/client'
 import { appConfig } from '../config'
 import { PasskeyIcon } from '../lib/icons'
-import { cancelPasskeyCeremony, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
+import { cancelPasskeyCeremony, passkeyRequiredMessage, loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
+import { setLegacyPasskeyNotice } from '../lib/legacyPasskeyNotice'
 import { m } from '../paraglide/messages.js'
 
 // The firewall-intercepted 2FA code path. APP_CONFIG (unlike LOGIN_CONFIG) does
@@ -80,6 +81,8 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
       })
       const data = (await response.json().catch(() => null)) as { ok?: boolean; twoFactorRequired?: boolean; passkeyRequired?: boolean } | null
       if (response.ok && data?.ok === true) {
+        // A new session without a passkey sign-in carries no legacy notice.
+        setLegacyPasskeyNotice(null)
         props.onSuccess()
 
         return
@@ -93,7 +96,7 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
         return
       }
       // Mandatory 2FA and the account's only second factor is a passkey.
-      setError(data?.passkeyRequired === true ? m.login_passkey_required() : m.login_error())
+      setError(data?.passkeyRequired === true ? passkeyRequiredMessage(cfg.passkeyLegacyRpId) : m.login_error())
       setPassword('')
       passwordEl?.focus()
     } catch {
@@ -119,6 +122,8 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
       const response = await postForm(TWO_FACTOR_PATH, { _auth_code: code().trim() })
       const data = (await response.json().catch(() => null)) as { ok?: boolean } | null
       if (response.ok && data?.ok === true) {
+        // A new session without a passkey sign-in carries no legacy notice.
+        setLegacyPasskeyNotice(null)
         props.onSuccess()
 
         return
@@ -131,7 +136,7 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
     }
   }
 
-  const signInWithPasskey = async () => {
+  const signInWithPasskey = async (legacy = false) => {
     if (submitting()) {
       return
     }
@@ -143,7 +148,7 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
       // remember=false mirrors the overlay's password path: the overlay only
       // shows when no valid REMEMBERME cookie exists (#587), so there is
       // nothing to preserve and nothing to silently grant.
-      await loginWithPasskey(() => false)
+      await (legacy ? loginWithLegacyPasskey : loginWithPasskey)(() => false)
       props.onSuccess()
     } catch {
       // Includes the user dismissing the native prompt — a quiet inline message.
@@ -293,6 +298,13 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
                         third flex item and double the gap. */}
                     <PasskeyIcon /><span>{m.login_passkey()}</span>
                   </button>
+                  <Show when={cfg.passkeyLegacyRpId}>
+                    {(host) => (
+                      <button type="button" class="login-passkey" disabled={submitting()} onClick={() => void signInWithPasskey(true)}>
+                        <PasskeyIcon /><span>{m.login_passkey_legacy({ host: host() })}</span>
+                      </button>
+                    )}
+                  </Show>
                 </Show>
               </form>
             </Show>

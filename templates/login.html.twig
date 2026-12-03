@@ -27,6 +27,7 @@
                 'twoFactorPath': path('2fa_login_check'),
                 'lastUsername': last_username is defined ? last_username : '',
                 'error': errorMessage,
+                'passkeyLegacyRpId': passkey_legacy_rp_id ?? null,
             }|json_encode(jsonHexFlags)|raw }};
         </script>
         {{ vite_entry_script_tags('login') }}

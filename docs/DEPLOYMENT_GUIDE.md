@@ -112,7 +112,8 @@ or set them in a compose override. The relevant ones:
 | `APP_TITLE`, `APP_LOGO_URL`, `APP_HEADER_URL` | see `.env` | Branding |
 | `APP_SHOW_BILLABLE_FIELD_IN_EXPORT` | `false` | Adds the billable column to exports |
 
-`REQUIRE_TWO_FACTOR`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ALLOWED_ORIGINS` and
+`REQUIRE_TWO_FACTOR`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ALLOWED_ORIGINS`,
+`WEBAUTHN_LEGACY_RP_ID`, `WEBAUTHN_LEGACY_RP_ID_DEADLINE` and
 `MCP_ALLOWED_HOSTS` are **not** passed through; set them on the `app` service in
 an override file. Without them the app starts with 2FA optional, every passkey
 rejected and MCP limited to local host names. See

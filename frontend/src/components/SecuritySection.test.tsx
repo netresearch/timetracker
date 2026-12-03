@@ -181,6 +181,20 @@ describe('SecuritySection', () => {
     await waitFor(() => expect(deletePasskey).toHaveBeenCalledWith(7))
   })
 
+  it('marks a passkey of the older host so the user knows which one to replace', async () => {
+    passkeysAvailable = true
+    listPasskeys.mockResolvedValue([
+      { id: 7, fingerprint: 'abcdef0123', transports: [], rpId: 'tt.example.com', legacy: true },
+      { id: 8, fingerprint: 'fedcba9876', transports: [], rpId: 'tt.example.org', legacy: false },
+    ])
+    render(() => <SecuritySection />)
+
+    expect(await screen.findByText('Old passkey for tt.example.com')).toBeTruthy()
+    // The current passkey carries no marker naming its host.
+    expect(screen.queryByText('Old passkey for tt.example.org')).toBeNull()
+    expect(screen.getAllByText(/^Old passkey for /)).toHaveLength(1)
+  })
+
   it('requires a re-auth code to disable TOTP, then disables', async () => {
     configure({ totpEnabled: true })
     postJson.mockResolvedValueOnce({ enabled: false })

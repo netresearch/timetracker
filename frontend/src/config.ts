@@ -38,6 +38,18 @@ export interface AppConfig {
   csrfToken: string
   /** Where the re-login overlay posts — the unified `_login` route. */
   loginPath: string
+  /** RP ID of passkeys registered before a move to a new host
+   *  (WEBAUTHN_LEGACY_RP_ID), or null. The re-login overlay offers them. */
+  passkeyLegacyRpId?: string | null
+  /** Set for this login session after a sign-in with such a passkey. */
+  legacyPasskeyNotice?: LegacyPasskeyNoticeData | null
+}
+
+/** The notice after a sign-in with a passkey of the legacy RP ID. */
+export interface LegacyPasskeyNoticeData {
+  rpId: string
+  /** Last day the old passkeys are meant to work (yyyy-mm-dd), or null. */
+  deadline: string | null
 }
 
 declare global {

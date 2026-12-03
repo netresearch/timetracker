@@ -7,12 +7,19 @@ import { startAuthentication, startRegistration, WebAuthnAbortService } from '@s
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 
 import { getJson, postJson } from '../api/client'
+import type { LegacyPasskeyNoticeData } from '../config'
+import { m } from '../paraglide/messages.js'
+import { setLegacyPasskeyNotice } from './legacyPasskeyNotice'
 
 /** One of the current user's registered passkeys (from the list endpoint). */
 export interface Passkey {
   id: number
   fingerprint: string
   transports: string[]
+  /** The relying party ID (host) the passkey belongs to. */
+  rpId: string
+  /** Whether that is the legacy RP ID of an older host. */
+  legacy: boolean
 }
 
 /** Whether this browser can do WebAuthn at all (hide the passkey UI otherwise). */
@@ -52,11 +59,13 @@ function abortedError(): DOMException {
  * around that await stops startAuthentication from firing a stray prompt after
  * the caller has moved on.
  */
-async function requestPasskeyLogin(useBrowserAutofill: boolean, remember: () => boolean, signal?: AbortSignal): Promise<string> {
+async function requestPasskeyLogin(useBrowserAutofill: boolean, remember: () => boolean, signal?: AbortSignal, legacy = false): Promise<string> {
   if (signal?.aborted) {
     throw abortedError()
   }
-  const optionsJSON = await postJson<PublicKeyCredentialRequestOptionsJSON>('/login/options', {})
+  // One ceremony carries one RP ID: {legacy:true} asks for the options of the
+  // older host's RP ID, for passkeys registered before a move.
+  const optionsJSON = await postJson<PublicKeyCredentialRequestOptionsJSON>('/login/options', legacy ? { legacy: true } : {})
   if (signal?.aborted) {
     throw abortedError()
   }
@@ -67,7 +76,10 @@ async function requestPasskeyLogin(useBrowserAutofill: boolean, remember: () => 
   // query string instead, and read it at submit time (not ceremony start) so
   // the checkbox state at the moment the user picks a passkey counts.
   const resultPath = remember() ? '/login/passkey?_remember_me=1' : '/login/passkey'
-  const result = await postJson<{ ok?: boolean; redirect?: string }>(resultPath, assertion as unknown as Record<string, unknown>)
+  const result = await postJson<{ ok?: boolean; redirect?: string; legacyPasskey?: LegacyPasskeyNoticeData | null }>(resultPath, assertion as unknown as Record<string, unknown>)
+  // The full login navigates and reads the notice from APP_CONFIG; the in-place
+  // re-login stays on the page and needs it from here.
+  setLegacyPasskeyNotice(result.legacyPasskey ?? null)
 
   return result.redirect ?? '/'
 }
@@ -75,6 +87,20 @@ async function requestPasskeyLogin(useBrowserAutofill: boolean, remember: () => 
 /** Explicit ("Sign in with a passkey" button) modal login. */
 export function loginWithPasskey(remember: () => boolean): Promise<string> {
   return requestPasskeyLogin(false, remember)
+}
+
+/**
+ * The refusal of a password login whose account signs in with its passkey: with
+ * a legacy RP ID configured it names the second button too, since the first one
+ * does not offer passkeys of the older host.
+ */
+export function passkeyRequiredMessage(legacyRpId: string | null | undefined): string {
+  return legacyRpId ? m.login_passkey_required_legacy({ host: legacyRpId }) : m.login_passkey_required()
+}
+
+/** Explicit modal login with a passkey of the legacy RP ID (an older host). */
+export function loginWithLegacyPasskey(remember: () => boolean): Promise<string> {
+  return requestPasskeyLogin(false, remember, undefined, true)
 }
 
 /**

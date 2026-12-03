@@ -11,6 +11,7 @@ import { Dynamic, Portal } from 'solid-js/web'
 
 import { SessionExpiredError } from './api/client'
 import { CommandPalette } from './components/CommandPalette'
+import { LegacyPasskeyNotice } from './components/LegacyPasskeyNotice'
 import { SessionExpiredOverlay } from './components/SessionExpiredOverlay'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { SidebarAdminMenu } from './components/SidebarAdminMenu'
@@ -205,6 +206,7 @@ function Layout(props: ParentProps) {
       <main id="main-content" ref={(el) => { mainRef = el }} tabindex="-1" aria-labelledby="page-heading">
         <h1 id="page-heading" class="visually-hidden">{mainHeading()}</h1>
         <p ref={(el) => { liveRef = el }} class="visually-hidden" aria-live="polite" aria-atomic="true" />
+        <LegacyPasskeyNotice />
         {/* On a modal route #main-content shows the page you came from; the
             modal page itself is rendered in the dialog below. */}
         <Show when={isModal()} fallback={props.children}>

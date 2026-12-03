@@ -11,6 +11,7 @@ namespace App\Repository;
 
 use App\Entity\User;
 use App\Entity\WebauthnCredential;
+use App\Service\Security\PasskeyRpIds;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Webauthn\Bundle\Repository\CanSaveCredentialRecord;
@@ -41,7 +42,7 @@ class WebauthnCredentialRepository extends ServiceEntityRepository implements Pu
     // extending CredentialRecordRepositoryInterface — the bundle aliases both to
     // the configured repo, so we implement the marker to satisfy the DI alias
     // while defining only the current CredentialRecord-based methods below.
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly PasskeyRpIds $rpIds)
     {
         parent::__construct($registry, WebauthnCredential::class);
     }
@@ -70,6 +71,8 @@ class WebauthnCredentialRepository extends ServiceEntityRepository implements Pu
                 $credentialRecord->backupStatus,
                 $credentialRecord->uvInitialized,
             );
+            // Registration always runs with the current RP ID (webauthn.yaml).
+            $credentialRecord->setRpId($this->rpIds->current());
 
             // A new passkey changes the user's factors: invalidate their
             // remember-me cookies in the same flush (ADR-018 D4). Only here, not

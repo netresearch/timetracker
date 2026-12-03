@@ -280,6 +280,21 @@ phishing-resistant, works during LDAP outages). Two consequences, made explicit:
   passkey logins skip the TOTP challenge (the scheb bundle only intercepts the
   token types it is configured for; the WebAuthn token is not among them).
 
+**Moving to a new RP ID.** A passkey is bound to the RP ID it was registered
+for, and one WebAuthn ceremony carries one RP ID. To move an installation to a
+new host name, `WEBAUTHN_RP_ID` names the new host and `WEBAUTHN_LEGACY_RP_ID`
+the old one. New passkeys are registered for the new RP ID. The usernameless
+login keeps the new RP ID for the button and the autofill; a second button asks
+`/login/options` for `{"legacy":true}`, which sets the legacy RP ID on the
+options before the bundle stores them, so the assertion is verified against it.
+The client only chooses between the two configured IDs. A sign-in with a passkey
+of the legacy RP ID sets a session flag, and the app shows a notice asking for a
+new passkey (dismissible for that session; the date comes from
+`WEBAUTHN_LEGACY_RP_ID_DEADLINE`). `webauthn_credentials.rp_id` records each
+passkey's RP ID: written at registration, and on rows that predate the column at
+their next sign-in; until then such a row counts as the legacy RP ID. Without
+`WEBAUTHN_LEGACY_RP_ID`, or with it equal to `WEBAUTHN_RP_ID`, nothing changes.
+
 **Usernameless flow.** Registrations request discoverable credentials
 (`residentKey: required`, UV required), enabling a "Sign in with a passkey"
 button without a username field (the user handle comes back in the assertion).

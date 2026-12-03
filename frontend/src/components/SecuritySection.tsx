@@ -114,7 +114,12 @@ export function PasskeyControls(props: Readonly<{ onRegistered?: () => void }> =
           <For each={passkeys()}>
             {(passkey) => (
               <li>
-                <span class="security-passkey-name">{m.settings_passkey_label()} · <code>{passkey.fingerprint.slice(0, 10)}</code></span>
+                <span class="security-passkey-name">
+                  {m.settings_passkey_label()} · <code>{passkey.fingerprint.slice(0, 10)}</code>
+                  <Show when={passkey.legacy}>
+                    {' '}<span class="entry-badge is-estimated">{m.settings_passkey_legacy({ host: passkey.rpId })}</span>
+                  </Show>
+                </span>
                 <button type="button" class="ghost-button" disabled={busy()} onClick={() => void remove(passkey.id)}>
                   {m.settings_passkey_remove()}
                 </button>

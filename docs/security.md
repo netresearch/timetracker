@@ -179,6 +179,13 @@ A passkey ceremony is accepted only from an origin listed in
 ID, so list only origins you control. `/.well-known/webauthn` publishes the list
 without login; see [configuration.md](configuration.md#passkeys-webauthn).
 
+With `WEBAUTHN_LEGACY_RP_ID` set, the login also accepts passkeys of that older
+RP ID. The client asks for those login options with `{"legacy":true}`; it can
+only choose between the two configured RP IDs, and the assertion is verified
+against the RP ID of the options the server stored. Remove the variable once the
+old passkeys are replaced; see
+[configuration.md](configuration.md#moving-passkeys-to-a-new-rp-id).
+
 ### User Switching (Impersonation)
 
 The firewall configures user switching via the `simulateUserId` parameter:

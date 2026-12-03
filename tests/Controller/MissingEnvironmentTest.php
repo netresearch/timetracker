@@ -28,7 +28,7 @@ final class MissingEnvironmentTest extends AbstractWebTestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->removeEnvironmentVariables(['REQUIRE_TWO_FACTOR', 'WEBAUTHN_RP_ID', 'WEBAUTHN_ALLOWED_ORIGINS', 'MCP_ALLOWED_HOSTS']);
+        $this->removeEnvironmentVariables(['REQUIRE_TWO_FACTOR', 'WEBAUTHN_RP_ID', 'WEBAUTHN_ALLOWED_ORIGINS', 'WEBAUTHN_LEGACY_RP_ID', 'WEBAUTHN_LEGACY_RP_ID_DEADLINE', 'MCP_ALLOWED_HOSTS']);
         parent::setUp();
     }
 

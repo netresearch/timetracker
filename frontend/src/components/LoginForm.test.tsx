@@ -16,13 +16,17 @@ import type { LoginConfig } from '../loginConfig'
 const passkeysSupported = vi.fn(() => false)
 const passkeyAutofillSupported = vi.fn(() => Promise.resolve(false))
 const loginWithPasskey = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
+const loginWithLegacyPasskey = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
 const loginWithPasskeyAutofill = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
 const cancelPasskeyCeremony = vi.fn()
 
-vi.mock('../lib/passkeys', () => ({
+vi.mock('../lib/passkeys', async () => ({
+  // The real message helper; only the ceremonies are stubbed.
+  passkeyRequiredMessage: (await vi.importActual<typeof import('../lib/passkeys')>('../lib/passkeys')).passkeyRequiredMessage,
   passkeysSupported: () => passkeysSupported(),
   passkeyAutofillSupported: () => passkeyAutofillSupported(),
   loginWithPasskey: (...args: unknown[]) => loginWithPasskey(...args),
+  loginWithLegacyPasskey: (...args: unknown[]) => loginWithLegacyPasskey(...args),
   loginWithPasskeyAutofill: (...args: unknown[]) => loginWithPasskeyAutofill(...args),
   cancelPasskeyCeremony: () => cancelPasskeyCeremony(),
 }))
@@ -339,6 +343,37 @@ describe('LoginForm', () => {
 
     expect(await axe(container)).toHaveNoViolations()
 
+    unmount()
+  })
+
+  it('offers passkeys of the older host only when a legacy RP ID is configured', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    passkeysSupported.mockReturnValue(true)
+
+    const without = render(() => <LoginForm config={config} />)
+    expect(without.queryByRole('button', { name: 'Sign in with a passkey from tt.example.com' })).toBeNull()
+    without.unmount()
+
+    const { getByRole, unmount } = render(() => <LoginForm config={{ ...config, passkeyLegacyRpId: 'tt.example.com' }} />)
+    fireEvent.click(getByRole('button', { name: 'Sign in with a passkey from tt.example.com' }))
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+    expect(loginWithLegacyPasskey).toHaveBeenCalledTimes(1)
+    expect(loginWithPasskey).not.toHaveBeenCalled()
+
+    unmount()
+  })
+
+  it('names the button for passkeys of the older host when a passkey-only account tries its password', async () => {
+    mockFetchOnce(401, { passkeyRequired: true })
+    const { container, findByRole, unmount } = render(() => <LoginForm config={{ ...config, passkeyLegacyRpId: 'tt.example.com' }} />)
+
+    fireEvent.input(container.querySelector('input[name="_username"]')!, { target: { value: 'alice' } })
+    fireEvent.input(container.querySelector('input[name="_password"]')!, { target: { value: 'secret' } })
+    fireEvent.submit(container.querySelector('form')!)
+
+    expect(await findByRole('alert')).toHaveTextContent('“Sign in with a passkey from tt.example.com”')
     unmount()
   })
 })
