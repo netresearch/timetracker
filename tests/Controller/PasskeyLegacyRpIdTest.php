@@ -10,11 +10,14 @@ declare(strict_types=1);
 namespace Tests\Controller;
 
 use App\Entity\WebauthnCredential;
+use App\Service\ClockInterface;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenSSLAsymmetricKey;
 use Override;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\AbstractWebTestCase;
+use Tests\Service\TestClock;
 use Tests\Traits\RemovesEnvironmentVariablesTrait;
 use Tests\Traits\SoftwareAuthenticatorTrait;
 
@@ -213,6 +216,96 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
         self::assertSame([['rpId' => self::LEGACY, 'legacy' => true]], $this->listedRpIds());
     }
 
+    public function testOnTheDeadlineDayALegacyPasskeyStillSignsIn(): void
+    {
+        $this->setToday('2026-12-31 23:59:59');
+        $key = $this->newKey();
+        $userHandle = $this->registerOldPasskey($key);
+
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true]);
+
+        $this->assertStatusCode(200);
+        self::assertSame(['rpId' => self::LEGACY, 'deadline' => '2026-12-31'], $result['legacyPasskey'] ?? null);
+    }
+
+    public function testAfterTheDeadlineTheLegacyRpIdIsNoLongerOffered(): void
+    {
+        $this->register($this->newKey(), self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
+        $this->assertStatusCode(201);
+        $this->setToday('2027-01-01 00:00:00');
+
+        // The in-place re-login of the SPA offers no second button.
+        self::assertPresentAndNull('passkeyLegacyRpId', $this->appConfig());
+
+        $this->client->getCookieJar()->clear();
+        // Neither does the login page.
+        self::assertPresentAndNull('passkeyLegacyRpId', $this->loginConfig());
+        self::assertSame(self::CURRENT, $this->post('/login/options', [])['rpId'] ?? null);
+        $this->post('/login/options', ['legacy' => true]);
+        $this->assertStatusCode(401);
+    }
+
+    public function testAfterTheDeadlineALegacyAssertionIsRefused(): void
+    {
+        $this->setToday('2026-12-31 23:59:00');
+        $key = $this->newKey();
+        $userHandle = $this->registerOldPasskey($key);
+
+        // Options fetched on the last day, answered after midnight.
+        $this->login($key, self::NEW_ORIGIN, $userHandle, self::LEGACY, self::CREDENTIAL_ID, ['legacy' => true], function (): void {
+            $this->assertStatusCode(200);
+            $this->setToday('2027-01-01 00:01:00');
+        });
+
+        $this->assertStatusCode(401);
+        self::assertNull($this->storedRpId());
+    }
+
+    public function testAfterTheDeadlineACurrentPasskeyStillSignsIn(): void
+    {
+        $key = $this->newKey();
+        $userHandle = $this->register($key, self::NEW_ORIGIN, self::CURRENT, self::CREDENTIAL_ID);
+        $this->assertStatusCode(201);
+        $this->setToday('2027-01-01 00:00:00');
+
+        $result = $this->login($key, self::NEW_ORIGIN, $userHandle, self::CURRENT, self::CREDENTIAL_ID, []);
+
+        $this->assertStatusCode(200);
+        self::assertTrue($result['ok'] ?? null);
+        self::assertPresentAndNull('legacyPasskey', $result);
+    }
+
+    public function testAfterTheDeadlineAnUnusedOldPasskeyStaysMarked(): void
+    {
+        $this->registerOldPasskey($this->newKey());
+        $this->setToday('2027-01-01 00:00:00');
+
+        self::assertSame([['rpId' => self::LEGACY, 'legacy' => true]], $this->listedRpIds());
+    }
+
+    public function testTheStatusPageShowsTheEffectiveLegacyRpIdAndDeadline(): void
+    {
+        self::assertSame(['webauthn_legacy_rp_id' => self::LEGACY, 'webauthn_legacy_rp_id_deadline' => '2026-12-31'], $this->passkeyStatus());
+
+        $this->setToday('2027-01-01 00:00:00');
+
+        self::assertSame(['webauthn_legacy_rp_id' => null, 'webauthn_legacy_rp_id_deadline' => null], $this->passkeyStatus());
+    }
+
+    /**
+     * Characterization: the related origins do not depend on the deadline, so
+     * the old host keeps answering for passkeys that use it.
+     */
+    public function testAfterTheDeadlineTheRelatedOriginsAreStillPublished(): void
+    {
+        $this->setToday('2027-01-01 00:00:00');
+
+        $this->client->request(Request::METHOD_GET, '/.well-known/webauthn');
+
+        $this->assertStatusCode(200);
+        self::assertSame(['origins' => [self::OLD_ORIGIN, self::NEW_ORIGIN]], $this->getJsonResponse($this->client->getResponse()));
+    }
+
     public function testALegacyRpIdEqualToTheCurrentOneIsOff(): void
     {
         $_ENV['WEBAUTHN_LEGACY_RP_ID'] = self::CURRENT;
@@ -249,6 +342,62 @@ final class PasskeyLegacyRpIdTest extends AbstractWebTestCase
     {
         self::assertArrayHasKey($key, $data);
         self::assertNull($data[$key]);
+    }
+
+    /**
+     * The legacy RP ID and deadline on the admin status page (the test user is
+     * an admin).
+     *
+     * @return array{webauthn_legacy_rp_id: mixed, webauthn_legacy_rp_id_deadline: mixed}
+     */
+    private function passkeyStatus(): array
+    {
+        $this->client->request(Request::METHOD_GET, '/admin/status', [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $this->assertStatusCode(200);
+        $subsystems = $this->getJsonResponse($this->client->getResponse())['subsystems'] ?? null;
+        self::assertIsArray($subsystems);
+        foreach ($subsystems as $card) {
+            self::assertIsArray($card);
+            if ('passkeys_mfa' === ($card['id'] ?? null)) {
+                self::assertIsArray($card['config'] ?? null);
+
+                self::assertArrayHasKey('webauthn_legacy_rp_id', $card['config']);
+                self::assertArrayHasKey('webauthn_legacy_rp_id_deadline', $card['config']);
+
+                return [
+                    'webauthn_legacy_rp_id' => $card['config']['webauthn_legacy_rp_id'],
+                    'webauthn_legacy_rp_id_deadline' => $card['config']['webauthn_legacy_rp_id_deadline'],
+                ];
+            }
+        }
+
+        self::fail('No passkeys_mfa card on the status page.');
+    }
+
+    /** Moves the application clock; the kernel keeps it across requests. */
+    private function setToday(string $dateTime): void
+    {
+        self::assertNotNull($this->serviceContainer);
+        $clock = $this->serviceContainer->get(ClockInterface::class);
+        self::assertInstanceOf(TestClock::class, $clock);
+        $clock->setTestNow(new DateTimeImmutable($dateTime));
+    }
+
+    /**
+     * The login page's LOGIN_CONFIG.
+     *
+     * @return array<mixed>
+     */
+    private function loginConfig(): array
+    {
+        $this->client->request(Request::METHOD_GET, '/login');
+        $this->assertStatusCode(200);
+        $html = (string) $this->client->getResponse()->getContent();
+        self::assertSame(1, preg_match('/window\.LOGIN_CONFIG = ([^<]*+)<\/script>/', $html, $match));
+        $config = json_decode(rtrim($match[1], "; \n"), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($config);
+
+        return $config;
     }
 
     private function storedRpId(): ?string

@@ -14,6 +14,7 @@ use CBOR\MapObject;
 use CBOR\NegativeIntegerObject;
 use CBOR\TextStringObject;
 use CBOR\UnsignedIntegerObject;
+use Closure;
 use OpenSSLAsymmetricKey;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -93,15 +94,19 @@ trait SoftwareAuthenticatorTrait
     /**
      * Runs the login ceremony. `$optionsBody` goes to /login/options; `$rpId` is
      * the RP ID the authenticator signs, as a browser would for the passkey.
+     * `$afterOptions` runs between the options and the assertion.
      *
      * @param array<string, mixed> $optionsBody
      *
      * @return array<mixed> the response of /login/passkey
      */
-    private function login(OpenSSLAsymmetricKey $key, string $origin, string $userHandle, string $rpId, string $credentialId, array $optionsBody = []): array
+    private function login(OpenSSLAsymmetricKey $key, string $origin, string $userHandle, string $rpId, string $credentialId, array $optionsBody = [], ?Closure $afterOptions = null): array
     {
         $this->client->getCookieJar()->clear();
         $options = $this->post('/login/options', $optionsBody);
+        if (null !== $afterOptions) {
+            $afterOptions();
+        }
 
         // Flags: user present, user verified.
         $authData = $this->authData(0x05, 1, $rpId);

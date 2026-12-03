@@ -290,7 +290,12 @@ options before the bundle stores them, so the assertion is verified against it.
 The client only chooses between the two configured IDs. A sign-in with a passkey
 of the legacy RP ID sets a session flag, and the app shows a notice asking for a
 new passkey (dismissible for that session; the date comes from
-`WEBAUTHN_LEGACY_RP_ID_DEADLINE`). `webauthn_credentials.rp_id` records each
+`WEBAUTHN_LEGACY_RP_ID_DEADLINE`). After that day the legacy RP ID is off: the
+second button is gone from pages loaded after midnight, `{"legacy":true}` is
+refused, and a `CheckPassportEvent`
+listener refuses an assertion verified against it, for options fetched before
+the deadline. Rows that predate the column keep counting as the configured
+legacy RP ID, so they stay marked. `webauthn_credentials.rp_id` records each
 passkey's RP ID: written at registration, and on rows that predate the column at
 their next sign-in; until then such a row counts as the legacy RP ID. Without
 `WEBAUTHN_LEGACY_RP_ID`, or with it equal to `WEBAUTHN_RP_ID`, nothing changes.

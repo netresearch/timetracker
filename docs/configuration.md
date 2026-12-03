@@ -73,7 +73,7 @@ Compose has no value for it.
 | `WEBAUTHN_RP_ID` | `localhost` | Relying party ID: a domain without scheme and port. New passkeys are registered for it. Every passkey is bound to the RP ID it was registered for, so changing this value makes the registered passkeys unusable unless the old value goes into `WEBAUTHN_LEGACY_RP_ID` |
 | `WEBAUTHN_ALLOWED_ORIGINS` | `http://localhost` | Comma-separated list of the full origins (scheme, host and, if not the default, port; no path) a passkey may be registered or used on. Whitespace around entries and empty entries are ignored. Subdomains and wildcards are not matched; an empty list rejects every passkey |
 | `WEBAUTHN_LEGACY_RP_ID` | empty | RP ID of passkeys registered before a move to a new host name. They keep signing in, and a sign-in with one shows a notice asking for a new passkey. Empty, or equal to `WEBAUTHN_RP_ID`, turns this off. See [Moving passkeys to a new RP ID](#moving-passkeys-to-a-new-rp-id) |
-| `WEBAUTHN_LEGACY_RP_ID_DEADLINE` | empty | Last day the old passkeys are meant to work, as `YYYY-MM-DD`; the notice names it. Empty or malformed: the notice names no date. TimeTracker does not refuse old passkeys after this day |
+| `WEBAUTHN_LEGACY_RP_ID_DEADLINE` | empty | Last day the old passkeys work, as `YYYY-MM-DD`; the notice names it. From the next day (PHP's default timezone, `date.timezone`, UTC unless set) `WEBAUTHN_LEGACY_RP_ID` is off: pages loaded from then on show no second button (an open page keeps it until reloaded) and old passkeys are refused; see [Moving passkeys to a new RP ID](#moving-passkeys-to-a-new-rp-id) for users left without a factor. Empty or malformed: the notice names no date and old passkeys keep working |
 
 All four are read at container runtime. Recreate the container after a change
 (`docker compose --profile prod up -d --force-recreate app`); a restart keeps the
@@ -136,12 +136,23 @@ WEBAUTHN_ALLOWED_ORIGINS=https://tt.example.com,https://tt.example.org
 - On the new host, the old passkeys use Related Origin Requests, so
   `https://tt.example.com/.well-known/webauthn` has to keep answering as described
   above, and both origins stay in `WEBAUTHN_ALLOWED_ORIGINS`.
+- After the deadline day the second button is gone (a page loaded before
+  midnight keeps showing it until it is reloaded), `/login/options` refuses
+  `{"legacy":true}`, and an old passkey is refused also when its login options
+  were fetched before midnight. Settings → Security keeps marking old passkeys.
+  `/.well-known/webauthn` does not depend on the deadline.
+- A user whose only second factor is an old passkey can no longer sign in after
+  the deadline when `REQUIRE_TWO_FACTOR` is on: the passkey is refused, and the
+  password login still asks for a passkey because the old one counts as an
+  enrolled factor. An administrator resets that user's two-factor (Administration
+  → Users, "Reset two-factor"), after which the user signs in with the password and enrols again.
 
-Once the old passkeys are replaced, remove `WEBAUTHN_LEGACY_RP_ID` and
-`WEBAUTHN_LEGACY_RP_ID_DEADLINE`. Passkeys still stored for the old RP ID then
-fail to sign in. Their owners remove them in Settings → Security, which keeps
-marking a passkey stored for another RP ID; a passkey that was not used during
-the transition has no stored RP ID and is no longer marked. The admin reset of a
+Once the old passkeys are replaced, or after the deadline, remove
+`WEBAUTHN_LEGACY_RP_ID` and `WEBAUTHN_LEGACY_RP_ID_DEADLINE`. Passkeys still
+stored for the old RP ID then fail to sign in. Their owners remove them in
+Settings → Security, which keeps marking a passkey stored for another RP ID;
+an old passkey that was not used during the transition has no stored RP ID and
+is no longer marked. The admin reset of a
 user's two-factor removes all of that user's passkeys and TOTP.
 
 ## Database

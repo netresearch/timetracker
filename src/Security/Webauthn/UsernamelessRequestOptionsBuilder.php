@@ -31,6 +31,7 @@ use function json_decode;
  * for passkeys registered before a move to a new host. One ceremony carries one
  * RP ID, and the assertion is verified against the RP ID of the stored options,
  * so the client picks one of the two configured IDs, never a value of its own.
+ * After WEBAUTHN_LEGACY_RP_ID_DEADLINE it is refused like an unconfigured one.
  */
 #[AsDecorator('webauthn.controller.request.options_builder.firewall.main')]
 final readonly class UsernamelessRequestOptionsBuilder implements PublicKeyCredentialRequestOptionsBuilder
@@ -52,7 +53,7 @@ final readonly class UsernamelessRequestOptionsBuilder implements PublicKeyCrede
         $legacy = is_array($body) && true === ($body['legacy'] ?? null);
         $legacyRpId = $this->rpIds->legacy();
         if ($legacy && null === $legacyRpId) {
-            throw new BadRequestHttpException('No legacy relying party ID is configured.');
+            throw new BadRequestHttpException('No legacy relying party ID is configured, or its deadline has passed.');
         }
 
         $options = $this->inner->getFromRequest($request, $userEntity);
