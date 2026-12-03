@@ -5,7 +5,7 @@
 "Please provide a valid date.": "Укажите корректную дату."
 "Please provide a holiday name.": "Укажите название праздника."
 "Please provide a valid project name with at least 3 letters.": "Укажите корректное название проекта не менее чем из 3 символов."
-"The Jira prefix must contain only uppercase letters.": "Префикс Jira должен содержать только заглавные буквы."
+"The Jira prefix must be one or more Jira project keys (a letter, then letters or digits), separated by commas.": "Префикс Jira должен состоять из одного или нескольких ключей проектов Jira (буква, затем буквы или цифры), разделённых запятыми."
 "Please enter a valid contract start.": "Укажите корректную дату начала договора."
 "Please provide a valid team name with at least 3 letters.": "Укажите корректное название команды не менее чем из 3 символов."
 "Please provide a lead user for the team.": "Укажите руководителя команды."

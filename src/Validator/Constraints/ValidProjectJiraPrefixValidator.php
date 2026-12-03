@@ -11,13 +11,15 @@ namespace App\Validator\Constraints;
 
 use App\Dto\ProjectSaveDto;
 use App\Entity\Project;
+use App\Repository\ProjectRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
+use function assert;
 use function is_string;
-use function preg_match;
+use function strtoupper;
 use function trim;
 
 class ValidProjectJiraPrefixValidator extends ConstraintValidator
@@ -57,7 +59,12 @@ class ValidProjectJiraPrefixValidator extends ConstraintValidator
             }
         }
 
-        if (1 !== preg_match('/^[A-Z]+$/', trim($value))) {
+        // The same rule and normalisation SaveProjectAction applies: the controller
+        // stores the prefix upper-cased, and Jira keys may contain digits (ABC2) and a
+        // project may list several (ABC, DEF), which SaveEntryAction splits again.
+        $repository = $this->entityManager->getRepository(Project::class);
+        assert($repository instanceof ProjectRepository);
+        if (1 !== $repository->isValidJiraPrefix(strtoupper(trim($value)))) {
             $this->context->buildViolation($constraint->message)->addViolation();
         }
     }
