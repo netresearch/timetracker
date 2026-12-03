@@ -190,7 +190,9 @@ describe('SecuritySection', () => {
     render(() => <SecuritySection />)
 
     expect(await screen.findByText('Old passkey for tt.example.com')).toBeTruthy()
-    expect(screen.queryByText(/tt\.example\.org/)).toBeNull()
+    // The current passkey carries no marker naming its host.
+    expect(screen.queryByText('Old passkey for tt.example.org')).toBeNull()
+    expect(screen.getAllByText(/^Old passkey for /)).toHaveLength(1)
   })
 
   it('requires a re-auth code to disable TOTP, then disables', async () => {

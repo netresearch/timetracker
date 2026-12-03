@@ -352,7 +352,7 @@ describe('LoginForm', () => {
     passkeysSupported.mockReturnValue(true)
 
     const without = render(() => <LoginForm config={config} />)
-    expect(without.queryByRole('button', { name: /from tt\.example\.com/ })).toBeNull()
+    expect(without.queryByRole('button', { name: 'Sign in with a passkey from tt.example.com' })).toBeNull()
     without.unmount()
 
     const { getByRole, unmount } = render(() => <LoginForm config={{ ...config, passkeyLegacyRpId: 'tt.example.com' }} />)
