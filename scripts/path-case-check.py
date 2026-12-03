@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Netresearch DTT GmbH
+# Copyright (c) 2026 Lufox Digital GmbH
 # SPDX-License-Identifier: AGPL-3.0-only
 """Fail when tracked paths would collide or drift on a case-insensitive filesystem.
 

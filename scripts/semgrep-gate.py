@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Netresearch DTT GmbH
+# Copyright (c) 2026 Lufox Digital GmbH
 """Fail the build on Semgrep findings that the policy says must block.
 
 The policy is in `docs/vulnerability-management.md`: an ERROR blocks the
