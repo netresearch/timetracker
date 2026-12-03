@@ -26,7 +26,8 @@ vi.mock('../api/client', () => ({
   postJson: (...args: unknown[]) => postJson(...args),
 }))
 
-const { loginWithPasskey, loginWithPasskeyAutofill, cancelPasskeyCeremony } = await import('./passkeys')
+const { loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, cancelPasskeyCeremony } = await import('./passkeys')
+const { legacyPasskeyNotice, setLegacyPasskeyNotice } = await import('./legacyPasskeyNotice')
 
 describe('passkeys login', () => {
   afterEach(() => vi.clearAllMocks())
@@ -115,5 +116,28 @@ describe('passkeys login', () => {
     await expect(loginWithPasskeyAutofill(() => false, controller.signal)).rejects.toThrow()
     expect(postJson).toHaveBeenCalledTimes(1) // options only; the assertion POST never runs
     expect(startAuthentication).not.toHaveBeenCalled()
+  })
+
+  it('legacy login asks for the options of the legacy RP ID and keeps the notice the server returns', async () => {
+    const notice = { rpId: 'tt.example.com', deadline: '2026-12-31' }
+    postJson.mockResolvedValueOnce({ challenge: 'c', rpId: 'tt.example.com' }).mockResolvedValueOnce({ ok: true, redirect: '/', legacyPasskey: notice })
+    startAuthentication.mockResolvedValueOnce({ id: 'assertion' })
+
+    await loginWithLegacyPasskey(() => false)
+
+    expect(postJson).toHaveBeenNthCalledWith(1, '/login/options', { legacy: true })
+    expect(startAuthentication).toHaveBeenCalledWith(expect.objectContaining({ useBrowserAutofill: false }))
+    expect(legacyPasskeyNotice()).toEqual(notice)
+  })
+
+  it('a login with a passkey of the current RP ID clears the notice', async () => {
+    setLegacyPasskeyNotice({ rpId: 'tt.example.com', deadline: null })
+    postJson.mockResolvedValueOnce({ challenge: 'c' }).mockResolvedValueOnce({ ok: true, redirect: '/', legacyPasskey: null })
+    startAuthentication.mockResolvedValueOnce({ id: 'assertion' })
+
+    await loginWithPasskey(() => false)
+
+    expect(postJson).toHaveBeenNthCalledWith(1, '/login/options', {})
+    expect(legacyPasskeyNotice()).toBeNull()
   })
 })

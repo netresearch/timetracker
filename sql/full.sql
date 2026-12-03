@@ -75,6 +75,7 @@ CREATE TABLE `webauthn_credentials` (
   `backup_eligible` tinyint(1) DEFAULT NULL,
   `backup_status` tinyint(1) DEFAULT NULL,
   `uv_initialized` tinyint(1) DEFAULT NULL,
+  `rp_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `webauthn_user_handle` (`user_handle`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

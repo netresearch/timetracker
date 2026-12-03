@@ -298,6 +298,7 @@ final class GetStatusAction extends BaseController
                     'passkeys' => $passkeys,
                     'totp_users' => $totpUsers,
                     'webauthn_rp_id' => $this->env('WEBAUTHN_RP_ID'),
+                    'webauthn_legacy_rp_id' => $this->env('WEBAUTHN_LEGACY_RP_ID'),
                     'require_two_factor' => filter_var($this->env('REQUIRE_TWO_FACTOR') ?? '', FILTER_VALIDATE_BOOLEAN),
                 ],
                 'adr' => 'ADR-018',

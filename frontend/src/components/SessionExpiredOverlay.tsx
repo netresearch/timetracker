@@ -10,7 +10,7 @@ import { Portal } from 'solid-js/web'
 import { ApiError } from '../api/client'
 import { appConfig } from '../config'
 import { PasskeyIcon } from '../lib/icons'
-import { cancelPasskeyCeremony, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
+import { cancelPasskeyCeremony, loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
 import { m } from '../paraglide/messages.js'
 
 // The firewall-intercepted 2FA code path. APP_CONFIG (unlike LOGIN_CONFIG) does
@@ -131,7 +131,7 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
     }
   }
 
-  const signInWithPasskey = async () => {
+  const signInWithPasskey = async (legacy = false) => {
     if (submitting()) {
       return
     }
@@ -143,7 +143,7 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
       // remember=false mirrors the overlay's password path: the overlay only
       // shows when no valid REMEMBERME cookie exists (#587), so there is
       // nothing to preserve and nothing to silently grant.
-      await loginWithPasskey(() => false)
+      await (legacy ? loginWithLegacyPasskey : loginWithPasskey)(() => false)
       props.onSuccess()
     } catch {
       // Includes the user dismissing the native prompt — a quiet inline message.
@@ -293,6 +293,13 @@ export function SessionExpiredOverlay(props: { onSuccess: () => void }) {
                         third flex item and double the gap. */}
                     <PasskeyIcon /><span>{m.login_passkey()}</span>
                   </button>
+                  <Show when={cfg.passkeyLegacyRpId}>
+                    {(host) => (
+                      <button type="button" class="login-passkey" disabled={submitting()} onClick={() => void signInWithPasskey(true)}>
+                        <PasskeyIcon /><span>{m.login_passkey_legacy({ host: host() })}</span>
+                      </button>
+                    )}
+                  </Show>
                 </Show>
               </form>
             </Show>

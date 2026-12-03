@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\Security\PasskeyRpIds;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,8 @@ class SecurityController extends AbstractController
     private RequestStack $requestStack;
     private AuthenticationUtils $authenticationUtils;
 
+    private PasskeyRpIds $passkeyRpIds;
+
     #[Required]
     public function setTokenStorage(TokenStorageInterface $tokenStorage, AuthenticationUtils $authenticationUtils): void
     {
@@ -41,6 +44,12 @@ class SecurityController extends AbstractController
     public function setRequestStack(RequestStack $requestStack): void
     {
         $this->requestStack = $requestStack;
+    }
+
+    #[Required]
+    public function setPasskeyRpIds(PasskeyRpIds $passkeyRpIds): void
+    {
+        $this->passkeyRpIds = $passkeyRpIds;
     }
 
     /**
@@ -74,6 +83,7 @@ class SecurityController extends AbstractController
             'logo_url' => is_string($logoUrl) ? $logoUrl : '',
             'last_username' => $this->authenticationUtils->getLastUsername(),
             'error' => $this->authenticationUtils->getLastAuthenticationError(),
+            'passkey_legacy_rp_id' => $this->passkeyRpIds->legacy(),
         ]);
     }
 

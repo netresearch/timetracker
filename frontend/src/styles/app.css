@@ -1217,7 +1217,8 @@ main:has(.tracking) {
    the connect link, not the transient save toast. Text and links use the warning
    text colour, which carries the contrast on the warning background in both
    schemes (the link colour is not tuned for it). */
-.jira-auth-notice {
+.jira-auth-notice,
+.legacy-passkey-notice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1229,16 +1230,20 @@ main:has(.tracking) {
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
 }
-.jira-auth-notice p {
+.jira-auth-notice p,
+.legacy-passkey-notice p {
   flex: 1 1 30ch;
   margin: 0;
 }
 .jira-auth-notice a,
-.jira-auth-notice .link-button {
+.jira-auth-notice .link-button,
+.legacy-passkey-notice a,
+.legacy-passkey-notice .link-button {
   color: inherit;
   font-weight: 600;
 }
-.jira-auth-notice a {
+.jira-auth-notice a,
+.legacy-passkey-notice a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

@@ -9,14 +9,19 @@ declare(strict_types=1);
 
 namespace App\Security\Webauthn;
 
+use App\Entity\WebauthnCredential;
+use App\Repository\WebauthnCredentialRepository;
+use App\Service\Security\LegacyPasskeyNotice;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationSuccessHandlerInterface;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
+use Webauthn\Bundle\Security\Authentication\Token\WebauthnToken;
 use Webauthn\Bundle\Security\Handler\SuccessHandler;
 use Webauthn\PublicKeyCredential;
 use Webauthn\PublicKeyCredentialOptions;
+use Webauthn\PublicKeyCredentialRequestOptions;
 use Webauthn\PublicKeyCredentialUserEntity;
 
 /**
@@ -27,10 +32,21 @@ use Webauthn\PublicKeyCredentialUserEntity;
  * factors (device + biometric/PIN), so it is NOT sent through the TOTP challenge:
  * scheb matches its trigger token by exact class and a WebauthnToken is not in
  * the configured security_tokens list.
+ *
+ * The RP ID the assertion was verified against (that of the stored request
+ * options) is stored on a credential that has none yet, and a passkey of the
+ * legacy RP ID sets the notice that asks for a new one ({@see LegacyPasskeyNotice}).
+ * The response carries that notice as `legacyPasskey` for the in-place re-login.
  */
-final class PasskeyLoginSuccessHandler implements SuccessHandler, AuthenticationSuccessHandlerInterface
+final readonly class PasskeyLoginSuccessHandler implements SuccessHandler, AuthenticationSuccessHandlerInterface
 {
     use TargetPathTrait;
+
+    public function __construct(
+        private WebauthnCredentialRepository $credentials,
+        private LegacyPasskeyNotice $notice,
+    ) {
+    }
 
     public function onSuccess(
         Request $request,
@@ -43,7 +59,30 @@ final class PasskeyLoginSuccessHandler implements SuccessHandler, Authentication
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token): JsonResponse
     {
+        if ($token instanceof WebauthnToken) {
+            $this->recordRpId($request, $token);
+        }
+
         return $this->jsonRedirect($request);
+    }
+
+    private function recordRpId(Request $request, WebauthnToken $token): void
+    {
+        $options = $token->getPublicKeyCredentialOptions();
+        $rpId = $options instanceof PublicKeyCredentialRequestOptions ? $options->rpId : null;
+        if (null === $rpId) {
+            return;
+        }
+
+        $credential = $this->credentials->findOneByCredentialId($token->getPublicKeyCredentialDescriptor()->id);
+        if ($credential instanceof WebauthnCredential && null === $credential->getRpId()) {
+            $credential->setRpId($rpId);
+            $this->credentials->saveCredentialRecord($credential);
+        }
+
+        if ($request->hasSession()) {
+            $this->notice->signedInWith($request->getSession(), $rpId);
+        }
     }
 
     private function jsonRedirect(Request $request): JsonResponse
@@ -53,6 +92,10 @@ final class PasskeyLoginSuccessHandler implements SuccessHandler, Authentication
             : null;
         $redirect = null !== $targetPath && '' !== $targetPath ? $targetPath : '/';
 
-        return new JsonResponse(['ok' => true, 'redirect' => $redirect]);
+        return new JsonResponse([
+            'ok' => true,
+            'redirect' => $redirect,
+            'legacyPasskey' => $request->hasSession() ? $this->notice->current($request->getSession()) : null,
+        ]);
     }
 }

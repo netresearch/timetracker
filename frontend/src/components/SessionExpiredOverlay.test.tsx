@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const passkeysSupported = vi.fn(() => false)
 const passkeyAutofillSupported = vi.fn(() => Promise.resolve(false))
 const loginWithPasskey = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
+const loginWithLegacyPasskey = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
 const loginWithPasskeyAutofill = vi.fn<(...args: unknown[]) => Promise<string>>(() => Promise.resolve('/'))
 const cancelPasskeyCeremony = vi.fn()
 
@@ -19,6 +20,7 @@ vi.mock('../lib/passkeys', () => ({
   passkeysSupported: () => passkeysSupported(),
   passkeyAutofillSupported: () => passkeyAutofillSupported(),
   loginWithPasskey: (...args: unknown[]) => loginWithPasskey(...args),
+  loginWithLegacyPasskey: (...args: unknown[]) => loginWithLegacyPasskey(...args),
   loginWithPasskeyAutofill: (...args: unknown[]) => loginWithPasskeyAutofill(...args),
   cancelPasskeyCeremony: () => cancelPasskeyCeremony(),
 }))

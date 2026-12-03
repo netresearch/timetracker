@@ -8,7 +8,7 @@ import { createEffect, createSignal, onCleanup, onMount, Show } from 'solid-js'
 import { ApiError } from '../api/client'
 import type { LoginConfig } from '../loginConfig'
 import { PasskeyIcon } from '../lib/icons'
-import { cancelPasskeyCeremony, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
+import { cancelPasskeyCeremony, loginWithLegacyPasskey, loginWithPasskey, loginWithPasskeyAutofill, passkeyAutofillSupported, passkeysSupported } from '../lib/passkeys'
 import { m } from '../paraglide/messages.js'
 
 /**
@@ -117,14 +117,14 @@ export function LoginForm(props: { config: LoginConfig }) {
     }
   }
 
-  const signInWithPasskey = async () => {
+  const signInWithPasskey = async (legacy = false) => {
     if (submitting()) {
       return
     }
     setSubmitting(true)
     setError(null)
     try {
-      globalThis.location.assign(await loginWithPasskey(remember))
+      globalThis.location.assign(await (legacy ? loginWithLegacyPasskey : loginWithPasskey)(remember))
     } catch {
       // Includes the user dismissing the native prompt — a quiet inline message.
       setError(m.login_passkey_error())
@@ -294,6 +294,15 @@ export function LoginForm(props: { config: LoginConfig }) {
                   item and double the gap. */}
               <PasskeyIcon /><span>{m.login_passkey()}</span>
             </button>
+            {/* Passkeys of an older host: one ceremony carries one RP ID, and the
+                autofill above offers only those of the current one. */}
+            <Show when={cfg.passkeyLegacyRpId}>
+              {(host) => (
+                <button type="button" class="login-passkey" disabled={submitting()} onClick={() => void signInWithPasskey(true)}>
+                  <PasskeyIcon /><span>{m.login_passkey_legacy({ host: host() })}</span>
+                </button>
+              )}
+            </Show>
           </Show>
         </form>
       </Show>

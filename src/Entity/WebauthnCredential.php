@@ -21,7 +21,9 @@ use Webauthn\CredentialRecord;
  * a Doctrine mapped-superclass the bundle registers automatically; this subclass
  * only adds the local surrogate id so the rows are addressable. The `userHandle`
  * column ties the credential to a {@see User} via that user's non-enumerable
- * webauthn_user_handle (never the integer PK).
+ * webauthn_user_handle (never the integer PK). `rp_id` is the relying party ID
+ * the passkey was registered for; null on rows that predate the column
+ * ({@see \App\Service\Security\PasskeyRpIds::of()}).
  */
 #[ORM\Entity(repositoryClass: WebauthnCredentialRepository::class)]
 #[ORM\Table(name: 'webauthn_credentials')]
@@ -32,8 +34,21 @@ class WebauthnCredential extends CredentialRecord
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
+    #[ORM\Column(name: 'rp_id', type: 'string', length: 255, nullable: true)]
+    private ?string $rpId = null;
+
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getRpId(): ?string
+    {
+        return $this->rpId;
+    }
+
+    public function setRpId(?string $rpId): void
+    {
+        $this->rpId = $rpId;
     }
 }

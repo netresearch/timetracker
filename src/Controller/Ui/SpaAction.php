@@ -13,8 +13,11 @@ use App\Controller\BaseController;
 use App\Entity\PersonioConfig;
 use App\Entity\User;
 use App\Repository\PersonioConfigRepository;
+use App\Service\Security\LegacyPasskeyNotice;
+use App\Service\Security\PasskeyRpIds;
 use App\Service\Security\TwoFactorStatusService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -34,6 +37,8 @@ final class SpaAction extends BaseController
     public function __construct(
         private readonly TwoFactorStatusService $twoFactorStatus,
         private readonly PersonioConfigRepository $personioConfigRepository,
+        private readonly PasskeyRpIds $passkeyRpIds,
+        private readonly LegacyPasskeyNotice $legacyPasskeyNotice,
     ) {
     }
 
@@ -43,7 +48,7 @@ final class SpaAction extends BaseController
      * @throws SyntaxError  When template syntax is invalid
      */
     #[Route(path: '/ui/{path}', name: 'ui_spa', requirements: ['path' => '.*'], defaults: ['path' => ''], methods: ['GET'])]
-    public function __invoke(#[CurrentUser] ?User $user = null): RedirectResponse|Response
+    public function __invoke(Request $request, #[CurrentUser] ?User $user = null): RedirectResponse|Response
     {
         if (!$user instanceof User) {
             return $this->redirectToRoute('_login');
@@ -66,6 +71,10 @@ final class SpaAction extends BaseController
             // Whether an active admin-side Personio config exists; the SPA greys out
             // the per-user attendance opt-in when Personio isn't configured (ADR-024).
             'personioConfigured' => $this->personioConfigRepository->findActive() instanceof PersonioConfig,
+            // Passkeys of an older host (ADR-018 D3): the in-place re-login offers
+            // them, and a sign-in with one shows the notice to replace it.
+            'passkeyLegacyRpId' => $this->passkeyRpIds->legacy(),
+            'legacyPasskeyNotice' => $request->hasSession() ? $this->legacyPasskeyNotice->current($request->getSession()) : null,
         ]);
     }
 }

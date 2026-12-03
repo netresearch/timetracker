@@ -18,6 +18,8 @@ export interface LoginConfig {
   lastUsername: string
   /** Server-side auth error message for the no-JS fallback path (else null). */
   error: string | null
+  /** RP ID of passkeys registered before a move to a new host, or null. */
+  passkeyLegacyRpId?: string | null
 }
 
 declare global {
