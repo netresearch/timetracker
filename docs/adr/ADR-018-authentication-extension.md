@@ -291,7 +291,8 @@ The client only chooses between the two configured IDs. A sign-in with a passkey
 of the legacy RP ID sets a session flag, and the app shows a notice asking for a
 new passkey (dismissible for that session; the date comes from
 `WEBAUTHN_LEGACY_RP_ID_DEADLINE`). After that day the legacy RP ID is off: the
-second button is gone, `{"legacy":true}` is refused, and a `CheckPassportEvent`
+second button is gone from pages loaded after midnight, `{"legacy":true}` is
+refused, and a `CheckPassportEvent`
 listener refuses an assertion verified against it, for options fetched before
 the deadline. Rows that predate the column keep counting as the configured
 legacy RP ID, so they stay marked. `webauthn_credentials.rp_id` records each

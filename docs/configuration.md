@@ -136,7 +136,8 @@ WEBAUTHN_ALLOWED_ORIGINS=https://tt.example.com,https://tt.example.org
 - On the new host, the old passkeys use Related Origin Requests, so
   `https://tt.example.com/.well-known/webauthn` has to keep answering as described
   above, and both origins stay in `WEBAUTHN_ALLOWED_ORIGINS`.
-- After the deadline day the second button is gone, `/login/options` refuses
+- After the deadline day the second button is gone (a page loaded before
+  midnight keeps showing it until it is reloaded), `/login/options` refuses
   `{"legacy":true}`, and an old passkey is refused also when its login options
   were fetched before midnight. Settings → Security keeps marking old passkeys.
   `/.well-known/webauthn` does not depend on the deadline.
@@ -149,8 +150,9 @@ WEBAUTHN_ALLOWED_ORIGINS=https://tt.example.com,https://tt.example.org
 Once the old passkeys are replaced, or after the deadline, remove
 `WEBAUTHN_LEGACY_RP_ID` and `WEBAUTHN_LEGACY_RP_ID_DEADLINE`. Passkeys still
 stored for the old RP ID then fail to sign in. Their owners remove them in
-Settings → Security, which keeps marking a passkey stored for another RP ID; a passkey that was not used during
-the transition has no stored RP ID and is no longer marked. The admin reset of a
+Settings → Security, which keeps marking a passkey stored for another RP ID;
+an old passkey that was not used during the transition has no stored RP ID and
+is no longer marked. The admin reset of a
 user's two-factor removes all of that user's passkeys and TOTP.
 
 ## Database
