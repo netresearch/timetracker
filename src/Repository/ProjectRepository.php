@@ -122,9 +122,14 @@ class ProjectRepository extends ServiceEntityRepository
         return $data;
     }
 
+    /**
+     * One or more Jira project keys (a letter, then letters or digits), separated
+     * by commas with optional spaces around them: the format SaveEntryAction and
+     * TicketProjectResolver split again with explode(',') and trim().
+     */
     public function isValidJiraPrefix(string $jiraId): int
     {
-        return (int) preg_match('/^([A-Z]+[A-Z0-9]*[, ]*)*$/', $jiraId);
+        return (int) preg_match('/^[A-Z][A-Z0-9]*(?: *, *[A-Z][A-Z0-9]*)*$/D', $jiraId);
     }
 
     /**

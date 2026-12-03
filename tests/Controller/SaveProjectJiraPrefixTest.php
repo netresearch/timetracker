@@ -55,6 +55,10 @@ final class SaveProjectJiraPrefixTest extends AbstractWebTestCase
         yield 'leading digit' => ['1ABC'];
         yield 'hyphen' => ['ABC-1'];
         yield 'semicolon as separator' => ['ABC;DEF'];
+        // Booking splits the prefix at commas only, ABC DEF would match no ticket
+        yield 'space as separator' => ['ABC DEF'];
+        yield 'trailing comma' => ['ABC,'];
+        yield 'empty list item' => ['ABC,,DEF'];
     }
 
     #[DataProvider('invalidPrefixes')]
