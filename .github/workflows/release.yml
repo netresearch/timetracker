@@ -26,7 +26,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: netresearch/.github/.github/workflows/release-source-archive.yml@main
+    uses: lufox-digital/.github/.github/workflows/release-source-archive.yml@main
     permissions:
       contents: write # create the release
       id-token: write # Sigstore OIDC identity
@@ -40,7 +40,7 @@ jobs:
   # build provenance from the reusable above on every artefact.
   verify:
     needs: release
-    uses: netresearch/.github/.github/workflows/verify-release.yml@main
+    uses: lufox-digital/.github/.github/workflows/verify-release.yml@main
     permissions:
       contents: read
       attestations: read
@@ -48,7 +48,7 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
       identity-regexp: '^https://github\.com/netresearch/\.github/\.github/workflows/release-source-archive\.yml@'
-      signer-workflow: netresearch/.github/.github/workflows/release-source-archive.yml
+      signer-workflow: lufox-digital/.github/.github/workflows/release-source-archive.yml
 
   # Rebuild the archive from the tag and compare it with the published
   # checksum.

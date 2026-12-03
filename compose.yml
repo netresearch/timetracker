@@ -2,7 +2,7 @@
 services:
   # Main application service (build with: docker bake app)
   app:
-    image: ghcr.io/netresearch/timetracker:production
+    image: ghcr.io/lufox-digital/timetracker:production
     # APP_ENV=prod / APP_DEBUG=0 come from the image; the image ships an empty
     # .env, so ALL runtime configuration must be passed as real env vars here.
     # Variables with a default in config/services.yaml (REQUIRE_TWO_FACTOR,
@@ -51,7 +51,7 @@ services:
   # Development app service (build with: docker bake app-dev)
   # LDAP and other config read from .env files (Symfony dotenv)
   app-dev:
-    image: ghcr.io/netresearch/timetracker:dev
+    image: ghcr.io/lufox-digital/timetracker:dev
     # Never published: compose builds it when it is missing, from the same stage
     # and arguments as the docker-bake.hcl target of the same name (#1020).
     build:
@@ -90,7 +90,7 @@ services:
   # Development tools service (build with: docker bake app-tools)
   # Static analysis, linting - no DB dependencies
   app-tools:
-    image: ghcr.io/netresearch/timetracker:tools
+    image: ghcr.io/lufox-digital/timetracker:tools
     # Never published: compose builds it when it is missing, from the same stage
     # and arguments as the docker-bake.hcl target of the same name (#1020).
     build:
@@ -221,7 +221,7 @@ services:
   # E2E test app service (build with: docker bake app-e2e)
   # Uses separate db-e2e to avoid conflicts with dev database
   app-e2e:
-    image: ghcr.io/netresearch/timetracker:e2e
+    image: ghcr.io/lufox-digital/timetracker:e2e
     environment:
       - APP_ENV=test
       - APP_DEBUG=1

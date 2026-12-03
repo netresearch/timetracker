@@ -16,7 +16,7 @@ jobs:
   node-audit:
     permissions:
       contents: read
-    uses: netresearch/.github/.github/workflows/node-audit.yml@main
+    uses: lufox-digital/.github/.github/workflows/node-audit.yml@main
     with:
       package-manager: npm
       audit-level: high

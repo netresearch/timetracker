@@ -242,7 +242,7 @@ make e2e           # Playwright end-to-end suite (starts its own stack)
 cd frontend && bun run test   # frontend unit tests (Vitest)
 ```
 
-The PHPUnit targets run in the `app-dev` container. Its image, `ghcr.io/netresearch/timetracker:dev`, is not published: Docker Compose builds it from the `Dockerfile` the first time a target needs it (a short `manifest unknown` line before the build is the failed pull attempt and is harmless). `make bake-dev` rebuilds it after a `Dockerfile` or dependency change. Before the first `make test`, install the dependencies and start the test database and the dev LDAP server, which `make test` does not start:
+The PHPUnit targets run in the `app-dev` container. Its image, `ghcr.io/lufox-digital/timetracker:dev`, is not published: Docker Compose builds it from the `Dockerfile` the first time a target needs it (a short `manifest unknown` line before the build is the failed pull attempt and is harmless). `make bake-dev` rebuilds it after a `Dockerfile` or dependency change. Before the first `make test`, install the dependencies and start the test database and the dev LDAP server, which `make test` does not start:
 
 ```bash
 make install                          # composer + frontend dependencies
@@ -256,7 +256,7 @@ frontend, and ten sharded e2e jobs. See [docs/testing.md](docs/testing.md).
 ## Deployment
 
 Production runs from the published container image
-`ghcr.io/netresearch/timetracker` (tags: `production`, `latest`, semver) behind
+`ghcr.io/lufox-digital/timetracker` (tags: `production`, `latest`, semver) behind
 nginx, with MariaDB and TLS terminated at your reverse proxy:
 
 ```bash

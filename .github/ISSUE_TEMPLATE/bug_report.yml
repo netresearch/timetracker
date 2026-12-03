@@ -48,7 +48,7 @@ body:
         The exact version you are running. Administrators see it under Admin → Status, in the "Application" section,
         with the commit and branch or tag in the "Build" section. If the version reads `1.0.0+no-version-set`
         (a build from an untagged commit), give the commit from "Build" instead. An image tag names the version only
-        when it is a full version such as `ghcr.io/netresearch/timetracker:6.6.1`; `:6`, `:production` and
+        when it is a full version such as `ghcr.io/lufox-digital/timetracker:6.6.1`; `:6`, `:production` and
         `:latest` move with each release, so take the version from Admin → Status for those. For a build from
         source, give the branch and commit. Write "unknown" if you cannot find it, or "n/a" if the problem is not
         in the application (for example in the documentation or on GitHub).

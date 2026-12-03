@@ -74,31 +74,31 @@ TAG=v6.5.0   # any release from v6.5.0 on; v6.4.0 is covered below
 ARCHIVE="timetracker-$TAG-source.tar.gz"
 SIGNER=netresearch/.github/.github/workflows/release-source-archive.yml
 
-gh release download "$TAG" --repo netresearch/timetracker
+gh release download "$TAG" --repo lufox-digital/timetracker
 
 # 1. the checksum list was signed by that reusable workflow, and every file it names matches.
 #    Only files named in checksums.txt belong to the release; ignore anything else.
 cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/netresearch/\.github/\.github/workflows/release-source-archive\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/release-source-archive\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 sha256sum -c checksums.txt
 
 # 2. the archive was built by that reusable workflow from this repository
-gh attestation verify "$ARCHIVE" --repo netresearch/timetracker --signer-workflow "$SIGNER"
+gh attestation verify "$ARCHIVE" --repo lufox-digital/timetracker --signer-workflow "$SIGNER"
 
 # 3. the SBOM was attested to that same archive
-gh attestation verify "$ARCHIVE" --repo netresearch/timetracker --signer-workflow "$SIGNER" \
+gh attestation verify "$ARCHIVE" --repo lufox-digital/timetracker --signer-workflow "$SIGNER" \
   --predicate-type https://spdx.dev/Document/v2.3
 
 # 4. the image is ours, signed without a long-lived key
-cosign verify "ghcr.io/netresearch/timetracker:${TAG#v}" \
-  --certificate-identity-regexp '^https://github\.com/netresearch/\.github/\.github/workflows/build-container-bake\.yml@refs/heads/main$' \
+cosign verify "ghcr.io/lufox-digital/timetracker:${TAG#v}" \
+  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/build-container-bake\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 5. the image's SBOM is the one that was attested to it
 cosign verify-attestation --type cyclonedx \
-  "ghcr.io/netresearch/timetracker:${TAG#v}" \
-  --certificate-identity-regexp '^https://github\.com/netresearch/\.github/\.github/workflows/(build-container-bake|attest-sbom)\.yml@refs/heads/main$' \
+  "ghcr.io/lufox-digital/timetracker:${TAG#v}" \
+  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/(build-container-bake|attest-sbom)\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -113,11 +113,11 @@ Without `--signer-workflow`, `gh attestation verify` checks the signer against t
 **v6.4.0 has a different layout.** Its archive was built in this repository, so its provenance is SLSA Build Level 2. It carries `timetracker-v6.4.0-source.tar.gz.sha256` instead of `checksums.txt`, no SBOM and no Cosign bundle, and it holds two provenance attestations: one signed by this repository's former `slsa-provenance.yml`, one by `netresearch/.github`'s `attest-release-files.yml`. Either check passes:
 
 ```bash
-gh release download v6.4.0 --repo netresearch/timetracker --pattern 'timetracker-v6.4.0-source.tar.gz*'
+gh release download v6.4.0 --repo lufox-digital/timetracker --pattern 'timetracker-v6.4.0-source.tar.gz*'
 sha256sum -c timetracker-v6.4.0-source.tar.gz.sha256
-gh attestation verify timetracker-v6.4.0-source.tar.gz --repo netresearch/timetracker
-gh attestation verify timetracker-v6.4.0-source.tar.gz --repo netresearch/timetracker \
-  --signer-workflow netresearch/.github/.github/workflows/attest-release-files.yml
+gh attestation verify timetracker-v6.4.0-source.tar.gz --repo lufox-digital/timetracker
+gh attestation verify timetracker-v6.4.0-source.tar.gz --repo lufox-digital/timetracker \
+  --signer-workflow lufox-digital/.github/.github/workflows/attest-release-files.yml
 ```
 
 ## Security Updates
