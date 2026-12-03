@@ -1,0 +1,10 @@
+{#
+ # Copyright (c) 2026 Netresearch DTT GmbH
+ # SPDX-License-Identifier: AGPL-3.0-only
+ -#}
+{# Optional instance stylesheet (APP_THEME_STYLESHEET_URL), loaded after the
+   app's own CSS so it can override the --color-* tokens. The Content Security
+   Policy allows stylesheets from the app's own origin only. #}
+{% if app_theme_stylesheet_url %}
+        <link rel="stylesheet" href="{{ app_theme_stylesheet_url }}">
+{% endif %}

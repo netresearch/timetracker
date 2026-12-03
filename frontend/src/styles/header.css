@@ -28,7 +28,7 @@
 }
 
 .skip-link {
-    background: #00707f;
+    background: var(--color-accent-fill);
     border-radius: 0 0 4px 0;
     color: #fff;
     font-weight: 600;
@@ -105,12 +105,12 @@
 
 .main-nav-link:focus-visible,
 .main-nav-link:hover {
-    background-color: light-dark(rgba(0,136,154,.1),rgba(111,208,221,.15));
+    background-color: var(--color-accent-hover);
 }
 
 .main-nav-link.is-active {
-    border-bottom-color: light-dark(#00889a,#6fd0dd);
-    color: light-dark(#00525c,#6fd0dd);
+    border-bottom-color: var(--color-accent-strong);
+    color: var(--color-accent-text);
 }
 
 .drawer-link:focus-visible,
@@ -118,7 +118,7 @@
 .nav-burger:focus-visible,
 .nav-more-btn:focus-visible,
 .theme-cycle:focus-visible {
-    outline: 2px solid light-dark(#00889a,#6fd0dd);
+    outline: 2px solid var(--color-accent-strong);
     outline-offset: -2px;
 }
 
@@ -149,7 +149,7 @@
 }
 
 .nav-more-btn:hover {
-    background-color: light-dark(rgba(0,136,154,.1),rgba(111,208,221,.15));
+    background-color: var(--color-accent-hover);
 }
 
 .nav-more-btn[aria-expanded=true] .nav-chevron {
@@ -190,9 +190,9 @@
 }
 
 .nav-menu-item.is-active {
-    background-color: light-dark(#e0f0f2,#0f3a40);
+    background-color: var(--color-accent-soft);
     border-bottom: 0;
-    color: light-dark(#00525c,#6fd0dd);
+    color: var(--color-accent-text);
 }
 
 .nav-menu-ico {
@@ -250,7 +250,7 @@
 }
 
 .worktime-item-month dd a {
-    color: light-dark(#00525c,#6fd0dd);
+    color: var(--color-accent-text);
     font-weight: 700;
 }
 
@@ -267,11 +267,11 @@
 
 .worktime-item-link:focus-within,
 .worktime-item-link:hover {
-    background-color: light-dark(rgba(0,136,154,.12),rgba(111,208,221,.18));
+    background-color: var(--color-accent-active);
 }
 
 .worktime-item-link dd a {
-    color: light-dark(#00525c,#6fd0dd);
+    color: var(--color-accent-text);
     text-decoration: none;
 }
 
@@ -287,7 +287,7 @@
 }
 
 .worktime-item-link dd a:focus-visible:after {
-    outline: 2px solid light-dark(#00889a,#6fd0dd);
+    outline: 2px solid var(--color-accent-strong);
     outline-offset: 1px;
 }
 
@@ -314,8 +314,8 @@
 }
 
 .theme-cycle:hover {
-    background-color: light-dark(rgba(0,136,154,.1),rgba(111,208,221,.12));
-    color: light-dark(#00525c,#6fd0dd);
+    background-color: var(--color-accent-hover-subtle);
+    color: var(--color-accent-text);
 }
 
 .theme-ico {
@@ -341,17 +341,17 @@
 }
 
 .header-icon-link:hover {
-    background-color: light-dark(rgba(0,136,154,.1),rgba(111,208,221,.12));
-    color: light-dark(#00525c,#6fd0dd);
+    background-color: var(--color-accent-hover-subtle);
+    color: var(--color-accent-text);
 }
 
 .header-icon-link.is-active {
-    background-color: light-dark(#e0f0f2,#0f3a40);
-    color: light-dark(#00525c,#6fd0dd);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-text);
 }
 
 .header-icon-link:focus-visible {
-    outline: 2px solid light-dark(#00889a,#6fd0dd);
+    outline: 2px solid var(--color-accent-strong);
     outline-offset: -2px;
 }
 
@@ -436,7 +436,7 @@
 
 .badge-logout:focus-visible,
 .drawer-logout:focus-visible {
-    outline: 2px solid #00889a;
+    outline: 2px solid var(--color-accent-outline);
     outline-offset: 1px;
 }
 
@@ -496,12 +496,12 @@
 
 .drawer-link:focus-visible,
 .drawer-link:hover {
-    background-color: light-dark(rgba(0,136,154,.1),rgba(111,208,221,.15));
+    background-color: var(--color-accent-hover);
 }
 
 .drawer-link.is-active {
-    border-left-color: light-dark(#00889a,#6fd0dd);
-    color: light-dark(#00525c,#6fd0dd);
+    border-left-color: var(--color-accent-strong);
+    color: var(--color-accent-text);
 }
 
 .drawer-foot {

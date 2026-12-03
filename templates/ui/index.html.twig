@@ -27,6 +27,7 @@
         {% include 'partials/font-init.html.twig' %}
         {% include 'partials/nav-layout-init.html.twig' %}
         {{ vite_entry_link_tags('app') }}
+        {% include 'partials/theme-stylesheet.html.twig' %}
         <script nonce="{{ csp_nonce() }}">
             {# csrfToken + loginPath power the in-place re-login overlay (issue #408):
                the 'authenticate' token is stateless, so it — and the CSRF cookie this

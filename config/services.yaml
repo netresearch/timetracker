@@ -11,6 +11,7 @@ parameters:
     env(WEBAUTHN_RP_ID): 'localhost'
     env(WEBAUTHN_ALLOWED_ORIGINS): ''
     env(MCP_ALLOWED_HOSTS): 'localhost,127.0.0.1,[::1]'
+    env(APP_THEME_STYLESHEET_URL): ''
     locale: 'en'
     secret: '%env(APP_SECRET)%'
     # APP_ENCRYPTION_KEY with fallback to APP_SECRET (via the secret parameter)
@@ -20,6 +21,9 @@ parameters:
     app_logo_url: '%env(default:app_logo_url_default:APP_LOGO_URL)%'
     app_logo_url_default: '/images/logo-netresearch.svg'
     app_header_url: '%env(APP_HEADER_URL)%'
+    # Optional instance stylesheet, loaded after the app's own CSS on the login
+    # page and the app shell (overrides the --color-* tokens, for example).
+    app_theme_stylesheet_url: '%env(APP_THEME_STYLESHEET_URL)%'
     app_show_billable_field_in_export: '%env(bool:APP_SHOW_BILLABLE_FIELD_IN_EXPORT)%'
     # Org-wide mandatory 2FA (ADR-018): force every user to enrol a second factor.
     app_require_two_factor: '%env(bool:REQUIRE_TWO_FACTOR)%'
