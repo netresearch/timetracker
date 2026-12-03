@@ -76,6 +76,15 @@
      surfaces; this hits the ≥7:1 (AAA) target for small text in light mode. */
   --color-accent-text: light-dark(#00525c, #6fd0dd);
   --color-accent-soft: light-dark(#e0f0f2, #0f3a40);
+  /* Further accent shades for the page chrome (header.css). An instance
+     theme stylesheet (APP_THEME_STYLESHEET_URL) overrides these tokens. */
+  --color-accent-strong: light-dark(#00889a, #6fd0dd);
+  --color-accent-fill: #00707f;
+  --color-accent-outline: #00889a;
+  --color-accent-hover: light-dark(rgba(0, 136, 154, 0.1), rgba(111, 208, 221, 0.15));
+  --color-accent-hover-subtle: light-dark(rgba(0, 136, 154, 0.1), rgba(111, 208, 221, 0.12));
+  --color-accent-active: light-dark(rgba(0, 136, 154, 0.12), rgba(111, 208, 221, 0.18));
+  --color-accent-badge-text: light-dark(var(--color-accent-text), #7fd4e0);
 
   --color-success-bg: light-dark(#e0f0e0, #20351f);
   --color-success-text: light-dark(#114416, #c6e8c4);
@@ -657,7 +666,7 @@ main:has(.tracking) {
      but the badge holds itself to 7:1 (AAA). On the dark accent-soft ground
      (#0f3a40) the token's #6fd0dd is 6.91:1 — a shade lighter (#7fd4e0) is
      7.29:1. Light theme's accent-text already passes 7:1, so it stays. */
-  color: light-dark(var(--color-accent-text), #7fd4e0);
+  color: var(--color-accent-badge-text);
 }
 
 .entry-badge.is-estimated {
