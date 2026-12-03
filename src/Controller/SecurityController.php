@@ -65,11 +65,12 @@ class SecurityController extends AbstractController
         // Render login form with error handling
         // Works for both GET (initial display) and POST (after failed authentication)
         $logoUrl = $this->getParameter('app_logo_url');
+        $appTitle = $this->getParameter('app_title');
         $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';
 
         return $this->render('login.html.twig', [
             'locale' => $locale,
-            'apptitle' => 'Netresearch TimeTracker',
+            'apptitle' => is_string($appTitle) ? $appTitle : '',
             'logo_url' => is_string($logoUrl) ? $logoUrl : '',
             'last_username' => $this->authenticationUtils->getLastUsername(),
             'error' => $this->authenticationUtils->getLastAuthenticationError(),

@@ -111,6 +111,41 @@ final class SecurityControllerTest extends AbstractWebTestCase
         self::assertStringNotContainsString('ext-all.js', $content);
     }
 
+    public function testLoginPageShowsConfiguredAppTitle(): void
+    {
+        self::ensureKernelShutdown();
+
+        $previousServer = $_SERVER['APP_TITLE'] ?? null;
+        $previousEnv = $_ENV['APP_TITLE'] ?? null;
+        $_SERVER['APP_TITLE'] = 'Acme Hours';
+        $_ENV['APP_TITLE'] = 'Acme Hours';
+
+        try {
+            $kernelBrowser = self::createClient();
+            $kernelBrowser->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, '/login');
+
+            self::assertResponseIsSuccessful();
+            $content = (string) $kernelBrowser->getResponse()->getContent();
+
+            // APP_TITLE names the page, the fallback form and the SolidJS login.
+            self::assertStringContainsString('<title>Acme Hours</title>', $content);
+            self::assertStringContainsString('<h1 class="login-title">Acme Hours</h1>', $content);
+            self::assertStringContainsString('"appTitle":"Acme Hours"', $content);
+            self::assertStringNotContainsString('Netresearch TimeTracker', $content);
+        } finally {
+            if (null === $previousServer) {
+                unset($_SERVER['APP_TITLE']);
+            } else {
+                $_SERVER['APP_TITLE'] = $previousServer;
+            }
+            if (null === $previousEnv) {
+                unset($_ENV['APP_TITLE']);
+            } else {
+                $_ENV['APP_TITLE'] = $previousEnv;
+            }
+        }
+    }
+
     #[\PHPUnit\Framework\Attributes\Group('network')]
     public function testLogoutClearsAuthenticationAndReturnsForbidden(): void
     {
