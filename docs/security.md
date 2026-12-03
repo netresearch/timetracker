@@ -182,7 +182,9 @@ without login; see [configuration.md](configuration.md#passkeys-webauthn).
 With `WEBAUTHN_LEGACY_RP_ID` set, the login also accepts passkeys of that older
 RP ID. The client asks for those login options with `{"legacy":true}`; it can
 only choose between the two configured RP IDs, and the assertion is verified
-against the RP ID of the options the server stored. Remove the variable once the
+against the RP ID of the options the server stored. After
+`WEBAUTHN_LEGACY_RP_ID_DEADLINE` the login refuses passkeys of that RP ID, also
+for login options fetched before the deadline. Remove the variable once the
 old passkeys are replaced; see
 [configuration.md](configuration.md#moving-passkeys-to-a-new-rp-id).
 

@@ -24,6 +24,7 @@ use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
+use Tests\Service\TestClock;
 use Webauthn\Bundle\Security\Authentication\Token\WebauthnToken;
 
 /**
@@ -57,7 +58,7 @@ final class LegacyPasskeyNoticeLoginSubscriberTest extends TestCase
      */
     private function sessionWithNotice(): array
     {
-        $notice = new LegacyPasskeyNotice(new PasskeyRpIds('tt.example.org', self::LEGACY, ''));
+        $notice = new LegacyPasskeyNotice(new PasskeyRpIds('tt.example.org', self::LEGACY, '', new TestClock()));
         $session = new Session(new MockArraySessionStorage());
         $notice->signedInWith($session, self::LEGACY);
         self::assertNotNull($notice->current($session));

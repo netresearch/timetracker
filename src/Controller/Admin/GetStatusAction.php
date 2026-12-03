@@ -300,8 +300,10 @@ final class GetStatusAction extends BaseController
                     'passkeys' => $passkeys,
                     'totp_users' => $totpUsers,
                     'webauthn_rp_id' => $this->env('WEBAUTHN_RP_ID'),
-                    // The effective value: off when empty or equal to the RP ID.
+                    // The effective values: off when empty, equal to the RP ID or
+                    // past the deadline; a malformed deadline shows as null.
                     'webauthn_legacy_rp_id' => $this->passkeyRpIds->legacy(),
+                    'webauthn_legacy_rp_id_deadline' => $this->passkeyRpIds->deadline(),
                     'require_two_factor' => filter_var($this->env('REQUIRE_TWO_FACTOR') ?? '', FILTER_VALIDATE_BOOLEAN),
                 ],
                 'adr' => 'ADR-018',
