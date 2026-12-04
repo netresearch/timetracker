@@ -2,7 +2,7 @@
 services:
   # Main application service (build with: docker bake app)
   app:
-    image: ghcr.io/lufox-digital/timetracker:production
+    image: ghcr.io/netresearch/timetracker:production
     # APP_ENV=prod / APP_DEBUG=0 come from the image; the image ships an empty
     # .env, so ALL runtime configuration must be passed as real env vars here.
     # Variables with a default in config/services.yaml (REQUIRE_TWO_FACTOR,

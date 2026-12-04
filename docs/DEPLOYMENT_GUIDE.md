@@ -14,7 +14,7 @@ The production stack (Compose profile `prod`) consists of three containers:
 | Service | Image | Role |
 |---------|-------|------|
 | `httpd` | `nginx:1.31-alpine` | Web server; serves static assets, forwards PHP to `app` via FastCGI. Publishes port `${HTTP_PORT:-8765}`. |
-| `app`   | `ghcr.io/lufox-digital/timetracker:production` | PHP-FPM 8.6 running the Symfony application (non-root user, listens on 9000 inside the network). |
+| `app`   | `ghcr.io/netresearch/timetracker:production` | PHP-FPM 8.6 running the Symfony application (non-root user, listens on 9000 inside the network). |
 | `db`    | `mariadb:12.3` | Database; schema seeded from [`sql/full.sql`](../sql/full.sql) on first start. |
 
 Named volumes: `app-pub` (built assets, shared between `app` and `httpd`),
@@ -239,7 +239,7 @@ The new container applies any pending migrations on start (see above).
 
 ### Rollback
 
-Deploy a version-pinned tag (e.g. `ghcr.io/lufox-digital/timetracker:1.2.3`) via
+Deploy a version-pinned tag (e.g. `ghcr.io/netresearch/timetracker:1.2.3`) via
 image override and `docker compose up -d`. Migrations are not reverted
 automatically — if the newer version migrated the schema, restore the database
 backup taken before the upgrade.
@@ -263,12 +263,12 @@ docker compose exec app bin/console doctrine:migrations:migrate --no-interaction
 
 ## Production profiling (admin-gated profiler image)
 
-CI publishes `ghcr.io/lufox-digital/timetracker:profiling` alongside
+CI publishes `ghcr.io/netresearch/timetracker:profiling` alongside
 `:production`. It is prod-like (`APP_ENV=profiling`, debug off, optimized) but
 ships the Symfony web profiler, exposed **only to admins** — never the default
 deployment. To profile a production issue:
 
-1. `docker pull ghcr.io/lufox-digital/timetracker:profiling`
+1. `docker pull ghcr.io/netresearch/timetracker:profiling`
 2. Switch the `app` service to the `:profiling` tag (same DB and env). It
    self-migrates like `:production`, so the switch is a schema no-op.
 3. Reproduce the slow action while logged in as an admin. Full-page loads show

@@ -256,7 +256,7 @@ frontend, and ten sharded e2e jobs. See [docs/testing.md](docs/testing.md).
 ## Deployment
 
 Production runs from the published container image
-`ghcr.io/lufox-digital/timetracker` (tags: `production`, `latest`, semver) behind
+`ghcr.io/netresearch/timetracker` (tags: `production`, `latest`, semver) behind
 nginx, with MariaDB and TLS terminated at your reverse proxy:
 
 ```bash
