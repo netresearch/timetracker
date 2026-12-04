@@ -47,7 +47,7 @@ jobs:
       id-token: write # cosign verify-blob
     with:
       tag: ${{ github.ref_name }}
-      identity-regexp: '^https://github\.com/netresearch/\.github/\.github/workflows/release-source-archive\.yml@'
+      identity-regexp: '^https://github\.com/lufox-digital/\.github/\.github/workflows/release-source-archive\.yml@'
       signer-workflow: lufox-digital/.github/.github/workflows/release-source-archive.yml
 
   # Rebuild the archive from the tag and compare it with the published
