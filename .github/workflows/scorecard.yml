@@ -14,7 +14,7 @@ jobs:
   # Scorecard via the org's shared reusable, so the pinned scorecard /
   # codeql-action versions are maintained centrally instead of per-repo.
   analysis:
-    uses: netresearch/.github/.github/workflows/scorecard.yml@main
+    uses: lufox-digital/.github/.github/workflows/scorecard.yml@main
     permissions:
       contents: read
       security-events: write

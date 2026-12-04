@@ -201,7 +201,7 @@ function SubsystemCards(props: Readonly<{ subsystems: Subsystem[] }>) {
 // so no token is needed; unauthenticated calls are rate-limited but fine for an
 // occasional status view). Throws on transport/rate-limit errors → resource.error.
 async function fetchUpdateStatus(build: BuildInfo): Promise<UpdateStatus> {
-  const api = 'https://api.github.com/repos/netresearch/timetracker'
+  const api = 'https://api.github.com/repos/lufox-digital/timetracker'
   const accept = { Accept: 'application/vnd.github+json' }
 
   const head = await fetch(`${api}/commits/main`, { headers: accept })

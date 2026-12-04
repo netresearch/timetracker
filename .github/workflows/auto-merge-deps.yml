@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: netresearch/.github/.github/workflows/auto-merge-deps.yml@main
+    uses: lufox-digital/.github/.github/workflows/auto-merge-deps.yml@main
     # Enqueue with the org App: a merge-queue entry made with GITHUB_TOKEN
     # starts no merge_group workflow, so "CI Success" never reports and the
     # queue drops the PR with checks_timed_out. Only these two secrets are

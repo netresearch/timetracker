@@ -57,7 +57,7 @@ make test-all            # PHPUnit + Playwright e2e
 ```
 
 The targets run in the `app-dev` container. Its image
-(`ghcr.io/netresearch/timetracker:dev`) is not published; Docker Compose builds
+(`ghcr.io/lufox-digital/timetracker:dev`) is not published; Docker Compose builds
 it the first time it is missing, after a `manifest unknown` line from the failed
 pull attempt. `make bake-dev` rebuilds it after a `Dockerfile` change.
 `make test` does not start `db_unittest` or `ldap-dev`; see

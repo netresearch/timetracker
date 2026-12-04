@@ -67,7 +67,7 @@ variable "XDEBUG_VERSION" {
 # =============================================================================
 
 variable "REGISTRY" {
-  default = "ghcr.io/netresearch"
+  default = "ghcr.io/lufox-digital"
 }
 
 variable "IMAGE_NAME" {
