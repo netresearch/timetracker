@@ -13,7 +13,9 @@ use Attribute;
 use Symfony\Component\Validator\Constraint;
 
 /**
- * The Jira prefix must be uppercase letters — but only on creation or when the
+ * The Jira prefix must be one or more Jira project keys (a letter, then letters
+ * or digits, several separated by commas), checked like SaveProjectAction does
+ * (ProjectRepository::isValidJiraPrefix) — but only on creation or when the
  * prefix actually changes. Re-saving an existing project with an unchanged
  * prefix is grandfathered, so a legacy project whose prefix predates the rule
  * (the fixture's 'TIM-1', and plenty of them in production) can still be edited:
@@ -29,7 +31,7 @@ use Symfony\Component\Validator\Constraint;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class ValidProjectJiraPrefix extends Constraint
 {
-    public string $message = 'The Jira prefix must contain only uppercase letters.';
+    public string $message = 'The Jira prefix must be one or more Jira project keys (a letter, then letters or digits), separated by commas.';
 
     /**
      * @param array<string>|null $groups

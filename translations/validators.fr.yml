@@ -5,7 +5,7 @@
 "Please provide a valid date.": "Indique une date valide."
 "Please provide a holiday name.": "Indique un nom pour le jour férié."
 "Please provide a valid project name with at least 3 letters.": "Indique un nom de projet valide d'au moins 3 caractères."
-"The Jira prefix must contain only uppercase letters.": "Le préfixe Jira ne doit contenir que des majuscules."
+"The Jira prefix must be one or more Jira project keys (a letter, then letters or digits), separated by commas.": "Le préfixe Jira doit être une ou plusieurs clés de projet Jira (une lettre, puis des lettres ou des chiffres), séparées par des virgules."
 "Please enter a valid contract start.": "Indique un début de contrat valide."
 "Please provide a valid team name with at least 3 letters.": "Indique un nom d'équipe valide d'au moins 3 caractères."
 "Please provide a lead user for the team.": "Indiquez un responsable pour l'équipe."
