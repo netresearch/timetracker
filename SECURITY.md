@@ -79,7 +79,7 @@ gh release download "$TAG" --repo lufox-digital/timetracker
 # 1. the checksum list was signed by that reusable workflow, and every file it names matches.
 #    Only files named in checksums.txt belong to the release; ignore anything else.
 cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/release-source-archive\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/lufox-digital/\.github/\.github/workflows/release-source-archive\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 sha256sum -c checksums.txt
 
@@ -92,13 +92,13 @@ gh attestation verify "$ARCHIVE" --repo lufox-digital/timetracker --signer-workf
 
 # 4. the image is ours, signed without a long-lived key
 cosign verify "ghcr.io/lufox-digital/timetracker:${TAG#v}" \
-  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/build-container-bake\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/lufox-digital/\.github/\.github/workflows/build-container-bake\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 5. the image's SBOM is the one that was attested to it
 cosign verify-attestation --type cyclonedx \
   "ghcr.io/lufox-digital/timetracker:${TAG#v}" \
-  --certificate-identity-regexp '^https://github\.com/(netresearch|lufox-digital)/\.github/\.github/workflows/(build-container-bake|attest-sbom)\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/lufox-digital/\.github/\.github/workflows/(build-container-bake|attest-sbom)\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
