@@ -287,7 +287,7 @@ bin/console cache:clear
 
 ## Getting help
 
-- **GitHub issues:** <https://github.com/netresearch/timetracker/issues>
+- **GitHub issues:** <https://github.com/lufox-digital/timetracker/issues>
 - Include: `php -v` / `bin/console --version` output, `APP_ENV`, relevant lines
   from `var/log/*.log` and `docker compose logs`, and steps to reproduce.
 

@@ -12,7 +12,7 @@ Scope: everything that grants access to something. Credentials, API tokens, sign
 
 | Kind | Store | Who can read it |
 |------|-------|-----------------|
-| CI secrets used by workflows | GitHub Actions secrets, on the repository or on the `netresearch` organisation | GitHub Actions at run time; organisation owners and repository admins may set but not read them back |
+| CI secrets used by workflows | GitHub Actions secrets, on the repository or on the `lufox-digital` organisation | GitHub Actions at run time; organisation owners and repository admins may set but not read them back |
 | Container registry publishing | `GITHUB_TOKEN`, minted per workflow run | Only the job it is issued to |
 | Image signing | Keyless, OIDC-issued short-lived certificates (Sigstore/Fulcio) | Nobody — there is no long-lived signing key to steal |
 | Deployment credentials (LDAP bind, database, Jira, Personio) | The operator's own secret store; at Lufox, HashiCorp Vault | The operations team of that deployment |
@@ -44,7 +44,7 @@ The set of secrets is reviewed with every roadmap review (see [ROADMAP.md](../RO
 
 ## Reporting a leak
 
-A secret found in the repository, in a log or in an artefact is a security vulnerability: report it through [private vulnerability reporting](https://github.com/netresearch/timetracker/security/advisories/new), never as a public issue. See [SECURITY.md](../SECURITY.md).
+A secret found in the repository, in a log or in an artefact is a security vulnerability: report it through [private vulnerability reporting](https://github.com/lufox-digital/timetracker/security/advisories/new), never as a public issue. See [SECURITY.md](../SECURITY.md).
 
 ## Detection
 

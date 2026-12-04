@@ -20,7 +20,7 @@ install is optional.
 ## Quick start
 
 ```bash
-git clone https://github.com/netresearch/timetracker.git
+git clone https://github.com/lufox-digital/timetracker.git
 cd timetracker
 
 make up          # build dev image + start the stack (compose profile: dev)

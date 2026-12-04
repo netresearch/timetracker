@@ -8,7 +8,7 @@ This file names the people responsible for netresearch/timetracker. It is the hu
 |------------------|----------------------------------------------|-------------------------------------------------------------|
 | Sebastian Mendel | [@CybotTM](https://github.com/CybotTM)       | Lead maintainer: releases, security response, architecture   |
 
-The project is developed at [Lufox Digital GmbH](https://www.lufox.de/). Repository administration (settings, branch protection, secrets) rests with the GitHub organisation owners of [netresearch](https://github.com/netresearch).
+The project is developed at [Lufox Digital GmbH](https://www.lufox.de/). Repository administration (settings, branch protection, secrets) rests with the GitHub organisation owners of [lufox-digital](https://github.com/lufox-digital).
 
 ## What a maintainer does
 
@@ -20,9 +20,9 @@ The project is developed at [Lufox Digital GmbH](https://www.lufox.de/). Reposit
 
 ## Reaching a maintainer
 
-- Bugs and feature requests: [GitHub issues](https://github.com/netresearch/timetracker/issues).
-- Security reports: **never** as a public issue — use [private vulnerability reporting](https://github.com/netresearch/timetracker/security/advisories/new), see [SECURITY.md](SECURITY.md).
-- Everything else: [GitHub discussions](https://github.com/netresearch/timetracker/discussions) or a comment on the relevant issue.
+- Bugs and feature requests: [GitHub issues](https://github.com/lufox-digital/timetracker/issues).
+- Security reports: **never** as a public issue — use [private vulnerability reporting](https://github.com/lufox-digital/timetracker/security/advisories/new), see [SECURITY.md](SECURITY.md).
+- Everything else: [GitHub discussions](https://github.com/lufox-digital/timetracker/discussions) or a comment on the relevant issue.
 
 ## Becoming a maintainer
 

@@ -8,7 +8,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2018. Netresearch GmbH & Co. KG | Netresearch DTT GmbH.
+ * Copyright (c) 2018. Netresearch GmbH & Co. KG | Lufox Digital GmbH.
  */
 
 namespace App\Response;

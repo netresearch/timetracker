@@ -45,5 +45,5 @@ Closes #
 
 ## Checklist
 
-- [ ] I have read the [CONTRIBUTING](https://github.com/netresearch/timetracker/blob/main/CONTRIBUTING.md) guidelines
-- [ ] I agree to follow the [Code of Conduct](https://github.com/netresearch/timetracker/blob/main/CODE_OF_CONDUCT.md)
+- [ ] I have read the [CONTRIBUTING](https://github.com/lufox-digital/timetracker/blob/main/CONTRIBUTING.md) guidelines
+- [ ] I agree to follow the [Code of Conduct](https://github.com/lufox-digital/timetracker/blob/main/CODE_OF_CONDUCT.md)

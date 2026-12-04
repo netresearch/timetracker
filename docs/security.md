@@ -223,7 +223,7 @@ framework:
   `Origin` / `Referer` headers of a same-origin navigation
 - Login form CSRF enabled via `form_login.enable_csrf: true`
 - Logout CSRF enabled via `logout.enable_csrf: true`, blocking cross-site
-  forced logout ([commit 441ce91d](https://github.com/netresearch/timetracker/commit/441ce91d))
+  forced logout ([commit 441ce91d](https://github.com/lufox-digital/timetracker/commit/441ce91d))
 
 ### CSRF Token Usage
 

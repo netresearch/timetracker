@@ -44,8 +44,8 @@ final class GetStatusActionTest extends AbstractWebTestCase
         // Build provenance: the GitHub links are always present; the commit/ref
         // are null in the test env (no APP_BUILD_* baked in) → no fabricated link.
         self::assertIsArray($json['build']);
-        self::assertSame('https://github.com/netresearch/timetracker', $json['build']['repositoryUrl']);
-        self::assertSame('https://github.com/netresearch/timetracker/releases', $json['build']['releasesUrl']);
+        self::assertSame('https://github.com/lufox-digital/timetracker', $json['build']['repositoryUrl']);
+        self::assertSame('https://github.com/lufox-digital/timetracker/releases', $json['build']['releasesUrl']);
         self::assertNull($json['build']['revision']);
         self::assertNull($json['build']['commitUrl']);
 

@@ -56,7 +56,7 @@ The production image:
 ## Quick start
 
 ```bash
-git clone https://github.com/netresearch/timetracker.git
+git clone https://github.com/lufox-digital/timetracker.git
 cd timetracker
 cp .env.example .env
 # Edit .env: set COMPOSE_PROFILES=prod, APP_ENV=prod, APP_DEBUG=0,

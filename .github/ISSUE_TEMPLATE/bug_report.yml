@@ -52,7 +52,7 @@ body:
         `:latest` move with each release, so take the version from Admin → Status for those. For a build from
         source, give the branch and commit. Write "unknown" if you cannot find it, or "n/a" if the problem is not
         in the application (for example in the documentation or on GitHub).
-        Which versions still receive fixes is listed in [SECURITY.md](https://github.com/netresearch/timetracker/blob/main/SECURITY.md#supported-versions).
+        Which versions still receive fixes is listed in [SECURITY.md](https://github.com/lufox-digital/timetracker/blob/main/SECURITY.md#supported-versions).
       placeholder: "x.y.z, or main@<commit>"
     validations:
       required: true
@@ -102,7 +102,7 @@ body:
     id: terms
     attributes:
       label: Code of Conduct
-      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/netresearch/timetracker/blob/main/CODE_OF_CONDUCT.md)
+      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/lufox-digital/timetracker/blob/main/CODE_OF_CONDUCT.md)
       options:
         - label: I agree to follow this project's Code of Conduct
           required: true

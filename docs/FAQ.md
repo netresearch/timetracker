@@ -213,8 +213,8 @@ disk icon force-saves and surfaces the full error message. Also check for a
 
 ### Where do I report bugs or request features?
 
-On GitHub: [issues](https://github.com/netresearch/timetracker/issues) and
-[discussions](https://github.com/netresearch/timetracker/discussions). For
+On GitHub: [issues](https://github.com/lufox-digital/timetracker/issues) and
+[discussions](https://github.com/lufox-digital/timetracker/discussions). For
 instance-specific problems (accounts, contracts, Jira connectivity) contact
 your administrator.
 

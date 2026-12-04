@@ -141,12 +141,12 @@ export default function Help() {
         <h2>{m.help_links()}</h2>
         <ul>
           <li>
-            <a href="https://github.com/netresearch/timetracker/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/lufox-digital/timetracker/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">
               {m.help_link_user_guide()}
             </a>
           </li>
           <li>
-            <a href="https://github.com/netresearch/timetracker" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/lufox-digital/timetracker" target="_blank" rel="noopener noreferrer">
               {m.help_link_project()}
             </a>
           </li>
