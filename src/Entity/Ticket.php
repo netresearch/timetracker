@@ -14,11 +14,11 @@ declare(strict_types=1);
  *
  * @category  Model_Class
  *
- * @author    Norman Kante <norman.kante@netresearch.de>
+ * @author    Norman Kante <norman.kante@lufox.de>
  * @copyright 2013 Netresearch App Factory AG
  * @license   No license
  *
- * @see      http://www.netresearch.de
+ * @see      https://www.lufox.de/
  */
 
 namespace App\Entity;
@@ -31,10 +31,10 @@ use Doctrine\ORM\Mapping as ORM;
  *
  * @category Model_Class
  *
- * @author   Norman Kante <norman.kante@netresearch.de>
+ * @author   Norman Kante <norman.kante@lufox.de>
  * @license  No license
  *
- * @see     http://www.netresearch.de
+ * @see     https://www.lufox.de/
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'tickets')]

@@ -3,13 +3,13 @@
 [![PHP Version](https://img.shields.io/badge/php-8.6-blue.svg)](https://www.php.net)
 [![Symfony](https://img.shields.io/badge/symfony-8-green.svg)](https://symfony.com)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-red.svg)](LICENSE)
-[![CI Status](https://github.com/netresearch/timetracker/workflows/CI/badge.svg)](https://github.com/netresearch/timetracker/actions)
+[![CI Status](https://github.com/lufox-digital/timetracker/workflows/CI/badge.svg)](https://github.com/lufox-digital/timetracker/actions)
 [![codecov](https://codecov.io/gh/netresearch/timetracker/graph/badge.svg)](https://codecov.io/gh/netresearch/timetracker)
 [![Code Quality](https://img.shields.io/badge/phpstan-level%2010-green.svg)](phpstan.neon)
-[![Latest Release](https://img.shields.io/github/v/release/netresearch/timetracker)](https://github.com/netresearch/timetracker/releases)
+[![Latest Release](https://img.shields.io/github/v/release/lufox-digital/timetracker)](https://github.com/lufox-digital/timetracker/releases)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/netresearch/timetracker/badge)](https://securityscorecards.dev/viewer/?uri=github.com/netresearch/timetracker)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11719/badge)](https://www.bestpractices.dev/projects/11719)
-[![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](https://github.com/netresearch/timetracker/attestations)
+[![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](https://github.com/lufox-digital/timetracker/attestations)
 
 **Professional time tracking solution for teams and enterprises with advanced LDAP integration, Jira synchronization, and comprehensive reporting.**
 
@@ -103,7 +103,7 @@ Many more in the **[User Guide](docs/user-guide.md)**.
 ### Using Docker (Recommended)
 
 ```bash
-git clone https://github.com/netresearch/timetracker.git
+git clone https://github.com/lufox-digital/timetracker.git
 cd timetracker
 
 make up          # build and start the dev stack (app, nginx, MariaDB, dev LDAP)
@@ -278,7 +278,7 @@ Who decides what, and why no approving review is required, is described in
 [ROADMAP.md](ROADMAP.md).
 
 Good first steps: check the
-[open issues](https://github.com/netresearch/timetracker/issues) or improve
+[open issues](https://github.com/lufox-digital/timetracker/issues) or improve
 the documentation.
 
 ## Security
@@ -295,8 +295,8 @@ This project is licensed under the **AGPL-3.0 License** - see [LICENSE](LICENSE)
 ## Support
 
 - **Documentation**: [docs/](docs/)
-- **Issues**: [GitHub Issues](https://github.com/netresearch/timetracker/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/netresearch/timetracker/discussions)
+- **Issues**: [GitHub Issues](https://github.com/lufox-digital/timetracker/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/lufox-digital/timetracker/discussions)
 
 ---
 

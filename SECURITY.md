@@ -9,7 +9,7 @@ Only the current minor line receives fixes. A new minor release ends support for
 | 6.8.x           | :white_check_mark: | when 6.9.0 is released                        |
 | 6.0.x – 6.7.x   | :x:                | superseded by the following minor release     |
 | 5.x             | :x:                | 2026-07-04, with the release of v6.0.0        |
-| 4.x             | :x:                | 2026-07-05, final release [`v4.5.0`](https://github.com/netresearch/timetracker/releases/tag/v4.5.0) |
+| 4.x             | :x:                | 2026-07-05, final release [`v4.5.0`](https://github.com/lufox-digital/timetracker/releases/tag/v4.5.0) |
 | < 4.0           | :x:                | unsupported                                   |
 
 There are no long-term-support branches. Security fixes are released as a patch on the current minor line and are not backported.
@@ -22,7 +22,7 @@ We take security vulnerabilities seriously. If you discover a security issue, pl
 
 **Do NOT report security vulnerabilities through public GitHub issues.**
 
-Instead, please use [GitHub's private vulnerability reporting](https://github.com/netresearch/timetracker/security/advisories/new).
+Instead, please use [GitHub's private vulnerability reporting](https://github.com/lufox-digital/timetracker/security/advisories/new).
 
 Include the following information:
 - Description of the vulnerability
@@ -45,7 +45,7 @@ This project implements several security measures:
 - Role-based access control (DEV, PL, CTL, ADMIN)
 - Stateless CSRF tokens on the login and logout flows, and `SameSite=Lax` on the session cookie
 - `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy` on every response ([`SecurityHeadersSubscriber`](src/EventSubscriber/SecurityHeadersSubscriber.php))
-- An enforced, nonce-based Content Security Policy on main-request HTML responses that do not already carry one ([`ContentSecurityPolicySubscriber`](src/EventSubscriber/ContentSecurityPolicySubscriber.php), [#739](https://github.com/netresearch/timetracker/issues/739))
+- An enforced, nonce-based Content Security Policy on main-request HTML responses that do not already carry one ([`ContentSecurityPolicySubscriber`](src/EventSubscriber/ContentSecurityPolicySubscriber.php), [#739](https://github.com/lufox-digital/timetracker/issues/739))
 - AES-256-GCM encryption for sensitive tokens
 - Automated dependency updates via GitHub Dependabot ([.github/dependabot.yml](.github/dependabot.yml))
 - CodeQL code scanning ([codeql.yml](.github/workflows/codeql.yml)) and npm dependency audits ([security.yml](.github/workflows/security.yml)) in CI; `composer audit` via `make audit`
@@ -102,7 +102,7 @@ cosign verify-attestation --type cyclonedx \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The identity patterns name the workflows that actually sign — all of them reusables in `netresearch/.github`, not workflows in this repository. Do not loosen them to `^https://github.com/netresearch/`: that accepts a certificate from **any** workflow in the organisation, so a signature produced somewhere else entirely would satisfy the check.
+The identity patterns name the workflows that actually sign — all of them reusables in `netresearch/.github`, not workflows in this repository. Do not loosen them to `^https://github.com/lufox-digital/`: that accepts a certificate from **any** workflow in the organisation, so a signature produced somewhere else entirely would satisfy the check.
 
 These commands check what `checksums.txt` names; they do not reject an extra file on the release. That check runs on every release instead: the `verify` job in `release.yml` calls `netresearch/.github`'s `verify-release.yml`, which fails when the release carries any file that `checksums.txt` does not list, or any file without a valid Cosign bundle from `release-source-archive.yml`.
 
@@ -126,7 +126,7 @@ Security updates are released as patch versions. We recommend:
 
 1. Subscribe to GitHub releases for notifications
 2. Keep your installation up to date
-3. Review the [GitHub release notes](https://github.com/netresearch/timetracker/releases) for security-related changes
+3. Review the [GitHub release notes](https://github.com/lufox-digital/timetracker/releases) for security-related changes
 
 ## Scope
 

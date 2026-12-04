@@ -40,7 +40,7 @@ use const PHP_VERSION;
 final class GetStatusAction extends BaseController
 {
     /** Canonical GitHub project, used to build the provenance links. */
-    private const string REPOSITORY_URL = 'https://github.com/netresearch/timetracker';
+    private const string REPOSITORY_URL = 'https://github.com/lufox-digital/timetracker';
 
     /** Composer packages worth surfacing (guarded — unknown ones are skipped). */
     private const array PACKAGES = [

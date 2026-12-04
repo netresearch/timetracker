@@ -143,7 +143,7 @@ target "app" {
     "org.opencontainers.image.title"       = "Lufox TimeTracker"
     "org.opencontainers.image.description" = "Time tracking application"
     "org.opencontainers.image.vendor"      = "Lufox Digital GmbH"
-    "org.opencontainers.image.source"      = "https://github.com/netresearch/timetracker"
+    "org.opencontainers.image.source"      = "https://github.com/lufox-digital/timetracker"
     "org.opencontainers.image.licenses"    = "AGPL-3.0"
   }
 }

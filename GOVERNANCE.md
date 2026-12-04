@@ -4,7 +4,7 @@ This document describes how netresearch/timetracker is run: who decides, how a c
 
 ## Project scope and ownership
 
-TimeTracker is developed and used by [Lufox Digital GmbH](https://www.lufox.de/) and published under the [AGPL-3.0](LICENSE). The repository lives in the [netresearch](https://github.com/netresearch) GitHub organisation; the organisation owners hold repository administration (settings, branch protection, secrets, releases infrastructure).
+TimeTracker is developed and used by [Lufox Digital GmbH](https://www.lufox.de/) and published under the [AGPL-3.0](LICENSE). The repository lives in the [lufox-digital](https://github.com/lufox-digital) GitHub organisation; the organisation owners hold repository administration (settings, branch protection, secrets, releases infrastructure).
 
 ## Roles
 
@@ -20,7 +20,7 @@ A maintainer grants `push` only after checking, and only to someone who has alre
 
 1. **At least three merged pull requests**, each reviewed, from the account in question. Three is the number this project uses; it is low enough to be reachable and high enough that the reviews have shown how the person works.
 2. **Two-factor authentication active on the GitHub account**, verified through the organisation's member list (Settings → People → 2FA column), not by asking.
-3. **Membership of the `netresearch` organisation**, so that removal is one action in one place when it is needed.
+3. **Membership of the `lufox-digital` organisation**, so that removal is one action in one place when it is needed.
 
 Every grant is recorded by GitHub in the organisation's audit log and is therefore reconstructible after the fact without a separate list being kept here. Adding somebody is not the only way to end up with `push`, so the events to read are both the additions and the changes: `org.add_member`, `team.add_member`, `repo.add_member`, and equally `repo.update_member` and `team.update_repository_permission`, which record an existing collaborator or an existing team being raised to `push` without anybody being added to anything.
 
@@ -57,7 +57,7 @@ A maintainer who has been inactive for twelve months moves to the emeritus secti
 
 ## Succession
 
-If the current maintainer becomes unavailable, the owners of the `netresearch` GitHub organisation retain full administrative access to the repository, the `ghcr.io/lufox-digital/timetracker` package namespace and the GitHub Actions configuration, and can appoint a new maintainer without any handover from the previous one. Nothing needed to run, release or fix this project depends on a personal account: the release path runs on the `GITHUB_TOKEN` that GitHub Actions mints per run, and deployment credentials are held by Netresearch IT, not by an individual — see [`docs/secrets-management.md`](docs/secrets-management.md).
+If the current maintainer becomes unavailable, the owners of the `lufox-digital` GitHub organisation retain full administrative access to the repository, the `ghcr.io/lufox-digital/timetracker` package namespace and the GitHub Actions configuration, and can appoint a new maintainer without any handover from the previous one. Nothing needed to run, release or fix this project depends on a personal account: the release path runs on the `GITHUB_TOKEN` that GitHub Actions mints per run, and deployment credentials are held by Lufox IT, not by an individual — see [`docs/secrets-management.md`](docs/secrets-management.md).
 
 The project is AGPL-3.0 licensed, so a fork is always available as a last resort.
 

@@ -182,7 +182,7 @@ function SubsystemCards(props: Readonly<{ subsystems: Subsystem[] }>) {
               <Show when={subsystem.adr}>
                 {(adr) => (
                   <p class="subsystem-adr">
-                    <a href="https://github.com/netresearch/timetracker/tree/main/docs/adr" target="_blank" rel="noreferrer">
+                    <a href="https://github.com/lufox-digital/timetracker/tree/main/docs/adr" target="_blank" rel="noreferrer">
                       <code>{adr()}</code>
                     </a>
                   </p>

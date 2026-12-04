@@ -486,10 +486,10 @@ The **?** icon in the header opens the in-app Help page: a short description
 of every page, usage basics, the Worklog color/icon legend, all
 keyboard-shortcut tables, an explanation of the display controls, and links to
 this user guide, the
-[project page](https://github.com/netresearch/timetracker) and the OpenAPI
+[project page](https://github.com/lufox-digital/timetracker) and the OpenAPI
 specification (`/api.yml`, for developers).
 
 On your first visit a one-time hint points you at the <kbd>?</kbd> shortcut.
 
 Found a bug or missing a feature? Open an issue at
-[github.com/netresearch/timetracker/issues](https://github.com/netresearch/timetracker/issues).
+[github.com/lufox-digital/timetracker/issues](https://github.com/lufox-digital/timetracker/issues).

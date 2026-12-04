@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @author     Various Artists
  * @license    http://www.gnu.org/licenses/agpl-3.0.html GNU AGPl 3
  *
- * @see       http://www.netresearch.de
+ * @see       https://www.lufox.de/
  */
 
 namespace App\Util\PhpSpreadsheet;

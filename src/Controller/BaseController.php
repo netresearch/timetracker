@@ -14,11 +14,11 @@ declare(strict_types=1);
  *
  * @category  Controller
  *
- * @author    Mathias Lieber <mathias.lieber@netresearch.de>
+ * @author    Mathias Lieber <mathias.lieber@lufox.de>
  * @copyright 2012 Netresearch App Factory AG
  * @license   No license
  *
- * @see      http://www.netresearch.de
+ * @see      https://www.lufox.de/
  */
 
 namespace App\Controller;
@@ -47,10 +47,10 @@ use const E_USER_DEPRECATED;
  *
  * @category Controller
  *
- * @author   Mathias Lieber <mathias.lieber@netresearch.de>
+ * @author   Mathias Lieber <mathias.lieber@lufox.de>
  * @license  No license
  *
- * @see     http://www.netresearch.de
+ * @see     https://www.lufox.de/
  */
 class BaseController extends AbstractController
 {
