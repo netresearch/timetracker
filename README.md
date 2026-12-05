@@ -7,7 +7,7 @@
 [![codecov](https://codecov.io/gh/netresearch/timetracker/graph/badge.svg)](https://codecov.io/gh/netresearch/timetracker)
 [![Code Quality](https://img.shields.io/badge/phpstan-level%2010-green.svg)](phpstan.neon)
 [![Latest Release](https://img.shields.io/github/v/release/lufox-digital/timetracker)](https://github.com/lufox-digital/timetracker/releases)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/netresearch/timetracker/badge)](https://securityscorecards.dev/viewer/?uri=github.com/netresearch/timetracker)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/lufox-digital/timetracker/badge)](https://securityscorecards.dev/viewer/?uri=github.com/lufox-digital/timetracker)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11719/badge)](https://www.bestpractices.dev/projects/11719)
 [![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](https://github.com/lufox-digital/timetracker/attestations)
 
